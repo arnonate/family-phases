@@ -6,15 +6,15 @@ export default function PrivacyPage() {
   return (
     <main className="wrap policy">
       <h1>Privacy Policy</h1>
-      <p className="muted">Last updated: November 19, 2026</p>
+      <p className="muted">Last updated: December 2, 2026</p>
 
       <h2>What we collect</h2>
       <p>
         Family Phases stores the information you and your family enter to coordinate
         co-parenting: your name and email address, the names of family members you add,
         custody schedules, activities, expenses, to-dos, comments, and files you upload
-        (such as insurance cards). If you turn on notifications, we also store the push
-        address your browser provides for that device. We don&apos;t collect
+        (such as insurance cards). If you turn on text notifications, we also store your
+        mobile number and send texts through our SMS provider, Twilio. We don&apos;t collect
         anything beyond what the app needs to work.
       </p>
 

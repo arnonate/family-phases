@@ -1267,10 +1267,8 @@ begin
 end $$;
 
 -- ============ PUSH NOTIFICATIONS ============
--- One row per browser/device a person turned push on for. The app sends to
--- every subscription of a notification's recipient (see /api/push, driven
--- by a database webhook on notifications inserts). Dead endpoints are
--- removed by the server when the push service reports them gone.
+-- Superseded by the SMS section below, which drops this table and the
+-- PUSH WEBHOOK trigger.
 
 create table push_subscriptions (
   id uuid primary key default gen_random_uuid(),
@@ -1338,6 +1336,7 @@ create trigger file_retract after delete on files
 alter publication supabase_realtime add table files;
 
 -- ============ PUSH WEBHOOK ============
+-- Superseded by the SMS section below.
 -- Each new unread notification is POSTed to the app's /api/push, which
 -- decides whether it warrants a push. The URL and shared secret live in
 -- Vault (push_webhook_url, push_webhook_secret); without them this is a
@@ -1365,3 +1364,61 @@ begin
 end $$;
 create trigger notification_push after insert on notifications
   for each row execute function public.trg_notification_push();
+
+-- ============ SMS (replaces PUSH) ============
+-- Web Push is gone; notifications go out as texts instead. Each person can
+-- verify one mobile number. The server routes (/api/sms/*) do all writes
+-- with the service role, so clients get no write policies here.
+
+drop trigger if exists notification_push on notifications;
+drop function if exists public.trg_notification_push();
+drop table if exists push_subscriptions;
+delete from vault.secrets where name in ('push_webhook_url', 'push_webhook_secret');
+
+create table sms_numbers (
+  user_id uuid primary key references profiles(id) on delete cascade,
+  phone text not null,               -- E.164
+  verified_at timestamptz not null default now()
+);
+alter table sms_numbers enable row level security;
+create policy "sms number own" on sms_numbers for select using (user_id = auth.uid());
+
+-- Pending verification codes (hashed). Service role only.
+create table sms_verifications (
+  user_id uuid primary key references profiles(id) on delete cascade,
+  phone text not null,
+  code_hash text not null,
+  attempts int not null default 0,
+  sent_at timestamptz not null default now(),
+  expires_at timestamptz not null
+);
+alter table sms_verifications enable row level security;
+
+-- Each new unread notification for someone with a verified number is
+-- POSTed to the app's /api/sms, which decides whether it warrants a text.
+-- The URL and shared secret live in Vault (sms_webhook_url,
+-- sms_webhook_secret); without them this is a no-op. Failures never block
+-- the write that caused the notification.
+
+create or replace function public.trg_notification_sms()
+returns trigger language plpgsql security definer set search_path = public as $$
+declare url text; secret text;
+begin
+  if new.read or not exists (select 1 from sms_numbers where user_id = new.user_id) then
+    return new;
+  end if;
+  select decrypted_secret into url from vault.decrypted_secrets where name = 'sms_webhook_url';
+  select decrypted_secret into secret from vault.decrypted_secrets where name = 'sms_webhook_secret';
+  if url is null or secret is null then return new; end if;
+  begin
+    perform net.http_post(
+      url := url,
+      body := jsonb_build_object('type', 'INSERT', 'table', 'notifications', 'record', to_jsonb(new)),
+      headers := jsonb_build_object('Content-Type', 'application/json', 'Authorization', 'Bearer ' || secret));
+  exception when others then
+    raise warning 'sms webhook failed: %', sqlerrm;
+  end;
+  return new;
+end $$;
+create trigger notification_sms after insert on notifications
+  for each row execute function public.trg_notification_sms();
