@@ -314,6 +314,6 @@ footer.site a{color:var(--muted);text-decoration:underline}
 .file-thumb.icon{display:flex;align-items:center;justify-content:center;color:var(--slate-blue)}
 .file-row .t-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .file-preview{display:block;max-width:100%;max-height:65vh;margin:0 auto;border-radius:10px}
-/* notification settings */
-.push-status{font-size:13.5px;margin-bottom:10px}
-.push-status b.on{color:var(--green)}
+/* text notification settings */
+.sms-status{font-size:13.5px;margin-bottom:10px}
+.sms-status b.on{color:var(--green)}

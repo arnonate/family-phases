@@ -7,7 +7,7 @@ import { ArrTabs, useArrSelection, StructureHelp, UnitInput } from '@/components
 import { toast } from '@/components/Toast';
 import { confirmDelete } from '@/components/Confirm';
 import { PRESETS, PATTERN_LABELS } from '@/lib/custody';
-import { pushSupport, currentSubscription, enablePush, disablePush } from '@/lib/push';
+import { formatPhone } from '@/lib/sms';
 
 const KIDCOLORS = ['#2563eb', '#16a34a', '#9333ea', '#e11d48', '#0891b2', '#ca8a04'];
 
@@ -48,7 +48,7 @@ export default function SettingsPage() {
       <div className="grid cols-2">
         <div>
           <MyProfile store={store} />
-          <PushSettings me={me} />
+          <TextSettings />
           <IdentityCard key={'i' + arr.id} arr={arr} me={me} store={store} />
           {side === 'h' && <General key={'g' + arr.id} arr={arr} store={store} />}
           {side === 'h' && <Children key={'k' + arr.id} arr={arr} store={store} />}
@@ -96,77 +96,89 @@ function MyProfile({ store }) {
   );
 }
 
-// Push for this device only: each phone or browser opts in separately.
-function PushSettings({ me }) {
-  const [support, setSupport] = useState(null);
-  const [perm, setPerm] = useState('default');
-  const [on, setOn] = useState(false);
+// Text notifications go to one verified mobile number per person.
+function TextSettings() {
+  const [status, setStatus] = useState(null);   // { configured, phone, pending }
+  const [phone, setPhone] = useState('');
+  const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
-    const s = pushSupport();
-    setSupport(s);
-    if (s !== 'ok') return;
-    setPerm(Notification.permission);
-    currentSubscription().then(sub => setOn(!!sub && Notification.permission === 'granted'));
+    fetch('/api/sms/number').then(r => r.json()).then(setStatus).catch(() => setStatus(null));
   }, []);
 
-  async function turnOn() {
+  async function call(url, method, body) {
     setBusy(true);
-    const { error } = await enablePush(me.id).catch(e => ({ error: e.message }));
-    setPerm(Notification.permission);
+    const res = await fetch(url, {
+      method, headers: { 'Content-Type': 'application/json' }, body: body && JSON.stringify(body),
+    }).then(r => r.json()).catch(() => ({ ok: false, error: 'Network error' }));
     setBusy(false);
-    if (!error) { setOn(true); toast.success('Notifications are on for this device'); }
-    else if (error !== 'denied' && error !== 'dismissed') toast.error(`Couldn't turn on notifications: ${error}`);
+    if (!res.ok) toast.error(res.error || 'Something went wrong.');
+    return res;
+  }
+  async function sendCode() {
+    const res = await call('/api/sms/number', 'POST', { phone });
+    if (res.ok) { setCode(''); setStatus(s => ({ ...s, pending: res.pending })); }
+  }
+  async function confirm() {
+    const res = await call('/api/sms/verify', 'POST', { code });
+    if (res.ok) { setStatus(s => ({ ...s, phone: res.phone, pending: null })); toast.success('Texts are on'); }
   }
   async function turnOff() {
-    setBusy(true);
-    await disablePush().catch(() => {});
-    setOn(false);
-    setBusy(false);
+    const res = await call('/api/sms/number', 'DELETE');
+    if (res.ok) { setPhone(''); setStatus(s => ({ ...s, phone: null, pending: null })); }
   }
-  async function test() {
-    const res = await fetch('/api/push/test', { method: 'POST' }).then(r => r.json()).catch(() => null);
-    if (!res?.ok) toast.error(res?.error || 'Couldn’t send a test notification.');
-    else if (!res.sent) toast.error('No devices are subscribed. Try turning notifications off and on.');
+  async function cancelCode() {
+    const res = await call('/api/sms/number?only=pending', 'DELETE');
+    if (res.ok) setStatus(s => ({ ...s, pending: null }));
   }
 
-  if (!support || support === 'unconfigured') return null;
+  if (!status?.configured) return null;
   return (
     <div className="card" style={{ marginBottom: 16 }}>
-      <h2>Notifications</h2>
-      {support === 'needs-install' && (
-        <p className="muted" style={{ fontSize: 13.5 }}>
-          On iPhone and iPad, notifications only work in the Home Screen app. In Safari, tap
-          <b> Share</b>, then <b>Add to Home Screen</b>, open Family Phases from there, and
-          turn notifications on here.
-        </p>
-      )}
-      {support === 'unsupported' && (
-        <p className="muted" style={{ fontSize: 13.5 }}>This browser doesn&apos;t support push notifications.</p>
-      )}
-      {support === 'ok' && perm === 'denied' && (
-        <p className="muted" style={{ fontSize: 13.5 }}>
-          Notifications are blocked for Family Phases on this device. Allow them in your
-          browser or system settings, then reload this page.
-        </p>
-      )}
-      {support === 'ok' && perm !== 'denied' && (
+      <h2>Text notifications</h2>
+      {status.phone && !status.pending ? (
         <>
-          <p className="push-status">
-            {on ? <><b className="on">On</b> for this device.</> : 'Off for this device.'}{' '}
-            <span className="muted">New messages, replies, and schedule changes arrive as a notification.</span>
+          <p className="sms-status">
+            <b className="on">On</b> for {formatPhone(status.phone)}.{' '}
+            <span className="muted">New messages, replies, and schedule changes arrive as a text.</span>
           </p>
           <div className="row">
-            {on ? (
-              <>
-                <button className="btn subtle" disabled={busy} onClick={turnOff}>Turn off</button>
-                <button className="btn ghost" disabled={busy} onClick={test}>Send a test</button>
-              </>
-            ) : (
-              <button className="btn" disabled={busy} onClick={turnOn}>{busy ? 'Turning on…' : 'Turn on notifications'}</button>
-            )}
+            <button className="btn subtle" disabled={busy} onClick={turnOff}>Turn off</button>
+            <button className="btn ghost" disabled={busy} onClick={() => setStatus(s => ({ ...s, phone: null }))}>Change number</button>
           </div>
+        </>
+      ) : status.pending ? (
+        <>
+          <p className="sms-status">We texted a code to {formatPhone(status.pending)}.</p>
+          <div className="row" style={{ alignItems: 'flex-end' }}>
+            <div className="field" style={{ marginBottom: 0 }}>
+              <label>Code</label>
+              <input value={code} onChange={e => setCode(e.target.value)} inputMode="numeric"
+                autoComplete="one-time-code" maxLength={6} placeholder="123456" />
+            </div>
+            <button className="btn" style={{ flex: 'none' }} disabled={busy || code.replace(/\D/g, '').length !== 6} onClick={confirm}>
+              {busy ? 'Checking…' : 'Confirm'}
+            </button>
+          </div>
+          <button className="btn ghost" style={{ marginTop: 8 }} disabled={busy} onClick={cancelCode}>Use a different number</button>
+        </>
+      ) : (
+        <>
+          <div className="row" style={{ alignItems: 'flex-end' }}>
+            <div className="field" style={{ marginBottom: 0 }}>
+              <label>Mobile number</label>
+              <input value={phone} onChange={e => setPhone(e.target.value)} type="tel"
+                autoComplete="tel-national" placeholder="(555) 123-4567" />
+            </div>
+            <button className="btn" style={{ flex: 'none' }} disabled={busy || phone.replace(/\D/g, '').length < 10} onClick={sendCode}>
+              {busy ? 'Sending…' : 'Text me a code'}
+            </button>
+          </div>
+          <p className="muted" style={{ fontSize: 12.5, marginTop: 8 }}>
+            Get a text for new messages, replies, and schedule changes. Msg &amp; data rates may
+            apply. Reply STOP to any text to opt out.
+          </p>
         </>
       )}
     </div>

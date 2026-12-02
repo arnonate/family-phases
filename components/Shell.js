@@ -1,11 +1,10 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useStore, childIdentity } from '@/lib/store';
 import { supa } from '@/lib/supabase/client';
 import { notifHref } from '@/lib/notify';
-import { syncPush, disablePush } from '@/lib/push';
 import Setup from '@/components/Setup';
 import AddToHome from '@/components/AddToHome';
 import { Bell, X, Menu, LogOut } from 'lucide-react';
@@ -29,9 +28,6 @@ export default function Shell({ children }) {
   const router = useRouter();
   const [showNotifs, setShowNotifs] = useState(false);
   const [drawer, setDrawer] = useState(false);
-  const meId = store.me?.id;
-
-  useEffect(() => { if (meId) syncPush(meId).catch(() => {}); }, [meId]);
 
   if (store.loading) return <div className="center"><p>Loading Family Phases…</p></div>;
 
@@ -48,8 +44,6 @@ export default function Shell({ children }) {
     }
   }
   async function signOut() {
-    // This device shouldn't keep getting the signed-out person's pushes
-    await disablePush().catch(() => {});
     await supa().auth.signOut();
     router.push('/login');
     router.refresh();

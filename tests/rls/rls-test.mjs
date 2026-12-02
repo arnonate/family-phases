@@ -263,17 +263,27 @@ async function main() {
   const { data: objStill } = await parent.client.storage.from('files').download(filePath);
   check("the other home cannot delete someone else's file object", !!objStill);
 
-  // Push subscriptions are strictly private
-  const { error: subErr } = await parent.client.from('push_subscriptions').insert({
-    user_id: parent.id, endpoint: `https://push.example/${run}`, p256dh: 'k', auth: 'a',
+  // SMS numbers are private and only the server writes them
+  const { error: smsSeed } = await admin.from('sms_numbers').insert({ user_id: parent.id, phone: '+15555550100' });
+  check('server saves a verified number', !smsSeed, smsSeed?.message);
+  const { data: ownSms } = await parent.client.from('sms_numbers').select('phone');
+  check('a user can read their own number', ownSms?.length === 1);
+  const { data: otherSms } = await partner.client.from('sms_numbers').select('phone');
+  check('numbers are invisible to others, even partners', (otherSms || []).length === 0);
+  const { error: selfSms } = await partner.client.from('sms_numbers').insert({ user_id: partner.id, phone: '+15555550101' });
+  check('users cannot mark their own number verified', !!selfSms);
+  await partner.client.from('sms_numbers').update({ phone: '+15555550102' }).eq('user_id', parent.id);
+  const { data: smsAfter } = await admin.from('sms_numbers').select('phone').eq('user_id', parent.id).single();
+  check("nobody can change someone else's number", smsAfter?.phone === '+15555550100');
+  const { error: verSeed } = await admin.from('sms_verifications').insert({
+    user_id: parent.id, phone: '+15555550100', code_hash: 'h', expires_at: new Date(Date.now() + 60000).toISOString(),
   });
-  check('a user saves their own push subscription', !subErr, subErr?.message);
-  const { data: otherSubs } = await partner.client.from('push_subscriptions').select('id');
-  check("push subscriptions are invisible to others, even partners", (otherSubs || []).length === 0);
-  const { error: forgeSub } = await partner.client.from('push_subscriptions').insert({
-    user_id: parent.id, endpoint: `https://push.example/forged-${run}`, p256dh: 'k', auth: 'a',
-  });
-  check('push subscriptions cannot be created for someone else', !!forgeSub);
+  check('server stores a pending code', !verSeed, verSeed?.message);
+  const { data: ownVer } = await parent.client.from('sms_verifications').select('code_hash');
+  check('pending codes are hidden even from their owner', (ownVer || []).length === 0);
+  // Remove now so later notifications in this run don't call the SMS webhook
+  await admin.from('sms_numbers').delete().eq('user_id', parent.id);
+  await admin.from('sms_verifications').delete().eq('user_id', parent.id);
 
   // Personal prefs are private
   await parent.client.from('arrangement_prefs').upsert({ arrangement_id: arrId, user_id: parent.id, nickname: 'mine' });

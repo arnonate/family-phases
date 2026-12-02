@@ -18,6 +18,7 @@ import Dashboard from '@/app/(app)/dashboard/page';
 import CalendarPage from '@/app/(app)/calendar/page';
 import ExpensesPage from '@/app/(app)/expenses/page';
 import FilesPage from '@/app/(app)/files/page';
+import SettingsPage from '@/app/(app)/settings/page';
 
 function mount(ui, fx) {
   globalThis.__fakeSupa = makeFakeSupa(fx);
@@ -70,6 +71,48 @@ describe('parent experience', () => {
     fireEvent.click(screen.getByText('Molly BCBS card'));
     await waitFor(() => screen.getByAltText('Molly BCBS card'));
     expect(screen.getByText('Full size')).toBeTruthy();
+  });
+
+  it('settings verifies a mobile number before turning texts on', async () => {
+    const calls = [];
+    const replies = {
+      'GET /api/sms/number': { ok: true, configured: true, phone: null, pending: null },
+      'POST /api/sms/number': { ok: true, pending: '+15551234567' },
+      'POST /api/sms/verify': { ok: true, phone: '+15551234567' },
+    };
+    vi.stubGlobal('fetch', vi.fn(async (url, opts = {}) => {
+      const key = `${opts.method || 'GET'} ${url}`;
+      calls.push([key, opts.body && JSON.parse(opts.body)]);
+      return { json: async () => replies[key] };
+    }));
+    try {
+      mount(<SettingsPage />, makeFixture());
+      await waitFor(() => screen.getByText('Text notifications'));
+      fireEvent.change(screen.getByPlaceholderText('(555) 123-4567'), { target: { value: '555 123 4567' } });
+      fireEvent.click(screen.getByText('Text me a code'));
+      await waitFor(() => screen.getByText(/We texted a code to \(555\) 123-4567/));
+      fireEvent.change(screen.getByPlaceholderText('123456'), { target: { value: '042917' } });
+      fireEvent.click(screen.getByText('Confirm'));
+      await waitFor(() => screen.getByText(/for \(555\) 123-4567/));
+      expect(screen.getByText('Turn off')).toBeTruthy();
+      expect(calls.map(c => c[0])).toEqual(['GET /api/sms/number', 'POST /api/sms/number', 'POST /api/sms/verify']);
+      expect(calls[1][1]).toEqual({ phone: '555 123 4567' });
+      expect(calls[2][1]).toEqual({ code: '042917' });
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('settings hides the text card when texting is not configured', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => ({ json: async () => ({ ok: true, configured: false }) })));
+    try {
+      mount(<SettingsPage />, makeFixture());
+      await waitFor(() => screen.getByText('My profile'));
+      await new Promise(r => setTimeout(r, 0));
+      expect(screen.queryByText('Text notifications')).toBe(null);
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 
   it('calendar renders with multiple arrangements, named after the kids', async () => {
