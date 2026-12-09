@@ -1,8 +1,8 @@
 'use client';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useStore, mySide, childIdentity, arrName } from '@/lib/store';
 import { supa } from '@/lib/supabase/client';
-import { Modal, ArrTabs, useArrSelection, GrowText, Explainer } from '@/components/ui';
+import { Modal, ArrTabs, useArrSelection, GrowText, Explainer, Pager, clampPage } from '@/components/ui';
 import { toast } from '@/components/Toast';
 import { confirmDelete } from '@/components/Confirm';
 import CommentThread from '@/components/CommentThread';
@@ -17,12 +17,19 @@ function emailMessage(arrangementId, title, body, kind) {
   }).catch(() => {});
 }
 
+const PAGE = 15;
+
+// Latest reply, else the post itself
+const lastActivity = p => (p.comments?.length ? p.comments[p.comments.length - 1].created_at : p.created_at);
+
 export default function MessagesPage() {
   const store = useStore();
   const { arrangements, me } = store;
   const [sel, setSel] = useArrSelection(arrangements, true);
   const [showNew, setShowNew] = useState(false);
   const [openPost, setOpenPost] = useState(null); // post id
+  const [page, setPage] = useState(0);
+  useEffect(() => { setPage(0); }, [sel]);
 
   if (!arrangements.length) return <div className="empty">No arrangements yet.</div>;
   if (childIdentity(arrangements, me.id)) {
@@ -31,7 +38,11 @@ export default function MessagesPage() {
 
   const active = sel === 'all' ? null : arrangements.find(a => a.id === sel);
   const shown = active ? [active] : arrangements;
-  const posts = shown.flatMap(a => (a.posts || []).map(p => ({ ...p, arr: a })));
+  // Each arrangement's posts arrive sorted; "All" re-sorts so they interleave
+  const posts = shown.flatMap(a => (a.posts || []).map(p => ({ ...p, arr: a })))
+    .sort((x, y) => (lastActivity(x) < lastActivity(y) ? 1 : -1));
+  const pg = clampPage(page, posts.length, PAGE);
+  const pagePosts = posts.slice(pg * PAGE, (pg + 1) * PAGE);
   const canPost = arrangements.some(a => mySide(a, me.id));
   const when = ts => new Date(ts).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
 
@@ -56,7 +67,7 @@ export default function MessagesPage() {
         {posts.length === 0 && (
           <div className="empty">No conversations yet{canPost ? ' — start one' : ''}.</div>
         )}
-        {posts.map(p => {
+        {pagePosts.map(p => {
           const n = p.comments?.length || 0;
           const last = n ? p.comments[n - 1] : null;
           return (
@@ -79,6 +90,7 @@ export default function MessagesPage() {
             </div>
           );
         })}
+        <Pager page={pg} setPage={setPage} total={posts.length} size={PAGE} />
       </div>
 
       {openPost && (() => {
@@ -115,7 +127,7 @@ export default function MessagesPage() {
 
       {showNew && <NewPost arrangements={arrangements.filter(a => mySide(a, me.id))}
         defaultArr={active && mySide(active, me.id) ? active : arrangements.find(a => mySide(a, me.id))}
-        me={me} store={store} onClose={() => setShowNew(false)} onOpen={setOpenPost} />}
+        me={me} store={store} onClose={() => setShowNew(false)} onOpen={id => { setPage(0); setOpenPost(id); }} />}
     </>
   );
 }

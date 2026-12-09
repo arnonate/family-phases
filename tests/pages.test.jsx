@@ -19,6 +19,7 @@ import CalendarPage from '@/app/(app)/calendar/page';
 import ExpensesPage from '@/app/(app)/expenses/page';
 import Landing from '@/app/page';
 import FilesPage from '@/app/(app)/files/page';
+import MessagesPage from '@/app/(app)/messages/page';
 import SettingsPage from '@/app/(app)/settings/page';
 
 function mount(ui, fx) {
@@ -160,6 +161,27 @@ describe('parent experience', () => {
     const openRow = [...container.querySelectorAll('.exp-item')].find(r => r.textContent.includes('Open one'));
     expect(openRow.querySelector('button').disabled).toBe(false);
     expect(screen.getAllByText(/covers 1 expense\b/).length).toBeGreaterThan(0);
+  });
+
+  it('messages page 15 at a time, newest activity first across arrangements', async () => {
+    const fx = makeFixture({ twoArrangements: true });
+    const prof = { id: 'nate', name: 'Nate', email: 'n@x' };
+    const post = (id, arrangement_id, day, post_comments = []) => ({
+      id, arrangement_id, title: `Post ${id}`, body: null, author: 'nate',
+      created_at: `2026-11-${String(day).padStart(2, '0')}T12:00:00Z`, profiles: prof, post_comments,
+    });
+    // 19 in SJ (days 1–19), one in KC on day 20; a fresh reply bumps SJ's oldest to the top
+    fx.arrangements[0].posts = Array.from({ length: 19 }, (_, i) => post(`s${i + 1}`, 'arr-sj', i + 1));
+    fx.arrangements[0].posts[0].post_comments = [{ id: 'c1', post_id: 's1', author: 'nate', body: 'hi', created_at: '2026-11-25T12:00:00Z', profiles: prof }];
+    fx.arrangements[1].posts = [post('k1', 'arr-kc', 20)];
+    const { container } = mount(<MessagesPage />, fx);
+    await waitFor(() => screen.getByText('1–15 of 20'));
+    const titles = () => [...container.querySelectorAll('.t-title')].map(n => n.textContent);
+    expect(titles().slice(0, 3)).toEqual(['Post s1', 'Post k1', 'Post s19']);
+    expect(titles()).toHaveLength(15);
+    fireEvent.click(screen.getByText('Next ›'));
+    expect(screen.getByText('16–20 of 20')).toBeTruthy();
+    expect(titles()).toEqual(['Post s6', 'Post s5', 'Post s4', 'Post s3', 'Post s2']);
   });
 
   it('dashboard renders with multiple arrangements', async () => {
