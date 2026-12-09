@@ -45,6 +45,19 @@ New messages, replies, and schedule-change proposals and decisions go out as Web
 
 Without the keys, the Settings card stays hidden and nothing else changes.
 
+## Mobile app (in progress)
+
+`mobile/` is an Expo (React Native) app that talks to the same Supabase project as the web app. It reuses the framework-free modules in `lib/` (`custody.js`, `arrangements.js`), imported as `@shared/*`, so keep those free of React, Next, and browser APIs.
+
+```bash
+cd mobile
+cp .env.example .env   # fill in the same URL and anon key as NEXT_PUBLIC_SUPABASE_*
+npm install
+npx expo start         # press i for the iOS simulator, or scan the QR code with Expo Go
+```
+
+Sign-in uses the emailed 6-digit code. So far the app has the Today and Settings screens; family setup and everything else still happens on the web.
+
 ## How invites work
 
 Settings → People & invites. Enter the person's email; when they sign in with that address they're connected automatically — a co-parent to their arrangement, a partner to the whole household. There's no invite email yet, so send them the app link yourself.
