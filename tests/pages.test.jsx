@@ -17,6 +17,7 @@ import Shell from '@/components/Shell';
 import Dashboard from '@/app/(app)/dashboard/page';
 import CalendarPage from '@/app/(app)/calendar/page';
 import ExpensesPage from '@/app/(app)/expenses/page';
+import Landing from '@/app/page';
 import FilesPage from '@/app/(app)/files/page';
 import SettingsPage from '@/app/(app)/settings/page';
 
@@ -26,6 +27,22 @@ function mount(ui, fx) {
 }
 
 beforeEach(() => localStorage.clear());
+
+describe('landing page', () => {
+  it('links to sign in from the header, hero, and footer', () => {
+    render(<Landing />);
+    expect(screen.getByText(/One calendar\./)).toBeTruthy();
+    expect(screen.getAllByRole('link', { name: 'Sign in' }).map(a => a.getAttribute('href'))).toEqual(['/login', '/login']);
+    expect(screen.getAllByRole('link', { name: 'Get started' }).every(a => a.getAttribute('href') === '/login')).toBe(true);
+    expect(screen.getByRole('link', { name: /Already have an account/ }).getAttribute('href')).toBe('/login');
+    expect(screen.getByRole('link', { name: 'Privacy' }).getAttribute('href')).toBe('/privacy');
+  });
+
+  it('draws two weeks of nights as moons', () => {
+    const { container } = render(<Landing />);
+    expect(container.querySelectorAll('.lp-night')).toHaveLength(14);
+  });
+});
 
 describe('parent experience', () => {
   it('dashboard greets by name and shows custody, balance, and activities', async () => {
