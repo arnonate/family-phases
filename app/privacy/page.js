@@ -60,7 +60,7 @@ export default function PrivacyPage() {
         <a href="mailto:phases@apps.natearnold.me">phases@apps.natearnold.me</a>.
       </p>
 
-      <p style={{ marginTop: 28 }}><Link href="/dashboard">← Back to Family Phases</Link></p>
+      <p style={{ marginTop: 28 }}><Link href="/">← Back to Family Phases</Link></p>
     </main>
   );
 }

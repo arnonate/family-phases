@@ -22,12 +22,13 @@ export async function middleware(request) {
   );
   const { data: { user } } = await supabase.auth.getUser();
   const { pathname } = request.nextUrl;
-  const isPublic = pathname.startsWith('/login') || pathname.startsWith('/auth') || pathname.startsWith('/api/ical')
+  const isPublic = pathname === '/' || pathname.startsWith('/login') || pathname.startsWith('/auth') || pathname.startsWith('/api/ical')
     || pathname === '/privacy' || pathname === '/terms';
   if (!user && !isPublic) {
     return NextResponse.redirect(new URL('/login', request.url));
   }
-  if (user && pathname.startsWith('/login')) {
+  // Signed in: skip the landing page and the sign-in form
+  if (user && (pathname === '/' || pathname.startsWith('/login'))) {
     return NextResponse.redirect(new URL('/dashboard', request.url));
   }
   } catch (e) {
