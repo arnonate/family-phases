@@ -2,7 +2,7 @@
 import { useState, useEffect } from 'react';
 import { useStore, sideName, mySide, kidName, bothSidesJoined, isViewer, arrName } from '@/lib/store';
 import { supa } from '@/lib/supabase/client';
-import { Modal, KidChecks, ArrTabs, useArrSelection, UnitInput } from '@/components/ui';
+import { Modal, KidChecks, ArrTabs, useArrSelection, UnitInput, Pager, clampPage } from '@/components/ui';
 import { todayStr, fmt, money, balance, expenseSplit, CATS } from '@/lib/custody';
 import { Banknote, Check, Lock, Paperclip, Trash2 } from 'lucide-react';
 import { toast } from '@/components/Toast';
@@ -35,20 +35,6 @@ function DeleteExpense({ e, arr, me, onDelete }) {
   return <button className="btn danger small" onClick={() => onDelete(e)}><Trash2 size={15} /></button>;
 }
 
-function Pager({ page, setPage, total }) {
-  if (total <= PAGE) return null;
-  const pages = Math.ceil(total / PAGE);
-  const from = page * PAGE + 1;
-  const to = Math.min(total, (page + 1) * PAGE);
-  return (
-    <div className="pager">
-      <button className="btn small subtle" disabled={page === 0} onClick={() => setPage(page - 1)}>‹ Prev</button>
-      <span className="muted">{from}–{to} of {total}</span>
-      <button className="btn small subtle" disabled={page >= pages - 1} onClick={() => setPage(page + 1)}>Next ›</button>
-    </div>
-  );
-}
-
 export default function ExpensesPage() {
   const store = useStore();
   const { arrangements, me } = store;
@@ -67,9 +53,8 @@ export default function ExpensesPage() {
   const nowM = todayStr().slice(0, 7);
   const months = [...new Set(arr.expenses.map(e => e.date.slice(0, 7)))].sort().reverse();
   const allRows = arr.expenses.filter(e => monthFilter === 'all' || e.date.startsWith(monthFilter));
-  // clamp so deletions can't strand the view on an empty page
-  const ePage = Math.min(expPage, Math.max(0, Math.ceil(allRows.length / PAGE) - 1));
-  const pPage = Math.min(payPage, Math.max(0, Math.ceil(arr.settlements.length / PAGE) - 1));
+  const ePage = clampPage(expPage, allRows.length, PAGE);
+  const pPage = clampPage(payPage, arr.settlements.length, PAGE);
   const rows = allRows.slice(ePage * PAGE, (ePage + 1) * PAGE);
   const payRows = arr.settlements.slice(pPage * PAGE, (pPage + 1) * PAGE);
   const mExp = arr.expenses.filter(e => e.date.startsWith(nowM) && e.status === 'approved' && e.category !== 'Support & Maintenance');
@@ -269,7 +254,7 @@ export default function ExpensesPage() {
             </tbody></table>
           )}
         </div>
-        <Pager page={ePage} setPage={setExpPage} total={allRows.length} />
+        <Pager page={ePage} setPage={setExpPage} total={allRows.length} size={PAGE} />
       </div>
 
       <div className="card" style={{ marginTop: 16 }}>
@@ -315,7 +300,7 @@ export default function ExpensesPage() {
             </tbody></table>
           </div>
         )}
-        <Pager page={pPage} setPage={setPayPage} total={arr.settlements.length} />
+        <Pager page={pPage} setPage={setPayPage} total={arr.settlements.length} size={PAGE} />
       </div>
 
       {showAdd && <AddExpense arr={arr} me={me} store={store} onClose={() => setShowAdd(false)} />}

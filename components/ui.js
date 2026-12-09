@@ -156,3 +156,23 @@ export function useArrSelection(arrangements, withAll = false) {
   }, [arrangements, sel, first]);
   return [sel, setSel];
 }
+
+// Prev / "1–10 of 42" / Next. Hidden when everything fits on one page.
+export function Pager({ page, setPage, total, size }) {
+  if (total <= size) return null;
+  const pages = Math.ceil(total / size);
+  const from = page * size + 1;
+  const to = Math.min(total, (page + 1) * size);
+  return (
+    <div className="pager">
+      <button className="btn small subtle" disabled={page === 0} onClick={() => setPage(page - 1)}>‹ Prev</button>
+      <span className="muted">{from}–{to} of {total}</span>
+      <button className="btn small subtle" disabled={page >= pages - 1} onClick={() => setPage(page + 1)}>Next ›</button>
+    </div>
+  );
+}
+
+// Clamp so a deletion can't strand the view past the last page.
+export function clampPage(page, total, size) {
+  return Math.min(page, Math.max(0, Math.ceil(total / size) - 1));
+}
