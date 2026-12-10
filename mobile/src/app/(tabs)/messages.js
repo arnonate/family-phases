@@ -33,7 +33,7 @@ export default function Messages() {
           {canPost && !isChild && <Button small title="+ New"
             onPress={() => router.push({ pathname: '/new-post', params: { arr: active?.id || '' } })} />}
         </View>
-        {!isChild && <ArrChips arrangements={arrangements} value={sel} onChange={setSel} />}
+        {!isChild && <ArrChips arrangements={arrangements} value={sel} onChange={setSel} withAll />}
       </View>
       {isChild ? (
         <Text style={[s.muted, { padding: 16 }]}>Nothing here for you. Check Today and the Calendar.</Text>

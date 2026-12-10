@@ -13,29 +13,35 @@ const DOW = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
 export default function ActivitiesPage() {
   const store = useStore();
   const { arrangements, me } = store;
-  const [sel, setSel] = useArrSelection(arrangements);
+  const [sel, setSel] = useArrSelection(arrangements, true);
 
   if (!arrangements.length) return <div className="empty">No arrangements yet.</div>;
   const child = childIdentity(arrangements, me.id);
-  const arr = child ? child.arr : (arrangements.find(a => a.id === sel) || arrangements[0]);
-  const canEdit = !child && !!mySide(arr, me.id);
+  const active = child ? child.arr : (sel === 'all' ? null : arrangements.find(a => a.id === sel) || arrangements[0]);
+  const shown = active ? [active] : arrangements;
+  // arrangements this account can add to; the add form picks among them
+  const editable = child ? [] : shown.filter(a => mySide(a, me.id));
 
   return (
     <>
-      {!child && <ArrTabs arrangements={arrangements} value={sel} onChange={setSel} />}
+      {!child && <ArrTabs arrangements={arrangements} value={sel} onChange={setSel} withAll />}
       <Explainer id="activities" icon={<CalendarClock size={28} strokeWidth={1.8} style={{ flex: 'none', marginTop: 2 }} />}>
         Activities are the kids&apos; recurring commitments — soccer practice, piano lessons,
         summer camp — and one-off events like a game or recital. Each one shows up on the
         calendar and in day details on the days it happens, alongside whose day it is, so
         whoever has the kids knows where they need to be. They flow into your iCal feed too.
       </Explainer>
-      <Activities arr={arr} me={me} store={store} canEdit={canEdit} />
+      <Activities active={active} shown={shown} editable={editable} me={me} store={store}
+        labelArr={!active && arrangements.length > 1} />
     </>
   );
 }
 
-function Activities({ arr, me, store, canEdit }) {
+function Activities({ active, shown, editable, me, store, labelArr }) {
+  const canEdit = editable.length > 0;
   const [showAdd, setShowAdd] = useState(false);
+  const [arrId, setArrId] = useState(null);
+  const arr = editable.find(a => a.id === arrId) || editable[0];
   const [kind, setKind] = useState('once');   // 'once' | 'recurring'
   const [name, setName] = useState('');
   const [kids, setKids] = useState([]);
@@ -61,7 +67,7 @@ function Activities({ arr, me, store, canEdit }) {
     if (error) { toast.error(`Couldn't save: ${error.message}`); return; }
     toast.success(`${name.trim()} added`);
     setShowAdd(false);
-    setName(''); setKids([]); setStart(''); setEnd(''); setDays([]); setTime(''); setLocation('');
+    setArrId(null); setName(''); setKids([]); setStart(''); setEnd(''); setDays([]); setTime(''); setLocation('');
     store.refresh();
   }
   async function remove(act) {
@@ -73,8 +79,8 @@ function Activities({ arr, me, store, canEdit }) {
   // upcoming/active first (soonest on top); finished ones sink to the
   // bottom, most recently ended first
   const tod = todayStr();
-  const sorted = (arr.activities || [])
-    .map(a => ({ ...a, past: a.end_date < tod }))
+  const sorted = shown
+    .flatMap(a => (a.activities || []).map(act => ({ ...act, arr: a, past: act.end_date < tod })))
     .sort((x, y) => {
       if (x.past !== y.past) return x.past ? 1 : -1;
       if (x.past) return x.end_date < y.end_date ? 1 : -1;
@@ -92,10 +98,10 @@ function Activities({ arr, me, store, canEdit }) {
 
   return (
     <div className="card">
-      <h2>{arrName(arr)}&apos;s activities
+      <h2>{active ? <>{arrName(active)}&apos;s activities</> : 'Activities'}
         {canEdit && <button className="btn small" onClick={() => setShowAdd(true)}>+ Add</button>}
       </h2>
-      {!arr.activities?.length && !showAdd && (
+      {!sorted.length && !showAdd && (
         <div className="empty">Nothing scheduled yet{canEdit ? ' — add a practice season or a one-time event to get it on the calendar' : ''}.</div>
       )}
       {sorted.map(act => (
@@ -104,14 +110,21 @@ function Activities({ arr, me, store, canEdit }) {
             <div className="t-title">{act.name}</div>
             <div className="t-meta">
               {desc(act)}
-              {act.child_ids?.length > 0 && <> · {act.child_ids.map(id => kidName(arr, id)).join(', ')}</>}
+              {act.child_ids?.length > 0 && <> · {act.child_ids.map(id => kidName(act.arr, id)).join(', ')}</>}
+              {labelArr && <> · {arrName(act.arr)}</>}
             </div>
           </div>
-          {canEdit && <button className="btn danger small" onClick={() => remove(act)}><Trash2 size={15} /></button>}
+          {editable.includes(act.arr) && <button className="btn danger small" onClick={() => remove(act)}><Trash2 size={15} /></button>}
         </div>
       ))}
       {showAdd && (
         <Modal title="Add to the calendar" onClose={() => setShowAdd(false)}>
+          {editable.length > 1 && (
+            <div className="field"><label>Arrangement</label>
+              <select value={arr.id} onChange={e => { setArrId(e.target.value); setKids([]); }}>
+                {editable.map(a => <option key={a.id} value={a.id}>{arrName(a)}</option>)}
+              </select></div>
+          )}
           <div className="field"><label>What kind?</label>
             <div className="dow-row">
               <button type="button" className={`dow wide ${kind === 'once' ? 'on' : ''}`}

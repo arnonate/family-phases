@@ -32,7 +32,7 @@ export default function NewPost() {
 
   return (
     <ScrollView contentContainerStyle={s.content} automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled">
-      <ArrChips arrangements={mine} value={arrId} onChange={setArrId} allLabel={null} />
+      <ArrChips arrangements={mine} value={arrId} onChange={setArrId} />
       <View style={[card, { gap: 8 }]}>
         <Text style={s.label}>Title</Text>
         <TextInput style={s.input} value={title} onChangeText={setTitle} placeholder="e.g. Fall break plans"

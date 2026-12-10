@@ -53,7 +53,7 @@ export default function Propose() {
           ? `${other} gets this for approval before it shows on the calendar.`
           : 'The other home hasn’t joined yet, so this takes effect right away.'}
       </Text>
-      <ArrChips arrangements={mine} value={arrId} onChange={id => { setArrId(id); setKids([]); }} allLabel={null} />
+      <ArrChips arrangements={mine} value={arrId} onChange={id => { setArrId(id); setKids([]); }} />
 
       <View style={[card, { gap: 14 }]}>
         <DateStepper label="From" value={start} onMove={moveStart} />

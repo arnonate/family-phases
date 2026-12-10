@@ -92,7 +92,7 @@ export default function Day() {
         <View style={[card, { gap: 12 }]}>
           <Text style={s.h2}>Conversation</Text>
           {multi && !child && (
-            <ArrChips arrangements={shown} value={target} onChange={setPostArr} allLabel={null} />
+            <ArrChips arrangements={shown} value={target} onChange={setPostArr} />
           )}
           <Thread comments={comments} meId={me.id} refresh={refresh}
             emptyText="No comments for this day yet."

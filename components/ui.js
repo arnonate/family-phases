@@ -119,12 +119,14 @@ export function KidChecks({ children: kids, value, onChange }) {
   );
 }
 
-export function ArrTabs({ arrangements, value, onChange, allLabel }) {
-  if (arrangements.length < 2 && !allLabel) return null;
+// Arrangement filter. Hidden with only one arrangement. Pages that can show
+// every arrangement at once pass withAll (and useArrSelection(…, true)).
+export function ArrTabs({ arrangements, value, onChange, withAll = false }) {
+  if (arrangements.length < 2) return null;
   return (
     <div className="arr-tabs">
-      {allLabel && arrangements.length > 1 && (
-        <button className={value === 'all' ? 'active' : ''} onClick={() => onChange('all')}>{allLabel}</button>
+      {withAll && (
+        <button className={value === 'all' ? 'active' : ''} onClick={() => onChange('all')}>All</button>
       )}
       {arrangements.map(a => (
         <button key={a.id} className={value === a.id ? 'active' : ''} onClick={() => onChange(a.id)}>{arrName(a)}</button>

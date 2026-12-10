@@ -88,7 +88,7 @@ export default function CalendarScreen() {
           {!readOnly && <Button small title="+ Propose change"
             onPress={() => router.push({ pathname: '/propose', params: { date: tod, arr: active?.id || '' } })} />}
         </View>
-        <ArrChips arrangements={arrangements} value={sel} onChange={setSel} allLabel="All kids" />
+        <ArrChips arrangements={arrangements} value={sel} onChange={setSel} withAll />
 
         {pending.length > 0 && (
           <View style={[card, s.banner]}>

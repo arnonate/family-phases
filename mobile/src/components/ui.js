@@ -37,10 +37,11 @@ export function Pill({ side, children }) {
 }
 
 // Arrangement filter, like the web's ArrTabs. Hidden with only one
-// arrangement; pass allLabel={null} to drop the "All" option.
-export function ArrChips({ arrangements, value, onChange, allLabel = 'All' }) {
+// arrangement; withAll adds an "All" option for views that can show every
+// arrangement at once.
+export function ArrChips({ arrangements, value, onChange, withAll = false }) {
   if (arrangements.length < 2) return null;
-  const opts = [...(allLabel ? [{ id: 'all', label: allLabel }] : []),
+  const opts = [...(withAll ? [{ id: 'all', label: 'All' }] : []),
     ...arrangements.map(a => ({ id: a.id, label: arrName(a) }))];
   return (
     <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.chips}>

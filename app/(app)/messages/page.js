@@ -56,7 +56,7 @@ export default function MessagesPage() {
 
   return (
     <>
-      <ArrTabs arrangements={arrangements} value={sel} onChange={setSel} allLabel="All" />
+      <ArrTabs arrangements={arrangements} value={sel} onChange={setSel} withAll />
       <Explainer id="messages" icon={<MessagesSquare size={28} strokeWidth={1.8} style={{ flex: 'none', marginTop: 2 }} />}>
         Messages are for talking things through — trip plans, school decisions, anything
         that isn&apos;t a to-do. Each conversation belongs to an arrangement, and everyone
