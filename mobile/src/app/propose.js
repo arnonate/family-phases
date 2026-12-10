@@ -1,12 +1,11 @@
 import { useState } from 'react';
 import { Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
-import { ChevronLeft, ChevronRight } from 'lucide-react-native';
 import { useStore } from '@/lib/store';
 import { supabase } from '@/lib/supabase';
-import { ArrChips, Button } from '@/components/ui';
+import { ArrChips, Button, DateField } from '@/components/ui';
 import { C, card } from '@/lib/theme';
-import { todayStr, addDays, fmt } from '@shared/custody';
+import { todayStr } from '@shared/custody';
 import { sideName, mySide, bothSidesJoined } from '@shared/arrangements';
 
 // Propose a schedule change (a deviation). Same rules as the web form: it
@@ -29,8 +28,8 @@ export default function Propose() {
   const other = sideName(arr, mySide(arr, me.id) === 'h' ? 'c' : 'h');
 
   // Keep start ≤ end as either date moves
-  const moveStart = n => { const d = addDays(start, n); setStart(d); if (d > end) setEnd(d); };
-  const moveEnd = n => { const d = addDays(end, n); if (d >= start) setEnd(d); };
+  // Keep the range valid: moving the start past the end drags the end along
+  const pickStart = d => { setStart(d); if (d > end) setEnd(d); };
   const toggleKid = id => setKids(k => (k.includes(id) ? k.filter(x => x !== id) : [...k, id]));
 
   async function submit() {
@@ -56,8 +55,14 @@ export default function Propose() {
       <ArrChips arrangements={mine} value={arrId} onChange={id => { setArrId(id); setKids([]); }} />
 
       <View style={[card, { gap: 14 }]}>
-        <DateStepper label="From" value={start} onMove={moveStart} />
-        <DateStepper label="Through" value={end} onMove={moveEnd} canBack={end > start} />
+        <View style={s.stepRow}>
+          <Text style={s.label}>From</Text>
+          <DateField value={start} onChange={pickStart} />
+        </View>
+        <View style={s.stepRow}>
+          <Text style={s.label}>Through</Text>
+          <DateField value={end} onChange={setEnd} minimumDate={start} />
+        </View>
       </View>
 
       <View style={[card, { gap: 10 }]}>
@@ -86,24 +91,6 @@ export default function Propose() {
   );
 }
 
-function DateStepper({ label, value, onMove, canBack = true }) {
-  return (
-    <View style={s.stepRow}>
-      <Text style={s.label}>{label}</Text>
-      <View style={s.stepper}>
-        <Pressable onPress={() => onMove(-1)} disabled={!canBack} hitSlop={8} accessibilityLabel={`${label} earlier`}
-          style={[s.stepBtn, !canBack && { opacity: 0.3 }]}>
-          <ChevronLeft size={20} color={C.ink} />
-        </Pressable>
-        <Text style={s.date}>{fmt(value)}</Text>
-        <Pressable onPress={() => onMove(1)} hitSlop={8} accessibilityLabel={`${label} later`} style={s.stepBtn}>
-          <ChevronRight size={20} color={C.ink} />
-        </Pressable>
-      </View>
-    </View>
-  );
-}
-
 function Toggle({ on, onPress, label }) {
   return (
     <Pressable onPress={onPress} style={[s.toggle, on && s.toggleOn]}>
@@ -118,9 +105,6 @@ const s = StyleSheet.create({
   label: { fontSize: 13, fontWeight: '700', color: C.muted },
   muted: { fontSize: 14, color: C.muted, lineHeight: 20 },
   stepRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  stepper: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  stepBtn: { padding: 6, borderRadius: 8, borderWidth: 1, borderColor: C.line, backgroundColor: '#fff' },
-  date: { fontSize: 15.5, fontWeight: '700', color: C.ink, minWidth: 120, textAlign: 'center' },
   toggle: { borderWidth: 1, borderColor: C.line, borderRadius: 999, paddingHorizontal: 14, paddingVertical: 8, backgroundColor: '#fff' },
   toggleOn: { backgroundColor: C.midNavy, borderColor: C.midNavy },
   toggleText: { fontSize: 14.5, fontWeight: '600', color: C.ink },

@@ -32,7 +32,8 @@
           "cameraPermission": "Family Phases uses the camera so you can photograph receipts and documents."
         }
       ],
-      "@react-native-community/datetimepicker"
+      "@react-native-community/datetimepicker",
+      "expo-sharing"
     ],
     "scheme": "familyphases"
   }
