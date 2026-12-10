@@ -1,5 +1,5 @@
 'use client';
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { useStore, mySide, childIdentity, arrName } from '@/lib/store';
 import { supa } from '@/lib/supabase/client';
 import { Modal, ArrTabs, useArrSelection, GrowText, Explainer, Pager, clampPage } from '@/components/ui';
@@ -29,7 +29,6 @@ export default function MessagesPage() {
   const [showNew, setShowNew] = useState(false);
   const [openPost, setOpenPost] = useState(null); // post id
   const [page, setPage] = useState(0);
-  useEffect(() => { setPage(0); }, [sel]);
 
   if (!arrangements.length) return <div className="empty">No arrangements yet.</div>;
   if (childIdentity(arrangements, me.id)) {
@@ -56,7 +55,7 @@ export default function MessagesPage() {
 
   return (
     <>
-      <ArrTabs arrangements={arrangements} value={sel} onChange={setSel} withAll />
+      <ArrTabs arrangements={arrangements} value={sel} onChange={v => { setSel(v); setPage(0); }} withAll />
       <Explainer id="messages" icon={<MessagesSquare size={28} strokeWidth={1.8} style={{ flex: 'none', marginTop: 2 }} />}>
         Messages are for talking things through — trip plans, school decisions, anything
         that isn&apos;t a to-do. Each conversation belongs to an arrangement, and everyone

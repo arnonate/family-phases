@@ -1,5 +1,5 @@
 'use client';
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { useStore, sideName, mySide, kidName, bothSidesJoined, isViewer, arrName } from '@/lib/store';
 import { supa } from '@/lib/supabase/client';
 import { Modal, KidChecks, ArrTabs, useArrSelection, UnitInput, Pager, clampPage } from '@/components/ui';
@@ -44,7 +44,9 @@ export default function ExpensesPage() {
   const [showSettle, setShowSettle] = useState(false);
   const [expPage, setExpPage] = useState(0);
   const [payPage, setPayPage] = useState(0);
-  useEffect(() => { setExpPage(0); setPayPage(0); }, [sel, monthFilter]);
+  // Reset paging from the controls, not an effect on sel: sel also changes on
+  // its own when the store first loads, which would undo an early Next click.
+  const firstPages = () => { setExpPage(0); setPayPage(0); };
 
   if (!arrangements.length) return <div className="empty">No arrangements yet.</div>;
   const arr = arrangements.find(a => a.id === sel) || arrangements[0];
@@ -144,7 +146,7 @@ export default function ExpensesPage() {
 
   return (
     <>
-      <ArrTabs arrangements={arrangements} value={sel} onChange={setSel} />
+      <ArrTabs arrangements={arrangements} value={sel} onChange={v => { setSel(v); firstPages(); }} />
 
       {pending.length > 0 && (
         <div className="approval-banner">
@@ -186,7 +188,7 @@ export default function ExpensesPage() {
 
       <div className="card">
         <h2>Expenses
-          <select style={{ width: 'auto' }} value={monthFilter} onChange={e => setMonthFilter(e.target.value)}>
+          <select style={{ width: 'auto' }} value={monthFilter} onChange={e => { setMonthFilter(e.target.value); firstPages(); }}>
             <option value="all">All months</option>
             {months.map(m => <option key={m} value={m}>{new Date(m + '-15').toLocaleDateString(undefined, { month: 'long', year: 'numeric' })}</option>)}
           </select>
