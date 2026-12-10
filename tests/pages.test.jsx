@@ -21,6 +21,7 @@ import Landing from '@/app/page';
 import FilesPage from '@/app/(app)/files/page';
 import MessagesPage from '@/app/(app)/messages/page';
 import SettingsPage from '@/app/(app)/settings/page';
+import ActivitiesPage from '@/app/(app)/activities/page';
 
 function mount(ui, fx) {
   globalThis.__fakeSupa = makeFakeSupa(fx);
@@ -135,13 +136,29 @@ describe('parent experience', () => {
 
   it('calendar renders with multiple arrangements, named after the kids', async () => {
     mount(<CalendarPage />, makeFixture({ twoArrangements: true }));
-    await waitFor(() => screen.getByText('All kids'));
+    await waitFor(() => screen.getByText('All'));
     // tabs show derived names
     expect(screen.getByText('Jude & Molly')).toBeTruthy();
     expect(screen.getByText('Kai')).toBeTruthy();
     // list view renders per-arrangement labels (regression: arrName import)
     fireEvent.click(screen.getByLabelText('List view'));
     await waitFor(() => screen.getAllByText(/Jude & Molly/));
+  });
+
+  it('activities default to All across arrangements, labeled by arrangement', async () => {
+    const fx = makeFixture({ twoArrangements: true });
+    fx.arrangements[1].activities = [
+      { id: 'act2', arrangement_id: 'arr-kc', name: 'Swim', child_ids: ['k3'], start_date: '2026-08-01', end_date: '2026-08-01', days: [], time: null, location: null },
+    ];
+    mount(<ActivitiesPage />, fx);
+    await waitFor(() => screen.getByText('Soccer'));
+    expect(screen.getByRole('heading', { name: /^Activities/ })).toBeTruthy();
+    expect(screen.getByText('Swim')).toBeTruthy();
+    expect(screen.getByText(/Molly · Jude & Molly/)).toBeTruthy();
+    // narrowing to one arrangement hides the other's activities and labels
+    fireEvent.click(screen.getByRole('button', { name: 'Kai' }));
+    await waitFor(() => expect(screen.queryByText('Soccer')).toBe(null));
+    expect(screen.getByText("Kai's activities")).toBeTruthy();
   });
 
   it('paid expenses show as paid and cannot be deleted', async () => {

@@ -1,21 +1,11 @@
-import { createServerClient } from '@supabase/ssr';
-import { cookies } from 'next/headers';
+import { routeClient } from '@/lib/supabase/route';
 
 // Immediate email for message-board activity, on top of the bell and the
 // daily digest (notification rows stay un-emailed so the digest still
-// includes them). Requires a signed-in member of the arrangement.
+// includes them). Requires a signed-in member of the arrangement, via the
+// web session cookie or the mobile app's bearer token.
 export async function POST(request) {
-  const cookieStore = cookies();
-  const supabase = createServerClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
-    {
-      cookies: { getAll: () => cookieStore.getAll(), setAll: () => {} },
-      // Next caches GET fetches in route handlers; live data must bypass it
-      global: { fetch: (url, opts) => fetch(url, { ...opts, cache: 'no-store' }) },
-    }
-  );
-  const { data: { user } } = await supabase.auth.getUser();
+  const { supabase, user } = await routeClient(request);
   if (!user) return Response.json({ ok: false, error: 'Not signed in' }, { status: 401 });
   if (!process.env.RESEND_API_KEY) {
     return Response.json({ ok: false, skipped: 'email not configured' });

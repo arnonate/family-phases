@@ -62,7 +62,7 @@ export default function FilesPage() {
 
   return (
     <>
-      <ArrTabs arrangements={arrangements} value={sel} onChange={setSel} allLabel="All" />
+      <ArrTabs arrangements={arrangements} value={sel} onChange={setSel} withAll />
       <Explainer id="files" icon={<FolderOpen size={28} strokeWidth={1.8} style={{ flex: 'none', marginTop: 2 }} />}>
         Files keeps the documents both homes need on hand — insurance and copay assistance
         cards, school forms, custody paperwork, photos. Everyone in both homes can open
