@@ -263,18 +263,6 @@ async function main() {
   const { data: objStill } = await parent.client.storage.from('files').download(filePath);
   check("the other home cannot delete someone else's file object", !!objStill);
 
-  // Push subscriptions are strictly private
-  const { error: subErr } = await parent.client.from('push_subscriptions').insert({
-    user_id: parent.id, endpoint: `https://push.example/${run}`, p256dh: 'k', auth: 'a',
-  });
-  check('a user saves their own push subscription', !subErr, subErr?.message);
-  const { data: otherSubs } = await partner.client.from('push_subscriptions').select('id');
-  check("push subscriptions are invisible to others, even partners", (otherSubs || []).length === 0);
-  const { error: forgeSub } = await partner.client.from('push_subscriptions').insert({
-    user_id: parent.id, endpoint: `https://push.example/forged-${run}`, p256dh: 'k', auth: 'a',
-  });
-  check('push subscriptions cannot be created for someone else', !!forgeSub);
-
   // Personal prefs are private
   await parent.client.from('arrangement_prefs').upsert({ arrangement_id: arrId, user_id: parent.id, nickname: 'mine' });
   const { data: cpPrefs } = await coparent.client.from('arrangement_prefs').select('*').eq('arrangement_id', arrId);

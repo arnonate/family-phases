@@ -1267,6 +1267,7 @@ begin
 end $$;
 
 -- ============ PUSH NOTIFICATIONS ============
+-- Superseded by REMOVE WEB PUSH below.
 -- One row per browser/device a person turned push on for. The app sends to
 -- every subscription of a notification's recipient (see /api/push, driven
 -- by a database webhook on notifications inserts). Dead endpoints are
@@ -1338,6 +1339,7 @@ create trigger file_retract after delete on files
 alter publication supabase_realtime add table files;
 
 -- ============ PUSH WEBHOOK ============
+-- Superseded by REMOVE WEB PUSH below.
 -- Each new unread notification is POSTed to the app's /api/push, which
 -- decides whether it warrants a push. The URL and shared secret live in
 -- Vault (push_webhook_url, push_webhook_secret); without them this is a
@@ -1365,3 +1367,20 @@ begin
 end $$;
 create trigger notification_push after insert on notifications
   for each row execute function public.trg_notification_push();
+
+-- ============ REMOVE WEB PUSH ============
+-- Web Push is gone; notifications will come from the mobile app instead.
+-- This also clears an SMS experiment that reached the live database but
+-- never shipped (its trigger posted to an /api/sms route that doesn't exist).
+
+drop trigger if exists notification_push on notifications;
+drop function if exists public.trg_notification_push();
+drop table if exists push_subscriptions;
+
+drop trigger if exists notification_sms on notifications;
+drop function if exists public.trg_notification_sms();
+drop table if exists sms_numbers;
+drop table if exists sms_verifications;
+
+delete from vault.secrets
+  where name in ('push_webhook_url', 'push_webhook_secret', 'sms_webhook_url', 'sms_webhook_secret');
