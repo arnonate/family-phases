@@ -31,20 +31,6 @@ Open http://localhost:3000, sign in with your email, and follow the setup screen
 
 Push the repo to GitHub, import it at [vercel.com](https://vercel.com), and add the same environment variables (set `NEXT_PUBLIC_APP_URL` to your production URL). Update the Supabase Site URL and Redirect URLs to match. The included `vercel.json` schedules the email-notification cron; it does nothing unless you add a `RESEND_API_KEY`.
 
-## Push notifications (optional)
-
-New messages, replies, and schedule-change proposals and decisions go out as Web Push notifications to anyone who turns them on in Settings. Android browsers support this directly. On iPhone and iPad (iOS 16.4+), it only works once Family Phases is added to the Home Screen and opened from there.
-
-1. Generate keys with `npx web-push generate-vapid-keys`. Set `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, and `VAPID_SUBJECT` (a `mailto:` address), plus a random `PUSH_WEBHOOK_SECRET`, in `.env.local` and on Vercel.
-2. Tell the database where to send notifications. The `PUSH WEBHOOK` section of `schema.sql` posts each new notification to `/api/push` using two Vault secrets. Create them in the SQL Editor:
-
-   ```sql
-   select vault.create_secret('https://<your app>/api/push', 'push_webhook_url');
-   select vault.create_secret('<PUSH_WEBHOOK_SECRET>', 'push_webhook_secret');
-   ```
-
-Without the keys, the Settings card stays hidden and nothing else changes.
-
 ## Mobile app (in progress)
 
 `mobile/` is an Expo (React Native) app that talks to the same Supabase project as the web app. It reuses the framework-free modules in `lib/` (`custody.js`, `arrangements.js`), imported as `@shared/*`, so keep those free of React, Next, and browser APIs.
