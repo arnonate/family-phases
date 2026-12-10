@@ -3,6 +3,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { ArrowLeftRight } from 'lucide-react-native';
 import { useStore } from '@/lib/store';
 import Moon, { phaseLabel } from '@/components/Moon';
+import { Pill } from '@/components/ui';
 import { C, card } from '@/lib/theme';
 import {
   todayStr, addDays, pd, fmt, fmtTime, daySummary, custodyFor, isTransfer, nextTransfer, activityOn,
@@ -132,18 +133,6 @@ function ChildToday({ child, tod }) {
   );
 }
 
-// Household side = navy, co-parent = orange, split or unknown = neutral (web .pill.h/.c/.cat)
-function Pill({ side, children }) {
-  const tone = side === 'h' ? { bg: C.meSoft, fg: C.midNavy }
-    : side === 'c' ? { bg: C.cpSoft, fg: '#9a5a0c' }
-    : { bg: C.line, fg: C.muted };
-  return (
-    <View style={[s.pill, { backgroundColor: tone.bg }]}>
-      <Text style={[s.pillText, { color: tone.fg }]}>{children}</Text>
-    </View>
-  );
-}
-
 const s = StyleSheet.create({
   screen: { flex: 1, backgroundColor: C.paper },
   content: { padding: 16, gap: 14, paddingBottom: 32 },
@@ -162,6 +151,4 @@ const s = StyleSheet.create({
   weekDate: { width: 56 },
   weekDay: { fontSize: 14, fontWeight: '700', color: C.ink },
   act: { fontSize: 13.5, color: C.ink },
-  pill: { borderRadius: 999, paddingHorizontal: 9, paddingVertical: 2 },
-  pillText: { fontSize: 12.5, fontWeight: '700' },
 });

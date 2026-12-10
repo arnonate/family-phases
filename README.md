@@ -56,7 +56,9 @@ npm install
 npx expo start         # press i for the iOS simulator, or scan the QR code with Expo Go
 ```
 
-Sign-in uses the emailed 6-digit code. So far the app has the Today and Settings screens; family setup and everything else still happens on the web.
+Sign-in uses the emailed 6-digit code. So far the app has Today, Calendar (with day details, comments, and schedule-change proposals), Messages, and Settings. Family setup, expenses, to-dos, activities, and files still happen on the web.
+
+API routes that the app calls accept its Supabase access token as `Authorization: Bearer <token>` (see `lib/supabase/route.js`), alongside the web app's session cookie.
 
 ## How invites work
 
