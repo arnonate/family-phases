@@ -28,16 +28,29 @@ export default function RootLayout() {
   return (
     <StoreProvider session={session}>
       <StatusBar style="dark" />
-      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: C.paper } }}>
+      {/* Stack screens get a header by default; set a title from inside a screen
+          with <Stack.Screen options={{ title }} />. Sheets are registered here
+          because presentation has to be known before the screen mounts. */}
+      <Stack screenOptions={{ ...detail, contentStyle: { backgroundColor: C.paper } }}>
         <Stack.Protected guard={!!session}>
-          <Stack.Screen name="(tabs)" options={{ title: 'Back' }} />
-          <Stack.Screen name="day/[date]" options={detail} />
-          <Stack.Screen name="thread/[id]" options={{ ...detail, title: '' }} />
+          <Stack.Screen name="(tabs)" options={{ headerShown: false, title: 'Back' }} />
+          <Stack.Screen name="setup" options={{ headerShown: false, gestureEnabled: false }} />
+          <Stack.Screen name="thread/[id]" options={{ title: '' }} />
+          <Stack.Screen name="notifications" options={{ title: 'Notifications' }} />
+          <Stack.Screen name="expenses" options={{ title: 'Expenses' }} />
+          <Stack.Screen name="activities" options={{ title: 'Activities' }} />
+          <Stack.Screen name="files" options={{ title: 'Files' }} />
+          <Stack.Screen name="settings" options={{ title: 'Settings' }} />
           <Stack.Screen name="propose" options={{ ...sheet, title: 'Propose a change' }} />
           <Stack.Screen name="new-post" options={{ ...sheet, title: 'New conversation' }} />
+          <Stack.Screen name="new-todo" options={{ ...sheet, title: 'New to-do' }} />
+          <Stack.Screen name="new-expense" options={{ ...sheet, title: 'Add expense' }} />
+          <Stack.Screen name="settle" options={{ ...sheet, title: 'Record a payment' }} />
+          <Stack.Screen name="new-activity" options={{ ...sheet, title: 'Add to the calendar' }} />
+          <Stack.Screen name="upload" options={{ ...sheet, title: 'Upload files' }} />
         </Stack.Protected>
         <Stack.Protected guard={!session}>
-          <Stack.Screen name="login" />
+          <Stack.Screen name="login" options={{ headerShown: false }} />
         </Stack.Protected>
       </Stack>
     </StoreProvider>

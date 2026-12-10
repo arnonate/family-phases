@@ -1,16 +1,10 @@
-import { createServerClient } from '@supabase/ssr';
-import { cookies } from 'next/headers';
+import { routeClient } from '@/lib/supabase/route';
 
 // Sends an invitation email after an invite row is created. Requires a
 // signed-in caller; no-op (reported to the client) without RESEND_API_KEY.
 export async function POST(request) {
-  const cookieStore = cookies();
-  const supabase = createServerClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
-    { cookies: { getAll: () => cookieStore.getAll(), setAll: () => {} } }
-  );
-  const { data: { user } } = await supabase.auth.getUser();
+  // Cookie session from the web app, or a Bearer token from the mobile app
+  const { supabase, user } = await routeClient(request);
   if (!user) return Response.json({ ok: false, error: 'Not signed in' }, { status: 401 });
 
   if (!process.env.RESEND_API_KEY) {

@@ -1,7 +1,9 @@
 import { useState } from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
-import { SendHorizontal, Trash2 } from 'lucide-react-native';
+import { Alert, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import DateTimePicker, { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
+import { SendHorizontal, Trash2, X } from 'lucide-react-native';
 import { arrName } from '@shared/arrangements';
+import { ds, pd, fmt, fmtTime, todayStr } from '@shared/custody';
 import { C } from '@/lib/theme';
 
 export function Button({ title, onPress, disabled, tone = 'primary', small, style }) {
@@ -119,7 +121,54 @@ export function Thread({ comments = [], meId, onPost, onDelete, refresh, emptyTe
   );
 }
 
+// Native date / time pickers over the app's string formats: dates are
+// "YYYY-MM-DD", times are 24h "HH:MM" (same as the web inputs). With
+// `optional`, an empty value shows an "Add" button and a set one can be cleared.
+export function DateField({ value, onChange, optional, addLabel = 'Add date', minimumDate }) {
+  return <PickerField mode="date" value={value} onChange={onChange} optional={optional} addLabel={addLabel}
+    toDate={v => pd(v)} fromDate={ds} label={v => fmt(v, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })}
+    initial={todayStr()} minimumDate={minimumDate ? pd(minimumDate) : undefined} />;
+}
+export function TimeField({ value, onChange, optional, addLabel = 'Add time' }) {
+  const toDate = v => { const [h, m] = v.split(':').map(Number); const d = new Date(); d.setHours(h, m, 0, 0); return d; };
+  const fromDate = d => `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+  return <PickerField mode="time" value={value} onChange={onChange} optional={optional} addLabel={addLabel}
+    toDate={toDate} fromDate={fromDate} label={fmtTime} initial="17:00" />;
+}
+function PickerField({ mode, value, onChange, optional, addLabel, toDate, fromDate, label, initial, minimumDate }) {
+  if (!value) {
+    return (
+      <Pressable onPress={() => onChange(initial)} style={s.addField} accessibilityRole="button">
+        <Text style={s.addFieldText}>{addLabel}</Text>
+      </Pressable>
+    );
+  }
+  const set = (_e, d) => { if (d) onChange(fromDate(d)); };
+  const picker = Platform.OS === 'ios'
+    ? <DateTimePicker value={toDate(value)} mode={mode} display="compact" onValueChange={set}
+        minimumDate={minimumDate} accentColor={C.midNavy} />
+    : (
+      <Pressable style={s.addField} accessibilityRole="button"
+        onPress={() => DateTimePickerAndroid.open({ value: toDate(value), mode, onValueChange: set, minimumDate })}>
+        <Text style={[s.addFieldText, { color: C.ink }]}>{label(value)}</Text>
+      </Pressable>
+    );
+  return (
+    <View style={s.pickerRow}>
+      {picker}
+      {optional && (
+        <Pressable onPress={() => onChange('')} hitSlop={10} accessibilityLabel={mode === 'date' ? 'Clear date' : 'Clear time'}>
+          <X size={18} color={C.muted} />
+        </Pressable>
+      )}
+    </View>
+  );
+}
+
 const s = StyleSheet.create({
+  addField: { alignSelf: 'flex-start', borderWidth: 1, borderColor: C.line, backgroundColor: '#fff', borderRadius: 10, paddingVertical: 9, paddingHorizontal: 14 },
+  addFieldText: { fontSize: 15, color: C.slateBlue, fontWeight: '600' },
+  pickerRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   btn: { borderWidth: 1, borderRadius: 10, paddingVertical: 12, paddingHorizontal: 16, alignItems: 'center' },
   btnSmall: { paddingVertical: 6, paddingHorizontal: 12, borderRadius: 8 },
   btnText: { fontSize: 15.5, fontWeight: '700' },

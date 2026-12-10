@@ -24,7 +24,16 @@
     },
     "plugins": [
       "expo-router",
-      "expo-sqlite"
+      "expo-sqlite",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Family Phases uses your photos so you can attach receipts and share files with the other home.",
+          "cameraPermission": "Family Phases uses the camera so you can photograph receipts and documents."
+        }
+      ],
+      "@react-native-community/datetimepicker",
+      "expo-sharing"
     ],
     "scheme": "familyphases"
   }

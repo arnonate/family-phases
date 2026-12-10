@@ -31,9 +31,9 @@ Open http://localhost:3000, sign in with your email, and follow the setup screen
 
 Push the repo to GitHub, import it at [vercel.com](https://vercel.com), and add the same environment variables (set `NEXT_PUBLIC_APP_URL` to your production URL). Update the Supabase Site URL and Redirect URLs to match. The included `vercel.json` schedules the email-notification cron; it does nothing unless you add a `RESEND_API_KEY`.
 
-## Mobile app (in progress)
+## Mobile app
 
-`mobile/` is an Expo (React Native) app that talks to the same Supabase project as the web app. It reuses the framework-free modules in `lib/` (`custody.js`, `arrangements.js`), imported as `@shared/*`, so keep those free of React, Next, and browser APIs.
+`mobile/` is an Expo (React Native) app that talks to the same Supabase project as the web app. It reuses the framework-free modules in `lib/` (`custody.js`, `arrangements.js`, `notify.js`), imported as `@shared/*`, so keep those free of React, Next, and browser APIs.
 
 ```bash
 cd mobile
@@ -42,7 +42,7 @@ npm install
 npx expo start         # press i for the iOS simulator, or scan the QR code with Expo Go
 ```
 
-Sign-in uses the emailed 6-digit code. So far the app has Today, Calendar (with day details, comments, and schedule-change proposals), Messages, and Settings. Family setup, expenses, to-dos, activities, and files still happen on the web.
+Sign-in uses the emailed 6-digit code. The app has the same sections as the web app: first-run setup, Today, Calendar, Messages, To-Dos, Expenses, Activities, Files, Settings, and the notification list. Push notifications are next, and need an Apple Developer account for real-device builds.
 
 API routes that the app calls accept its Supabase access token as `Authorization: Bearer <token>` (see `lib/supabase/route.js`), alongside the web app's session cookie.
 
