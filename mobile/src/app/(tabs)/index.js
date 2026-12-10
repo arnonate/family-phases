@@ -1,6 +1,7 @@
-import { RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { ArrowLeftRight } from 'lucide-react-native';
+import { router } from 'expo-router';
+import { ArrowLeftRight, Bell } from 'lucide-react-native';
 import { useStore } from '@/lib/store';
 import Moon, { phaseLabel } from '@/components/Moon';
 import { Pill } from '@/components/ui';
@@ -11,7 +12,8 @@ import {
 import { sideName, kidSideName, childIdentity, kidName, arrName } from '@shared/arrangements';
 
 export default function Today() {
-  const { loading, error, me, arrangements, refresh } = useStore();
+  const { loading, error, me, arrangements, notifications, refresh } = useStore();
+  const unread = notifications.filter(n => !n.read).length;
   const tod = todayStr();
   const refreshing = loading && !!me;
 
@@ -35,7 +37,14 @@ export default function Today() {
     <SafeAreaView style={s.screen} edges={['top']}>
       <ScrollView contentContainerStyle={s.content}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} />}>
-        <Text style={s.h1}>Hello{first ? `, ${first}` : ''} 👋</Text>
+        <View style={s.headRow}>
+          <Text style={s.h1}>Hello{first ? `, ${first}` : ''} 👋</Text>
+          <Pressable onPress={() => router.push('/notifications')} hitSlop={10} style={s.bell}
+            accessibilityRole="button" accessibilityLabel={unread ? `Notifications, ${unread} unread` : 'Notifications'}>
+            <Bell size={22} color={C.midNavy} />
+            {unread > 0 && <View style={s.badge}><Text style={s.badgeText}>{unread > 9 ? '9+' : unread}</Text></View>}
+          </Pressable>
+        </View>
         {body}
       </ScrollView>
     </SafeAreaView>
@@ -134,6 +143,11 @@ function ChildToday({ child, tod }) {
 }
 
 const s = StyleSheet.create({
+  headRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  bell: { padding: 6 },
+  badge: { position: 'absolute', top: 0, right: 0, minWidth: 17, height: 17, borderRadius: 9, backgroundColor: C.red,
+    alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4 },
+  badgeText: { color: '#fff', fontSize: 10.5, fontWeight: '800' },
   screen: { flex: 1, backgroundColor: C.paper },
   content: { padding: 16, gap: 14, paddingBottom: 32 },
   row: { flexDirection: 'row', alignItems: 'center' },
