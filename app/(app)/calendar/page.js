@@ -102,7 +102,7 @@ export default function CalendarPage() {
 
   return (
     <>
-      <ArrTabs arrangements={arrangements} value={sel} onChange={setSel} allLabel="All kids" />
+      <ArrTabs arrangements={arrangements} value={sel} onChange={setSel} withAll />
 
       {pendingDevs.length > 0 && (
         <div className="approval-banner">

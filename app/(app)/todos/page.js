@@ -82,7 +82,7 @@ export default function TodosPage() {
 
   return (
     <>
-      <ArrTabs arrangements={arrangements} value={sel} onChange={setSel} allLabel="All" />
+      <ArrTabs arrangements={arrangements} value={sel} onChange={setSel} withAll />
       <div className="card">
         <h2>To-dos &amp; reminders {canEdit && <button className="btn small" onClick={() => setShowAdd(true)}>+ Add</button>}</h2>
         {todos.length === 0 && <div className="empty">Nothing here. Add reminders for forms, payments, gear to pack, pickups…</div>}

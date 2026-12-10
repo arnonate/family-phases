@@ -1,0 +1,14 @@
+// Brand tokens, mirroring the :root variables in the web app's globals.css.
+export const C = {
+  navyDeep: '#0B0D12', navy: '#171A23', midNavy: '#26386F', slateBlue: '#4A5C93',
+  periwinkle: '#6E84BD', moonlight: '#A9B9DC', paleMoon: '#C6D0E8', fullMoon: '#DCE3F0',
+  paper: '#F9F9F1', card: '#FFFFFF', ink: '#171A23', muted: '#5A6475', line: '#E3E7F0',
+  me: '#26386F', meSoft: '#C6D0E8', meSofter: '#EDF1F9',
+  cp: '#ea8c1f', cpSoft: '#fef3c7',
+  green: '#16a34a', red: '#dc2626',
+};
+
+export const card = {
+  backgroundColor: C.card, borderRadius: 14, padding: 16,
+  shadowColor: C.navy, shadowOpacity: 0.07, shadowRadius: 10, shadowOffset: { width: 0, height: 3 },
+};
