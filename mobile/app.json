@@ -33,8 +33,20 @@
         }
       ],
       "@react-native-community/datetimepicker",
-      "expo-sharing"
+      "expo-sharing",
+      [
+        "expo-notifications",
+        {
+          "color": "#26386F"
+        }
+      ]
     ],
-    "scheme": "familyphases"
+    "scheme": "familyphases",
+    "extra": {
+      "eas": {
+        "projectId": "9a5b26c7-5993-4568-8353-4cb7293cdb02"
+      }
+    },
+    "owner": "arnonate"
   }
 }

@@ -5,6 +5,7 @@ import { router } from 'expo-router';
 import { randomUUID } from 'expo-crypto';
 import { supabase } from '@/lib/supabase';
 import { useStore } from '@/lib/store';
+import { signOut } from '@/lib/push';
 import { Button } from '@/components/ui';
 import { Choice, Field, IDENTITIES, Input, Section, StructureHelp, UnitInput, f } from '@/components/settings';
 import { C } from '@/lib/theme';
@@ -89,7 +90,7 @@ export default function SetupScreen() {
             </View>
             <Button title={busy ? 'Creating…' : 'Get started'} disabled={busy} onPress={create} />
           </Section>
-          <Pressable onPress={() => supabase.auth.signOut()} hitSlop={8} style={s.signOut} accessibilityRole="button">
+          <Pressable onPress={signOut} hitSlop={8} style={s.signOut} accessibilityRole="button">
             <Text style={s.signOutText}>Not {me?.email}? Sign out</Text>
           </Pressable>
         </ScrollView>

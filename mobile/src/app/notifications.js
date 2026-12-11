@@ -1,17 +1,11 @@
 import { useEffect, useState } from 'react';
 import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
-import { notifHref } from '@shared/notify';
 import { supabase } from '@/lib/supabase';
 import { useStore } from '@/lib/store';
+import { notifRoute as route } from '@/lib/push';
 import { when } from '@/components/ui';
 import { C } from '@/lib/theme';
-
-// Web routes from notifHref, mapped to the app's screens
-const route = type => {
-  const href = notifHref(type);
-  return href === '/dashboard' ? '/' : href;
-};
 
 export default function Notifications() {
   const { notifications, refresh } = useStore();

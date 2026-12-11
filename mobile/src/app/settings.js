@@ -1,11 +1,12 @@
-import { useState } from 'react';
-import { Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { Alert, AppState, KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
 import { randomUUID } from 'expo-crypto';
 import { Trash2 } from 'lucide-react-native';
 import { PRESETS, PATTERN_LABELS } from '@shared/custody';
 import { sideName, mySide, childIdentity, kidName, identityOf, identityLabel, arrName } from '@shared/arrangements';
 import { supabase } from '@/lib/supabase';
 import { useStore } from '@/lib/store';
+import { registerForPush, signOut } from '@/lib/push';
 import { APP_URL } from '@/lib/api';
 import { ArrChips, Button, DateField, Pill, confirm } from '@/components/ui';
 import {
@@ -65,9 +66,42 @@ export default function SettingsScreen() {
       keyboardVerticalOffset={Platform.OS === 'ios' ? 100 : 0}>
       <ScrollView contentContainerStyle={s.content} keyboardShouldPersistTaps="handled">
         {sections}
-        <Button title="Sign out" tone="red" onPress={() => supabase.auth.signOut()} />
+        <PhoneNotifications />
+        <Button title="Sign out" tone="red" onPress={signOut} />
       </ScrollView>
     </KeyboardAvoidingView>
+  );
+}
+
+// Pushes are per phone, so this lives in Settings rather than on the web.
+const PUSH_HINTS = {
+  on: 'You get a push for new conversations, replies, and schedule changes. Everything else stays in the bell.',
+  off: 'Get a push for new conversations, replies, and schedule changes.',
+  denied: 'Notifications are turned off for Family Phases in iPhone Settings.',
+  unsupported: 'Pushes need the installed app; Expo Go can\'t receive them.',
+  error: "Couldn't turn on notifications. Check your connection and try again.",
+};
+function PhoneNotifications() {
+  const [status, setStatus] = useState(null);
+  // Check again on return from the system Settings app
+  useEffect(() => {
+    const check = () => registerForPush().then(setStatus);
+    check();
+    const sub = AppState.addEventListener('change', st => st === 'active' && check());
+    return () => sub.remove();
+  }, []);
+  if (!status) return null;
+
+  const hint = status === 'denied' && Platform.OS === 'android'
+    ? 'Notifications are turned off for Family Phases in Android settings.' : PUSH_HINTS[status];
+  return (
+    <Section title="Notifications on this phone" right={status === 'on' ? <Pill side="accepted">On</Pill> : null}>
+      <Text style={f.hint}>{hint}</Text>
+      {(status === 'off' || status === 'error') && (
+        <Button small title="Turn on" onPress={() => registerForPush({ ask: true }).then(setStatus)} />
+      )}
+      {status === 'denied' && <Button small tone="subtle" title="Open Settings" onPress={() => Linking.openSettings()} />}
+    </Section>
   );
 }
 

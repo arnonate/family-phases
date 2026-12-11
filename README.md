@@ -39,10 +39,13 @@ Push the repo to GitHub, import it at [vercel.com](https://vercel.com), and add 
 cd mobile
 cp .env.example .env   # fill in the same URL and anon key as NEXT_PUBLIC_SUPABASE_*
 npm install
-npx expo start         # press i for the iOS simulator, or scan the QR code with Expo Go
+npx expo start         # Expo Go: everything except push notifications
+npm run ios            # development build on the iOS simulator, with push
 ```
 
-Sign-in uses the emailed 6-digit code. The app has the same sections as the web app: first-run setup, Today, Calendar, Messages, To-Dos, Expenses, Activities, Files, Settings, and the notification list. Push notifications are next, and need an Apple Developer account for real-device builds.
+Sign-in uses the emailed 6-digit code. The app has the same sections as the web app: first-run setup, Today, Calendar, Messages, To-Dos, Expenses, Activities, Files, Settings, and the notification list.
+
+Push notifications go through Expo's push service. The app registers each phone's token with `register_push_token`; a trigger on `notifications` POSTs new rows to `/api/push`, which sends pushes for new conversations, replies, and schedule changes. To turn it on, set `PUSH_WEBHOOK_SECRET` on Vercel and store the same value in Supabase Vault as `push_webhook_secret`, with the route's URL as `push_webhook_url`. Real devices also need APNs credentials, which `eas credentials` sets up from a paid Apple Developer account. Expo Go can't receive pushes.
 
 API routes that the app calls accept its Supabase access token as `Authorization: Bearer <token>` (see `lib/supabase/route.js`), alongside the web app's session cookie.
 
