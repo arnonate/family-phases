@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { Alert, FlatList, StyleSheet, Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import { useStore } from '@/lib/store';
 import { supabase } from '@/lib/supabase';
@@ -41,13 +40,14 @@ export default function Todos() {
   }
 
   return (
-    <SafeAreaView style={s.screen} edges={['top']}>
+    <View style={s.screen}>
       <View style={s.head}>
-        <View style={s.titleRow}>
-          <Text style={s.h1}>To-Dos</Text>
-          {!child && canAdd && <Button small title="+ Add"
-            onPress={() => router.push({ pathname: '/new-todo', params: { arr: active?.id || '' } })} />}
-        </View>
+        {!child && canAdd && (
+          <View style={s.actions}>
+            <Button small title="+ Add"
+              onPress={() => router.push({ pathname: '/new-todo', params: { arr: active?.id || '' } })} />
+          </View>
+        )}
         {!child && <ArrChips arrangements={arrangements} value={sel} onChange={setSel} withAll />}
       </View>
       <FlatList
@@ -72,15 +72,14 @@ export default function Todos() {
           );
         }}
       />
-    </SafeAreaView>
+    </View>
   );
 }
 
 const s = StyleSheet.create({
   screen: { flex: 1, backgroundColor: C.paper },
-  head: { paddingHorizontal: 16, paddingTop: 4, gap: 12, paddingBottom: 6 },
-  titleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 4 },
-  h1: { fontSize: 24, fontWeight: '800', color: C.navy, letterSpacing: -0.4 },
+  head: { paddingHorizontal: 16, paddingTop: 8, gap: 12, paddingBottom: 6 },
+  actions: { flexDirection: 'row', justifyContent: 'flex-end' },
   list: { padding: 16, gap: 10, paddingBottom: 32 },
   muted: { fontSize: 14, color: C.muted },
 });

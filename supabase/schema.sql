@@ -1445,3 +1445,11 @@ end $$;
 drop trigger if exists notification_push on notifications;
 create trigger notification_push after insert on notifications
   for each row execute function public.trg_notification_push();
+
+-- ============ NOTIFICATION PREFS ============
+-- Which notification categories each person gets by push and by email, and
+-- whether they get the morning digest. Stores only what they changed from
+-- the defaults in lib/notify.js (DEFAULT_NOTIFY). The server reads it with
+-- the service role; the existing "user prefs self" policy keeps it private.
+
+alter table user_prefs add column if not exists notify jsonb not null default '{}'::jsonb;

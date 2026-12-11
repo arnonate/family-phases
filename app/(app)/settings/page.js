@@ -7,6 +7,7 @@ import { ArrTabs, useArrSelection, StructureHelp, UnitInput } from '@/components
 import { toast } from '@/components/Toast';
 import { confirmDelete } from '@/components/Confirm';
 import { PRESETS, PATTERN_LABELS } from '@/lib/custody';
+import { EMAIL_FROM_ADDRESS, NOTIF_CATEGORIES } from '@/lib/notify';
 
 const KIDCOLORS = ['#2563eb', '#16a34a', '#9333ea', '#e11d48', '#0891b2', '#ca8a04'];
 
@@ -36,6 +37,7 @@ export default function SettingsPage() {
         <div style={{ maxWidth: 520, margin: '0 auto' }}>
           <MyProfile store={store} />
           <IdentityCard key={'i' + arr.id} arr={arr} me={me} store={store} />
+          <Notifications store={store} />
         </div>
       </>
     );
@@ -48,6 +50,7 @@ export default function SettingsPage() {
         <div>
           <MyProfile store={store} />
           <IdentityCard key={'i' + arr.id} arr={arr} me={me} store={store} />
+          <Notifications store={store} />
           {side === 'h' && <General key={'g' + arr.id} arr={arr} store={store} />}
           {side === 'h' && <Children key={'k' + arr.id} arr={arr} store={store} />}
         </div>
@@ -89,6 +92,64 @@ function MyProfile({ store }) {
       </div>
       <p className="muted" style={{ fontSize: 12.5, marginTop: 8 }}>
         Shown on comments, to-dos, and anywhere your name appears. Signed in as {store.me?.email}.
+      </p>
+    </div>
+  );
+}
+
+// Which categories reach this person by push and by email. Account-wide, so
+// it's the same on the web and on every phone.
+function Notifications({ store }) {
+  const prefs = store.notify;
+  async function set(ch, key, on) {
+    const next = { ...prefs, [ch]: key ? { ...prefs[ch], [key]: on } : on };
+    const error = await store.setNotify(next);
+    if (error) toast.error(`Couldn't save: ${error.message}`);
+  }
+  async function copy() {
+    try { await navigator.clipboard.writeText(EMAIL_FROM_ADDRESS); toast.success('Address copied'); }
+    catch { toast.error("Couldn't copy. Select the address instead."); }
+  }
+
+  return (
+    <div className="card" style={{ marginBottom: 16 }}>
+      <h2>Notifications</h2>
+      <table className="notif-grid">
+        <thead><tr><th /><th>Push</th><th>Email</th></tr></thead>
+        <tbody>
+          {NOTIF_CATEGORIES.map(c => {
+            // Everything but messages emails through the digest
+            const viaDigest = c.key !== 'messages';
+            return (
+              <tr key={c.key}>
+                <td>
+                  {c.label}
+                  {c.hint && <small>{c.hint}</small>}
+                </td>
+                <td><input type="checkbox" aria-label={`${c.label} by push`}
+                  checked={prefs.push[c.key]} onChange={e => set('push', c.key, e.target.checked)} /></td>
+                <td><input type="checkbox" aria-label={`${c.label} by email`}
+                  disabled={viaDigest && !prefs.digest}
+                  checked={prefs.email[c.key] && (!viaDigest || prefs.digest)}
+                  onChange={e => set('email', c.key, e.target.checked)} /></td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+      <p className="muted" style={{ fontSize: 12.5, marginTop: 8 }}>
+        Push goes to phones with the Family Phases app. Messages email right away; everything else comes in the morning digest.
+      </p>
+      <label className="notif-digest">
+        <input type="checkbox" checked={prefs.digest} onChange={e => set('digest', null, e.target.checked)} />
+        <span>
+          Morning digest
+          <small>Every morning: today&apos;s schedule plus your emailed updates since yesterday.</small>
+        </span>
+      </label>
+      <p className="muted" style={{ fontSize: 12.5, marginTop: 12 }}>
+        Add <strong>{EMAIL_FROM_ADDRESS}</strong> to your contacts so these emails don&apos;t land in spam.{' '}
+        <button type="button" className="btn ghost small" onClick={copy}>Copy address</button>
       </p>
     </div>
   );

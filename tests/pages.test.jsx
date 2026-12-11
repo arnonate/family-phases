@@ -21,6 +21,7 @@ import Landing from '@/app/page';
 import FilesPage from '@/app/(app)/files/page';
 import MessagesPage from '@/app/(app)/messages/page';
 import ActivitiesPage from '@/app/(app)/activities/page';
+import SettingsPage from '@/app/(app)/settings/page';
 
 function mount(ui, fx) {
   globalThis.__fakeSupa = makeFakeSupa(fx);
@@ -173,6 +174,31 @@ describe('parent experience', () => {
     // list view: activity rows appear
     await waitFor(() => screen.getAllByText(/Soccer/));
     expect(localStorage.getItem('fp_calview')).toBe('list');
+  });
+});
+
+describe('notification settings', () => {
+  it('starts from the defaults and saves only what changed', async () => {
+    const fx = makeFixture();
+    mount(<SettingsPage />, fx);
+    await waitFor(() => screen.getByText('Notifications'));
+    expect(screen.getByLabelText('Expenses by push').checked).toBe(true);
+    expect(screen.getByLabelText('Files by push').checked).toBe(false);
+    expect(screen.getByText('phases@apps.natearnold.me')).toBeTruthy();
+    fireEvent.click(screen.getByLabelText('Files by push'));
+    await waitFor(() => expect(fx.upserts?.at(-1)).toEqual({
+      table: 'user_prefs', row: { user_id: 'nate', notify: { push: { files: true } } },
+    }));
+  });
+
+  it('greys out digest-only email when the digest is off', async () => {
+    mount(<SettingsPage />, { ...makeFixture(), prefs: { dismissed: [], notify: { digest: false } } });
+    await waitFor(() => screen.getByText('Notifications'));
+    expect(screen.getByLabelText('Expenses by email').disabled).toBe(true);
+    expect(screen.getByLabelText('Expenses by email').checked).toBe(false);
+    // Messages email right away, so they don't depend on the digest
+    expect(screen.getByLabelText('Messages by email').disabled).toBe(false);
+    expect(screen.getByLabelText('Messages by email').checked).toBe(true);
   });
 });
 

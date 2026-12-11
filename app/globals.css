@@ -137,6 +137,15 @@ tr:last-child td{border-bottom:none}
 .todo{display:flex;align-items:center;gap:10px;padding:10px 4px;border-bottom:1px solid var(--line)}
 .todo:last-child{border-bottom:none}
 .todo input[type=checkbox]{width:18px;height:18px;accent-color:var(--me);flex:none}
+.notif-grid{width:100%;border-collapse:collapse;font-size:14px}
+.notif-grid th{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;text-align:center;width:64px;padding:0 0 6px}
+.notif-grid td{padding:8px 0;border-top:1px solid var(--line);font-weight:500}
+.notif-grid td+td{text-align:center}
+.notif-grid small,.notif-digest small{display:block;font-size:12px;font-weight:400;color:var(--muted)}
+.notif-grid input[type=checkbox],.notif-digest input[type=checkbox]{width:18px;height:18px;accent-color:var(--me)}
+.notif-grid input:disabled{opacity:.4}
+.notif-digest{display:flex;gap:10px;align-items:flex-start;margin:12px 0 0;font-size:14px;font-weight:500;color:var(--ink);text-transform:none;letter-spacing:0;cursor:pointer}
+.notif-digest input[type=checkbox]{flex:none;margin-top:2px}
 .todo .btn.danger{display:inline-flex;align-items:center}
 .todo.done .t-title{text-decoration:line-through;color:var(--muted)}
 .todo .t-title{font-weight:600}

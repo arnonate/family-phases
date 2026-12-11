@@ -1,4 +1,5 @@
 import { routeClient } from '@/lib/supabase/route';
+import { EMAIL_FROM } from '@/lib/notify';
 
 // Sends an invitation email after an invite row is created. Requires a
 // signed-in caller; no-op (reported to the client) without RESEND_API_KEY.
@@ -32,7 +33,7 @@ export async function POST(request) {
       'Content-Type': 'application/json',
     },
     body: JSON.stringify({
-      from: process.env.NOTIFY_EMAIL_FROM || 'Family Phases <phases@apps.natearnold.me>',
+      from: EMAIL_FROM,
       to: [email],
       subject: `${inviter} invited you to Family Phases`,
       text: `Hi,\n\n${intro}\n\nTo join, open the app and sign in with this email address (${email}) — your access connects automatically:\n\n${appUrl}\n\nYou'll get a 6-digit sign-in code by email. No password needed.`,

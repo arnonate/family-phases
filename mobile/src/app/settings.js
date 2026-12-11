@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
-import { Alert, AppState, KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
+import { Alert, AppState, KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, Share, StyleSheet, Switch, Text, View } from 'react-native';
 import { randomUUID } from 'expo-crypto';
 import { Trash2 } from 'lucide-react-native';
 import { PRESETS, PATTERN_LABELS } from '@shared/custody';
+import { EMAIL_FROM_ADDRESS, NOTIF_CATEGORIES } from '@shared/notify';
 import { sideName, mySide, childIdentity, kidName, identityOf, identityLabel, arrName } from '@shared/arrangements';
 import { supabase } from '@/lib/supabase';
 import { useStore } from '@/lib/store';
@@ -66,17 +67,76 @@ export default function SettingsScreen() {
       keyboardVerticalOffset={Platform.OS === 'ios' ? 100 : 0}>
       <ScrollView contentContainerStyle={s.content} keyboardShouldPersistTaps="handled">
         {sections}
-        <PhoneNotifications />
+        {!child && <NotificationSettings store={store} />}
+        {!child && <PhoneNotifications />}
         <Button title="Sign out" tone="red" onPress={signOut} />
       </ScrollView>
     </KeyboardAvoidingView>
   );
 }
 
+// Which categories reach this person by push and by email. Account-wide:
+// the same settings show on the web and on every phone.
+function NotificationSettings({ store }) {
+  const prefs = store.notify;
+  async function set(ch, key, on) {
+    const next = { ...prefs, [ch]: key ? { ...prefs[ch], [key]: on } : on };
+    const error = await store.setNotify(next);
+    if (error) fail("Couldn't save", error);
+  }
+  const sw = { trackColor: { true: C.midNavy }, ios_backgroundColor: C.line };
+
+  return (
+    <Section title="Notifications">
+      <View>
+        <View style={s.nRow}>
+          <View style={{ flex: 1 }} />
+          <Text style={s.nHead}>Push</Text>
+          <Text style={s.nHead}>Email</Text>
+        </View>
+        {NOTIF_CATEGORIES.map(c => {
+          // Everything but messages emails through the digest
+          const viaDigest = c.key !== 'messages';
+          return (
+            <View key={c.key} style={[s.nRow, s.nLine]}>
+              <View style={{ flex: 1 }}>
+                <Text style={s.nLabel}>{c.label}</Text>
+                {c.hint && <Text style={f.hint}>{c.hint}</Text>}
+              </View>
+              <View style={s.nCell}>
+                <Switch {...sw} accessibilityLabel={`${c.label} by push`}
+                  value={prefs.push[c.key]} onValueChange={v => set('push', c.key, v)} />
+              </View>
+              <View style={s.nCell}>
+                <Switch {...sw} accessibilityLabel={`${c.label} by email`}
+                  disabled={viaDigest && !prefs.digest}
+                  value={prefs.email[c.key] && (!viaDigest || prefs.digest)}
+                  onValueChange={v => set('email', c.key, v)} />
+              </View>
+            </View>
+          );
+        })}
+      </View>
+      <Text style={f.hint}>Messages email right away; everything else comes in the morning digest.</Text>
+      <View style={[s.nRow, s.nLine]}>
+        <View style={{ flex: 1 }}>
+          <Text style={s.nLabel}>Morning digest</Text>
+          <Text style={f.hint}>Every morning: today&apos;s schedule plus your emailed updates since yesterday.</Text>
+        </View>
+        <Switch {...sw} accessibilityLabel="Morning digest" value={prefs.digest} onValueChange={v => set('digest', null, v)} />
+      </View>
+      <Text style={f.hint}>
+        Add <Text selectable style={{ fontWeight: '700', color: C.ink }}>{EMAIL_FROM_ADDRESS}</Text> to your contacts
+        so these emails don&apos;t land in spam. Press and hold the address to copy it.
+      </Text>
+    </Section>
+  );
+}
+
 // Pushes are per phone, so this lives in Settings rather than on the web.
 const PUSH_HINTS = {
-  on: 'You get a push for new conversations, replies, and schedule changes. Everything else stays in the bell.',
-  off: 'Get a push for new conversations, replies, and schedule changes.',
+  on: 'This phone gets the pushes turned on above.',
+  off: 'Turn on notifications to get the pushes chosen above on this phone.',
   denied: 'Notifications are turned off for Family Phases in iPhone Settings.',
   unsupported: 'Pushes need the installed app; Expo Go can\'t receive them.',
   error: "Couldn't turn on notifications. Check your connection and try again.",
@@ -608,6 +668,11 @@ const COLOR_NAMES = {
 
 const s = StyleSheet.create({
   content: { padding: 16, gap: 14, paddingBottom: 48 },
+  nRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  nLine: { paddingVertical: 8, borderTopWidth: 1, borderTopColor: C.line },
+  nHead: { width: 60, textAlign: 'center', fontSize: 12, fontWeight: '700', color: C.muted, textTransform: 'uppercase', letterSpacing: 0.6 },
+  nCell: { width: 60, alignItems: 'center' },
+  nLabel: { fontSize: 15, fontWeight: '600', color: C.ink },
   kid: { gap: 8, paddingBottom: 10, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: C.line },
   kidRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   swatches: { flexDirection: 'row', gap: 10, paddingLeft: 2 },
