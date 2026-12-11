@@ -1384,3 +1384,64 @@ drop table if exists sms_verifications;
 
 delete from vault.secrets
   where name in ('push_webhook_url', 'push_webhook_secret', 'sms_webhook_url', 'sms_webhook_secret');
+
+-- ============ PUSH TOKENS (mobile app) ============
+-- One row per phone with notifications on, holding its Expo push token. A
+-- token belongs to whoever registered it last: signing in as someone else
+-- on the same phone moves it, so pushes never reach the previous person.
+-- Clients register through the function below; RLS only lets people see
+-- and remove their own rows.
+
+create table push_tokens (
+  token text primary key,
+  user_id uuid not null references profiles(id) on delete cascade,
+  platform text,
+  updated_at timestamptz not null default now()
+);
+create index on push_tokens (user_id);
+alter table push_tokens enable row level security;
+create policy "push token own read" on push_tokens for select using (user_id = auth.uid());
+create policy "push token own delete" on push_tokens for delete using (user_id = auth.uid());
+
+create or replace function public.register_push_token(p_token text, p_platform text)
+returns void language plpgsql security definer set search_path = public as $$
+begin
+  if auth.uid() is null then raise exception 'not signed in'; end if;
+  if p_token is null or p_token !~ '^Expo(nent)?PushToken\[.+\]$' then raise exception 'not an Expo push token'; end if;
+  insert into push_tokens (token, user_id, platform, updated_at)
+  values (p_token, auth.uid(), p_platform, now())
+  on conflict (token) do update set user_id = excluded.user_id, platform = excluded.platform, updated_at = now();
+end $$;
+revoke execute on function public.register_push_token(text, text) from public, anon;
+grant execute on function public.register_push_token(text, text) to authenticated;
+
+-- ============ PUSH WEBHOOK (mobile app) ============
+-- Each new unread notification for someone with a registered phone is
+-- POSTed to the app's /api/push, which decides whether it warrants a push.
+-- The URL and shared secret live in Vault (push_webhook_url,
+-- push_webhook_secret); without them this is a no-op. Failures never block
+-- the write that caused the notification.
+
+create or replace function public.trg_notification_push()
+returns trigger language plpgsql security definer set search_path = public as $$
+declare url text; secret text;
+begin
+  if new.read or not exists (select 1 from push_tokens where user_id = new.user_id) then
+    return new;
+  end if;
+  select decrypted_secret into url from vault.decrypted_secrets where name = 'push_webhook_url';
+  select decrypted_secret into secret from vault.decrypted_secrets where name = 'push_webhook_secret';
+  if url is null or secret is null then return new; end if;
+  begin
+    perform net.http_post(
+      url := url,
+      body := jsonb_build_object('type', 'INSERT', 'table', 'notifications', 'record', to_jsonb(new)),
+      headers := jsonb_build_object('Content-Type', 'application/json', 'Authorization', 'Bearer ' || secret));
+  exception when others then
+    raise warning 'push webhook failed: %', sqlerrm;
+  end;
+  return new;
+end $$;
+drop trigger if exists notification_push on notifications;
+create trigger notification_push after insert on notifications
+  for each row execute function public.trg_notification_push();

@@ -284,6 +284,28 @@ async function main() {
     .upsert({ user_id: parent.id, dismissed: ['hax'] });
   check("prefs cannot be written for someone else", !!forgeErr);
 
+  // Push tokens: registered only through the function, private to their owner,
+  // and a phone moves to whoever signed in on it last
+  const tok = `ExpoPushToken[rls-${run}]`;
+  const { error: regErr } = await parent.client.rpc('register_push_token', { p_token: tok, p_platform: 'ios' });
+  check('user registers own push token', !regErr, regErr?.message);
+  const { error: badTok } = await parent.client.rpc('register_push_token', { p_token: 'not-a-token', p_platform: 'ios' });
+  check('non-Expo tokens are rejected', !!badTok);
+  const { error: directTok } = await parent.client.from('push_tokens')
+    .insert({ token: `ExpoPushToken[direct-${run}]`, user_id: coparent.id });
+  check('push tokens cannot be inserted directly', !!directTok);
+  const { data: otherTok } = await coparent.client.from('push_tokens').select('token').eq('token', tok);
+  check("one user's push tokens are invisible to others", (otherTok || []).length === 0);
+  await coparent.client.from('push_tokens').delete().eq('token', tok);
+  const { data: tokStill } = await parent.client.from('push_tokens').select('token').eq('token', tok);
+  check("push tokens cannot be deleted by someone else", tokStill?.length === 1);
+  await coparent.client.rpc('register_push_token', { p_token: tok, p_platform: 'ios' });
+  const { data: moved } = await admin.from('push_tokens').select('user_id').eq('token', tok).single();
+  check('signing in on the same phone moves the token', moved?.user_id === coparent.id);
+  await coparent.client.from('push_tokens').delete().eq('token', tok);
+  const { data: gone } = await admin.from('push_tokens').select('token').eq('token', tok);
+  check('owner can remove own push token', (gone || []).length === 0);
+
   console.log(failures ? `\n${failures} FAILURE(S)` : '\nALL RLS CHECKS PASSED');
 }
 
