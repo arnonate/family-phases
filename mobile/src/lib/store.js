@@ -1,13 +1,14 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { supabase } from '@/lib/supabase';
 import { MEMBER_COLS, ARRANGEMENT_SELECT, normalizeArrangement } from '@shared/arrangements';
+import { notifyDiff, notifyPrefs } from '@shared/notify';
 
 // Mobile counterpart of the web app's lib/store.js: the same query and
 // normalization (shared from ../lib), loaded once a session exists.
 const Ctx = createContext(null);
 export const useStore = () => useContext(Ctx);
 
-const EMPTY = { loading: true, me: null, households: [], arrangements: [], notifications: [], invites: [] };
+const EMPTY = { loading: true, me: null, households: [], arrangements: [], notifications: [], invites: [], notify: notifyPrefs() };
 
 export function StoreProvider({ session, children }) {
   const [state, setState] = useState(EMPTY);
@@ -15,20 +16,22 @@ export function StoreProvider({ session, children }) {
   const userId = session?.user?.id;
 
   const refresh = useCallback(async () => {
-    if (!userId) { setState({ ...EMPTY, loading: false }); return; }
+    if (!userId) { setState({ ...EMPTY, loading: false, for: undefined }); return; }
     if (!claimed.current) {
       claimed.current = true;
       await supabase.rpc('claim_invites').then(() => {}, () => {});
     }
-    const [profileQ, houseQ, arrQ, notifQ, inviteQ] = await Promise.all([
+    const [profileQ, houseQ, arrQ, notifQ, inviteQ, prefsQ] = await Promise.all([
       supabase.from('profiles').select('*').eq('id', userId).single(),
       supabase.from('households').select(`*, ${MEMBER_COLS}`),
       supabase.from('arrangements').select(ARRANGEMENT_SELECT),
       supabase.from('notifications').select('*').order('created_at', { ascending: false }).limit(50),
       // RLS returns only invites I sent (or ones addressed to me)
       supabase.from('invites').select('*').eq('claimed', false).order('created_at'),
+      supabase.from('user_prefs').select('notify').eq('user_id', userId).maybeSingle(),
     ]);
     setState({
+      for: userId,
       loading: false,
       error: profileQ.error?.message || arrQ.error?.message || null,
       me: profileQ.data,
@@ -36,8 +39,19 @@ export function StoreProvider({ session, children }) {
       arrangements: (arrQ.data || []).map(normalizeArrangement),
       notifications: notifQ.data || [],
       invites: inviteQ.data || [],
+      notify: notifyPrefs(prefsQ.data?.notify),
     });
   }, [userId]);
+
+  // Save notification settings (merged prefs from lib/notify). Optimistic;
+  // only the changes from the defaults are stored. Returns any error.
+  const setNotify = useCallback(async next => {
+    if (!userId) return null;
+    setState(v => ({ ...v, notify: next }));
+    const { error } = await supabase.from('user_prefs').upsert({ user_id: userId, notify: notifyDiff(next) });
+    if (error) refresh();
+    return error;
+  }, [userId, refresh]);
 
   useEffect(() => { refresh(); }, [refresh]);
 
@@ -52,5 +66,8 @@ export function StoreProvider({ session, children }) {
     return () => { clearTimeout(t); supabase.removeChannel(ch); };
   }, [userId, refresh]);
 
-  return <Ctx.Provider value={{ ...state, refresh }}>{children}</Ctx.Provider>;
+  // Data loaded for someone else (or for nobody, before sign-in) counts as
+  // still loading, so a new sign-in never sees an empty family.
+  const current = state.for === userId ? state : EMPTY;
+  return <Ctx.Provider value={{ ...current, refresh, setNotify }}>{children}</Ctx.Provider>;
 }

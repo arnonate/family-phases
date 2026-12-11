@@ -19,8 +19,11 @@ export default function RootLayout() {
 
   const detail = { headerShown: true, headerTintColor: C.midNavy, headerBackButtonDisplayMode: 'minimal',
     headerStyle: { backgroundColor: C.paper }, headerShadowVisible: false };
+  // iOS 26 wraps header buttons in a glass capsule sized to the button, so
+  // the padding is what keeps "Cancel" off the capsule's edges.
   const sheet = { ...detail, presentation: 'modal', headerLeft: () => (
-    <Pressable onPress={() => router.back()} hitSlop={10}>
+    <Pressable onPress={() => router.back()} hitSlop={10} accessibilityRole="button"
+      style={{ paddingHorizontal: 12, paddingVertical: 6 }}>
       <Text style={{ color: C.slateBlue, fontSize: 16 }}>Cancel</Text>
     </Pressable>
   ) };
@@ -37,7 +40,7 @@ export default function RootLayout() {
           <Stack.Screen name="setup" options={{ headerShown: false, gestureEnabled: false }} />
           <Stack.Screen name="thread/[id]" options={{ title: '' }} />
           <Stack.Screen name="notifications" options={{ title: 'Notifications' }} />
-          <Stack.Screen name="expenses" options={{ title: 'Expenses' }} />
+          <Stack.Screen name="todos" options={{ title: 'To-Dos' }} />
           <Stack.Screen name="activities" options={{ title: 'Activities' }} />
           <Stack.Screen name="files" options={{ title: 'Files' }} />
           <Stack.Screen name="settings" options={{ title: 'Settings' }} />

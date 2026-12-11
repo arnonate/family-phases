@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Alert, Platform, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { File, Paths } from 'expo-file-system';
 import * as Sharing from 'expo-sharing';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import { Banknote } from 'lucide-react-native';
 import { useStore } from '@/lib/store';
@@ -42,7 +43,16 @@ export default function Expenses() {
   // Reset paging from the controls (see the web page for why not an effect)
   const firstPages = () => { setExpShown(PAGE); setPayShown(PAGE); };
 
-  if (!arrangements.length) return <Text style={[s.muted, { padding: 16 }]}>No arrangements yet.</Text>;
+  if (!arrangements.length) {
+    return (
+      <SafeAreaView style={s.screen} edges={['top']}>
+        <View style={s.content}>
+          <Text style={s.h1}>Expenses</Text>
+          <Text style={s.muted}>No arrangements yet.</Text>
+        </View>
+      </SafeAreaView>
+    );
+  }
   const arr = arrangements.find(a => a.id === sel) || arrangements[0];
   const side = mySide(arr, me.id);
   const bal = balance(arr, arr.expenses, arr.settlements);
@@ -97,8 +107,10 @@ export default function Expenses() {
   }
 
   return (
+    <SafeAreaView style={s.screen} edges={['top']}>
     <ScrollView contentContainerStyle={s.content}
       refreshControl={<RefreshControl refreshing={loading} onRefresh={refresh} />}>
+      <Text style={s.h1}>Expenses</Text>
       <ArrChips arrangements={arrangements} value={arr.id}
         onChange={v => { setSel(v); setMonthFilter('all'); firstPages(); }} />
 
@@ -185,10 +197,13 @@ export default function Expenses() {
         )}
       </View>
     </ScrollView>
+    </SafeAreaView>
   );
 }
 
 const s = StyleSheet.create({
+  screen: { flex: 1, backgroundColor: C.paper },
+  h1: { fontSize: 24, fontWeight: '800', color: C.navy, letterSpacing: -0.4, marginTop: 4 },
   content: { padding: 16, gap: 14, paddingBottom: 40 },
   row: { flexDirection: 'row', gap: 8 },
   head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 },

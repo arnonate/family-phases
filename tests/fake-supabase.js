@@ -69,7 +69,9 @@ export function makeFakeSupa(fx) {
   function from(table) {
     const b = {
       select: () => b, eq: () => b, in: () => b, order: () => b, limit: () => b,
-      insert: () => b, update: () => b, upsert: () => b, delete: () => b,
+      insert: () => b, update: () => b, delete: () => b,
+      // Upserts are recorded so tests can check what was saved
+      upsert: row => { (fx.upserts ||= []).push({ table, row }); return b; },
       single: () => { b._single = true; return b; },
       then(resolve) {
         let data = [];
@@ -77,6 +79,7 @@ export function makeFakeSupa(fx) {
         else if (table === 'households') data = fx.households;
         else if (table === 'arrangements') data = fx.arrangements;
         else if (table === 'notifications') data = fx.notifications;
+        else if (table === 'user_prefs') data = fx.prefs ? [fx.prefs] : [];
         return Promise.resolve(ok(data)).then(resolve);
       },
     };

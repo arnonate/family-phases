@@ -19,13 +19,13 @@ export default function Today() {
   const refreshing = loading && !!me;
 
   let body;
-  if (loading && !me) body = <Text style={s.muted}>Loading…</Text>;
+  if (loading && !me) body = null; // the tabs layout shows Loading meanwhile
   else if (error) body = <Text style={s.error}>Couldn&apos;t load your family: {error}</Text>;
   else if (!arrangements.length) {
     body = (
       <View style={card}>
         <Text style={s.h2}>No arrangements yet</Text>
-        <Text style={s.muted}>Set up your family at family-phases.vercel.app for now. It will show up here once it exists.</Text>
+        <Text style={s.muted}>Add one in Settings, under More. It will show up here once it exists.</Text>
       </View>
     );
   } else {
@@ -145,7 +145,7 @@ function ParentToday({ arrangements, me, tod, refresh }) {
             <Text style={s.h2}>Next switch{many ? ` · ${arrName(a)}` : ''}</Text>
             <Text style={s.stat}>{nt ? (nt === tod ? 'Today' : fmt(nt)) : '—'}</Text>
             <Text style={s.muted}>{nt ? (a.transfer_time || '') : 'No switch in the next 60 days'}</Text>
-            <Pressable onPress={() => router.push('/expenses')} style={({ pressed }) => [s.balance, pressed && { opacity: 0.6 }]}>
+            <Pressable onPress={() => router.navigate('/expenses')} style={({ pressed }) => [s.balance, pressed && { opacity: 0.6 }]}>
               <Text style={s.muted}>Balance</Text>
               <Text style={[s.b, { color: settled ? C.ink : bal > 0 ? C.red : C.green }]}>
                 {settled ? 'All settled up'

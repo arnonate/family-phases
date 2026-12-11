@@ -1,15 +1,15 @@
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
-import { CalendarClock, ChevronRight, FolderOpen, Receipt, Settings } from 'lucide-react-native';
+import { CalendarClock, ChevronRight, FolderOpen, ListChecks, Settings } from 'lucide-react-native';
 import { childIdentity } from '@shared/arrangements';
 import { useStore } from '@/lib/store';
 import { C, card } from '@/lib/theme';
 
-// The web nav's remaining sections. Kids get Activities and Settings only,
-// matching the web's child nav.
+// The web nav's remaining sections. Kids get To-Dos, Activities and
+// Settings, matching the web's child nav.
 const ITEMS = [
-  ['/expenses', 'Expenses', Receipt, false],
+  ['/todos', 'To-Dos', ListChecks, true],
   ['/activities', 'Activities', CalendarClock, true],
   ['/files', 'Files', FolderOpen, false],
   ['/settings', 'Settings', Settings, true],

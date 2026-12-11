@@ -1,13 +1,15 @@
 import { createClient } from '@supabase/supabase-js';
 import { daySummary, activityOn, listNames, fmtTime } from '@/lib/custody';
 import { randomUUID } from 'node:crypto';
+import { EMAIL_FROM, planDigests } from '@/lib/notify';
 
 export const dynamic = 'force-dynamic';
 
 // Daily housekeeping, wired to Vercel Cron (see vercel.json):
 // 1. Materialize support & maintenance obligations due today.
-// 2. Email one digest per user of their un-emailed notifications, prefixed
-//    with today's custody schedule. No-op unless RESEND_API_KEY is set.
+// 2. Email every parent a morning digest: today's custody schedule plus
+//    their un-emailed notifications, even on days with none, unless they
+//    turned the digest off. No-op unless RESEND_API_KEY is set.
 // 3. Prune read notifications beyond the 10 newest per user (only ones the
 //    digest has already covered, so nothing vanishes before it's emailed).
 export async function GET(request) {
@@ -24,8 +26,8 @@ export async function GET(request) {
 
   const { data: arrs } = await admin.from('arrangements')
     .select(`*, children(*), schedules(*), deviations(*), activities(*), member_identities(user_id, identity),
-      h_household:households!arrangements_h_household_id_fkey(household_members(user_id, profiles(name))),
-      c_household:households!arrangements_c_household_id_fkey(household_members(user_id, profiles(name)))`);
+      h_household:households!arrangements_h_household_id_fkey(household_members(user_id, profiles(name, email))),
+      c_household:households!arrangements_c_household_id_fkey(household_members(user_id, profiles(name, email)))`);
 
   const sideMembers = (a, side) => a[side + '_household']?.household_members || [];
   const parentOf = (a, side) => {
@@ -70,18 +72,20 @@ export async function GET(request) {
   // request origin is a solid fallback.
   const appUrl = process.env.NEXT_PUBLIC_APP_URL
     || (request?.url ? new URL(request.url).origin : '');
-  const { data: pending } = await admin.from('notifications')
-    .select('*, profiles(email, name)').eq('emailed', false).limit(200);
-  if (!pending?.length) return Response.json({ ok: true, supportAdded, sent: 0 });
-
-  // Group by user (skip only rows with no deliverable address).
-  const byUser = new Map();
-  const skipIds = [];
-  for (const n of pending) {
-    if (!n.profiles?.email) { skipIds.push(n.id); continue; }
-    if (!byUser.has(n.user_id)) byUser.set(n.user_id, { userId: n.user_id, to: n.profiles.email, name: n.profiles.name, items: [] });
-    byUser.get(n.user_id).items.push(n);
+  // Everyone in a home on an arrangement, with an address to send to
+  const people = new Map();
+  for (const a of arrs || []) {
+    for (const m of [...sideMembers(a, 'h'), ...sideMembers(a, 'c')]) {
+      if (m.profiles?.email) people.set(m.user_id, { to: m.profiles.email, name: m.profiles.name });
+    }
   }
+  const { data: pending } = await admin.from('notifications')
+    .select('*').eq('emailed', false).order('created_at').limit(1000);
+  const { data: prefRows } = people.size
+    ? await admin.from('user_prefs').select('user_id, notify').in('user_id', [...people.keys()])
+    : { data: [] };
+  const { digests, skipIds } = planDigests(people, pending || [],
+    new Map((prefRows || []).map(r => [r.user_id, r.notify])));
 
   function scheduleLines(userId) {
     return (arrs || [])
@@ -100,11 +104,13 @@ export async function GET(request) {
   }
 
   let sent = 0;
-  for (const { userId, to, name, items } of byUser.values()) {
+  for (const { userId, to, name, items } of digests) {
     const when = ts => new Date(ts).toLocaleString('en-US', {
       month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'America/Chicago',
     });
-    const lines = items.map(n => `• ${n.message} (${when(n.created_at)})`).join('\n');
+    const updates = items.length
+      ? `Updates:\n\n${items.map(n => `• ${n.message} (${when(n.created_at)})`).join('\n')}`
+      : 'No new updates since yesterday.';
     const sched = scheduleLines(userId);
     const schedBlock = sched.length ? `Today's schedule:\n\n${sched.join('\n')}\n\n` : '';
     const res = await fetch('https://api.resend.com/emails', {
@@ -114,18 +120,19 @@ export async function GET(request) {
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        from: process.env.NOTIFY_EMAIL_FROM || 'Family Phases <phases@apps.natearnold.me>',
+        from: EMAIL_FROM,
         to: [to],
-        subject: items.length === 1
-          ? 'Family Phases update'
+        subject: !items.length ? "Family Phases: today's schedule"
+          : items.length === 1 ? 'Family Phases: 1 update'
           : `Family Phases: ${items.length} updates`,
-        text: `Hi ${name || 'there'},\n\n${schedBlock}Updates:\n\n${lines}${appUrl ? `\n\nOpen Family Phases: ${appUrl}` : ''}`,
+        text: `Hi ${name || 'there'},\n\n${schedBlock}${updates}${appUrl ? `\n\nOpen Family Phases: ${appUrl}` : ''}`,
       }),
     });
     if (res.ok) {
       sent++;
-      await admin.from('notifications').update({ emailed: true })
-        .in('id', items.map(n => n.id));
+      if (items.length) {
+        await admin.from('notifications').update({ emailed: true }).in('id', items.map(n => n.id));
+      }
     }
   }
   if (skipIds.length) {

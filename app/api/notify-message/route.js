@@ -1,8 +1,10 @@
+import { createClient } from '@supabase/supabase-js';
 import { routeClient } from '@/lib/supabase/route';
+import { EMAIL_FROM, wants } from '@/lib/notify';
 
 // Immediate email for message-board activity, on top of the bell and the
 // daily digest (notification rows stay un-emailed so the digest still
-// includes them). Requires a signed-in member of the arrangement, via the
+// includes them), for recipients with message email on. Requires a signed-in member of the arrangement, via the
 // web session cookie or the mobile app's bearer token.
 export async function POST(request) {
   const { supabase, user } = await routeClient(request);
@@ -30,7 +32,16 @@ export async function POST(request) {
   if (!me) return Response.json({ ok: false, error: 'not a member' }, { status: 403 });
 
   const sender = me.profiles?.name || me.profiles?.email || 'Someone';
-  const recipients = members.filter(m => m.user_id !== user.id && m.profiles?.email);
+  const others = members.filter(m => m.user_id !== user.id && m.profiles?.email);
+  // Skip anyone who turned message email off. Prefs are private to their
+  // owner under RLS, so read them with the service role.
+  const admin = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY,
+    { auth: { persistSession: false } });
+  const { data: prefRows } = others.length
+    ? await admin.from('user_prefs').select('user_id, notify').in('user_id', others.map(m => m.user_id))
+    : { data: [] };
+  const prefsOf = new Map((prefRows || []).map(r => [r.user_id, r.notify]));
+  const recipients = others.filter(m => wants(prefsOf.get(m.user_id), 'email', 'post'));
   const appUrl = process.env.NEXT_PUBLIC_APP_URL
     || (request?.url ? new URL(request.url).origin : '');
 
@@ -43,7 +54,7 @@ export async function POST(request) {
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        from: process.env.NOTIFY_EMAIL_FROM || 'Family Phases <phases@apps.natearnold.me>',
+        from: EMAIL_FROM,
         to: [r.profiles.email],
         subject: kind === 'reply'
           ? `${sender} replied in "${title}"`
