@@ -45,7 +45,6 @@ async function main() {
   const cpPartner = await makeUser('cppartner');   // joins coparent's home later
   const viewer = await makeUser('viewer');
   const outsider = await makeUser('outsider');
-  const child = await makeUser('child');
 
   // Parent bootstraps a home + arrangement (h side)
   const houseId = randomUUID();
@@ -60,8 +59,7 @@ async function main() {
   check('home member creates arrangement', !aErr, aErr?.message);
   await parent.client.from('schedules').insert({ arrangement_id: arrId, type: 'weeks' });
 
-  const { data: kidRow } = await admin.from('children')
-    .insert({ arrangement_id: arrId, name: `rls-kid-${run}`, color: '#000' }).select().single();
+  await admin.from('children').insert({ arrangement_id: arrId, name: `rls-kid-${run}`, color: '#000' });
 
   // Identity is self-declared; nobody can declare for someone else
   const { error: idOwn } = await parent.client.from('member_identities')
@@ -71,15 +69,13 @@ async function main() {
     .insert({ arrangement_id: arrId, user_id: outsider.id, identity: 'mom' });
   check('cannot declare identity for someone else', !!idOther);
 
-  // Invites: partner into the home, co-parent + viewer into the arrangement, child link
+  // Invites: partner into the home, co-parent + viewer into the arrangement
   await parent.client.from('invites').insert({ email: partner.email, household_id: houseId, role: 'household', invited_by: parent.id });
   await parent.client.from('invites').insert({ email: coparent.email, arrangement_id: arrId, role: 'coparent', invited_by: parent.id });
   await parent.client.from('invites').insert({ email: viewer.email, arrangement_id: arrId, role: 'viewer', invited_by: parent.id });
-  await parent.client.from('invites').insert({ email: child.email, role: 'child', child_id: kidRow.id, invited_by: parent.id });
   await partner.client.rpc('claim_invites');
   await coparent.client.rpc('claim_invites');
   await viewer.client.rpc('claim_invites');
-  await child.client.rpc('claim_invites');
 
   // Visibility
   const { data: cpArrs } = await coparent.client.from('arrangements').select('id, c_household_id').eq('id', arrId);
@@ -95,8 +91,10 @@ async function main() {
   const { data: outArrs } = await outsider.client.from('arrangements').select('id').eq('id', arrId);
   check('outsider sees nothing', (outArrs || []).length === 0);
 
-  const { data: childArrs } = await child.client.from('arrangements').select('id').eq('id', arrId);
-  check('child sees their arrangement', childArrs?.length === 1);
+  // Kids no longer get logins
+  const { error: childInvite } = await parent.client.from('invites')
+    .insert({ email: outsider.email, arrangement_id: arrId, role: 'child', invited_by: parent.id });
+  check('child invites are refused', !!childInvite);
 
   // The chain: the co-parent brings a partner into THEIR home, who can then manage
   const cHouseId = cpArrs?.[0]?.c_household_id;
@@ -117,7 +115,7 @@ async function main() {
   const { data: splitAfter } = await admin.from('arrangements').select('split_pct').eq('id', arrId).single();
   check('co-parent cannot edit arrangement config (h side owns it)', splitAfter?.split_pct === 75);
 
-  // Expenses: parent adds one; viewer and co-parent see it, child must not
+  // Expenses: parent adds one; viewer and co-parent see it
   await parent.client.from('expenses').insert({
     arrangement_id: arrId, date: '2026-01-15', amount: 100, category: 'Medical', paid_by: 'h', status: 'approved', created_by: parent.id,
   });
@@ -125,8 +123,6 @@ async function main() {
   check('co-parent sees expenses', cpExp?.length === 1);
   const { data: vExp } = await viewer.client.from('expenses').select('id').eq('arrangement_id', arrId);
   check('viewer sees expenses', vExp?.length === 1);
-  const { data: childExp } = await child.client.from('expenses').select('id').eq('arrangement_id', arrId);
-  check('child cannot see expenses', (childExp || []).length === 0);
 
   // Viewer is read-only
   const { error: vTodo } = await viewer.client.from('todos')
@@ -136,18 +132,10 @@ async function main() {
   const { data: schedV } = await admin.from('schedules').select('type').eq('arrangement_id', arrId).single();
   check('viewer cannot modify the schedule', schedV?.type === '223');
 
-  // Child is read-only where it matters
-  const { error: childWrite } = await child.client.from('todos')
-    .insert({ arrangement_id: arrId, title: 'hax', created_by: child.id });
-  check('child cannot create to-dos', !!childWrite);
-  await child.client.from('schedules').update({ type: 'weeks' }).eq('arrangement_id', arrId);
-  const { data: schedAfter } = await admin.from('schedules').select('type').eq('arrangement_id', arrId).single();
-  check('child cannot modify the schedule', schedAfter?.type === '223');
-
-  // Child CAN talk on day threads
-  const { error: childComment } = await child.client.from('day_comments')
-    .insert({ arrangement_id: arrId, date: '2026-01-15', author: child.id, body: 'hi from kid' });
-  check('child can post a day comment', !childComment, childComment?.message);
+  // The other home talks on day threads
+  const { error: cpComment } = await coparent.client.from('day_comments')
+    .insert({ arrangement_id: arrId, date: '2026-01-15', author: coparent.id, body: 'hi from the other home' });
+  check('co-parent can post a day comment', !cpComment, cpComment?.message);
 
   // Deleting other people's comments is refused (0 rows affected under RLS)
   const { data: cmt } = await admin.from('day_comments').select('id').eq('arrangement_id', arrId).single();
@@ -213,7 +201,7 @@ async function main() {
   const { data: devCross } = await admin.from('deviations').select('status').eq('id', devId).single();
   check('anyone in the other home can decide', devCross?.status === 'accepted');
 
-  // Message board: adults only — members write, viewers read, children see nothing
+  // Message board: members write, viewers read
   const postId = randomUUID();
   const { error: postErr } = await parent.client.from('posts').insert({
     id: postId, arrangement_id: arrId, title: `rls-post-${run}`, body: 'hello', author: parent.id,
@@ -224,14 +212,12 @@ async function main() {
   const { error: vPost } = await viewer.client.from('post_comments')
     .insert({ post_id: postId, arrangement_id: arrId, author: viewer.id, body: 'hax' });
   check('viewer cannot reply', !!vPost);
-  const { data: childPosts } = await child.client.from('posts').select('id').eq('id', postId);
-  check('child cannot see the board', (childPosts || []).length === 0);
   const { error: cpReply } = await coparent.client.from('post_comments')
     .insert({ post_id: postId, arrangement_id: arrId, author: coparent.id, body: 'hi from the other home' });
   check('the other home can reply', !cpReply, cpReply?.message);
 
-  // Files: both homes upload and read, viewers read only, children see
-  // nothing, and only the uploader deletes (row and object)
+  // Files: both homes upload and read, viewers read only, and only the
+  // uploader deletes (row and object)
   const filePath = `${arrId}/${randomUUID()}-card.txt`;
   created.filePaths.push(filePath);
   const { error: upErr } = await parent.client.storage.from('files')
@@ -250,10 +236,6 @@ async function main() {
   created.filePaths.push(vPath);
   const { error: vUp } = await viewer.client.storage.from('files').upload(vPath, new Blob(['x']));
   check('viewer cannot upload', !!vUp);
-  const { data: childFiles } = await child.client.from('files').select('id').eq('id', fileId);
-  check('child cannot see files', (childFiles || []).length === 0);
-  const { data: childObj } = await child.client.storage.from('files').download(filePath);
-  check('child cannot download files', !childObj);
   const { data: outObj } = await outsider.client.storage.from('files').download(filePath);
   check('outsider cannot download files', !outObj);
   await coparent.client.from('files').delete().eq('id', fileId);

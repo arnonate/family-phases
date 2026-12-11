@@ -1453,3 +1453,85 @@ create trigger notification_push after insert on notifications
 -- the service role; the existing "user prefs self" policy keeps it private.
 
 alter table user_prefs add column if not exists notify jsonb not null default '{}'::jsonb;
+
+-- ============ REMOVE CHILD LOGINS ============
+-- Kids no longer sign in. Children stay as people the schedule, expenses,
+-- to-dos and files are about; they just don't have accounts.
+
+drop policy "child reads arrangement" on arrangements;
+drop policy "child reads children" on children;
+drop policy "child reads schedule" on schedules;
+drop policy "child reads accepted deviations" on deviations;
+drop policy "child reads arrangement todos" on todos;
+drop policy "child reads day comments" on day_comments;
+drop policy "child writes day comments" on day_comments;
+drop policy "child reads todo comments" on todo_comments;
+drop policy "child writes todo comments" on todo_comments;
+drop policy "child reads activities" on activities;
+
+drop policy "identities read" on member_identities;
+create policy "identities read" on member_identities for select
+  using (public.can_access_arrangement(arrangement_id));
+
+create or replace function public.attached_to_arrangement(aid uuid, uid uuid)
+returns boolean language sql security definer stable set search_path = public as $$
+  select exists (select 1 from arrangements a
+                 join household_members hm on hm.household_id in (a.h_household_id, a.c_household_id)
+                 where a.id = aid and hm.user_id = uid)
+      or exists (select 1 from arrangement_viewers v where v.arrangement_id = aid and v.user_id = uid);
+$$;
+
+create or replace function public.household_in_view(hid uuid)
+returns boolean language sql security definer stable set search_path = public as $$
+  select public.is_household_member(hid)
+      or exists (select 1 from arrangements a
+                 where (a.h_household_id = hid or a.c_household_id = hid)
+                   and public.can_access_arrangement(a.id));
+$$;
+
+drop function public.is_child_of_arrangement(uuid);
+
+delete from invites where role = 'child';
+drop policy "create invites" on invites;
+create policy "create invites" on invites for insert
+  with check (invited_by = auth.uid() and (
+    (household_id is not null and public.is_household_member(household_id)) or
+    (arrangement_id is not null and public.is_arrangement_member(arrangement_id))));
+
+create or replace function public.claim_invites()
+returns int language plpgsql security definer set search_path = public as $$
+declare inv record; n int := 0; hid uuid;
+begin
+  for inv in select * from invites
+             where lower(email) = lower(auth.email()) and not claimed loop
+    if inv.household_id is not null then
+      insert into household_members (household_id, user_id)
+      values (inv.household_id, auth.uid()) on conflict do nothing;
+    end if;
+    if inv.arrangement_id is not null and inv.role = 'coparent' then
+      select c_household_id into hid from arrangements where id = inv.arrangement_id;
+      if hid is null then
+        hid := gen_random_uuid();
+        insert into households (id, name, created_by)
+          select hid, coalesce(p.name, split_part(p.email,'@',1)), auth.uid()
+          from profiles p where p.id = auth.uid();
+        update arrangements set c_household_id = hid where id = inv.arrangement_id;
+      end if;
+      insert into household_members (household_id, user_id)
+      values (hid, auth.uid()) on conflict do nothing;
+    end if;
+    if inv.arrangement_id is not null and inv.role = 'viewer' then
+      insert into arrangement_viewers (arrangement_id, user_id)
+      values (inv.arrangement_id, auth.uid()) on conflict do nothing;
+    end if;
+    update invites set claimed = true where id = inv.id;
+    n := n + 1;
+  end loop;
+  return n;
+end $$;
+
+alter table invites drop constraint invites_role_check;
+alter table invites add constraint invites_role_check check (role in ('household','coparent','viewer'));
+alter table invites drop column child_id;
+alter table children drop column user_id;
+alter table arrangements drop column kid_h_label, drop column kid_c_label;

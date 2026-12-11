@@ -201,36 +201,3 @@ describe('notification settings', () => {
     expect(screen.getByLabelText('Messages by email').checked).toBe(true);
   });
 });
-
-describe('child experience', () => {
-  it('files page is off limits', async () => {
-    mount(<FilesPage />, makeFixture({ asChild: true }));
-    await waitFor(() => screen.getByText(/Nothing here for you/));
-    expect(screen.queryByText('Molly BCBS card')).toBe(null);
-  });
-
-  it('dashboard greets the child and uses kid-facing labels', async () => {
-    mount(<Dashboard />, makeFixture({ asChild: true }));
-    await waitFor(() => screen.getByText(/Hello, Molly/));
-    // anchor = today → with Dad tonight (kid label, not "Us")
-    expect(screen.getAllByText('Dad').length).toBeGreaterThan(0);
-    // no balance card for children
-    expect(screen.queryByText(/Balance/)).toBe(null);
-  });
-
-  it('shell hides parent-only nav and the bell', async () => {
-    mount(<Shell><div>page</div></Shell>, makeFixture({ asChild: true }));
-    await waitFor(() => screen.getByText('Calendar'));
-    expect(screen.queryByText('Expenses')).toBe(null);
-    expect(screen.queryByText('Settings')).toBe(null);
-    expect(screen.queryByTitle('Notifications')).toBe(null);
-    expect(screen.queryByText('Files')).toBe(null);
-    expect(screen.getByText('To-Dos')).toBeTruthy();
-  });
-
-  it('calendar hides the propose button for children', async () => {
-    mount(<CalendarPage />, makeFixture({ asChild: true }));
-    await waitFor(() => screen.getByText('Sun'));
-    expect(screen.queryByText('+ Propose change')).toBe(null);
-  });
-});

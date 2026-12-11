@@ -7,7 +7,7 @@ import Moon, { phaseLabel } from '@/components/Moon';
 import { ArrChips, Button, Pill, Thread } from '@/components/ui';
 import { C, card } from '@/lib/theme';
 import { fmt, fmtTime, custodyFor, activityOn } from '@shared/custody';
-import { sideName, kidSideName, mySide, kidName, childIdentity, arrName } from '@shared/arrangements';
+import { sideName, mySide, kidName, arrName } from '@shared/arrangements';
 
 // One day: who has which kids, that day's activities, and its comment thread.
 export default function Day() {
@@ -16,9 +16,7 @@ export default function Day() {
   const [postArr, setPostArr] = useState(null);
   if (!me || !arrangements.length) return null;
 
-  const child = !!childIdentity(arrangements, me.id);
-  const readOnly = child || arrangements.every(a => !mySide(a, me.id));
-  const nameFor = child ? kidSideName : sideName;
+  const readOnly = arrangements.every(a => !mySide(a, me.id));
   const active = arrangements.find(a => a.id === arr);
   const shown = active ? [active] : arrangements;
   const multi = shown.length > 1;
@@ -55,7 +53,7 @@ export default function Day() {
                 {!a.children.length && <Text style={s.muted}>No children added yet.</Text>}
                 {['h', 'c'].filter(side => groups[side].length).map(side => (
                   <View key={side} style={s.row}>
-                    <Pill side={side}>{nameFor(a, side)}</Pill>
+                    <Pill side={side}>{sideName(a, side)}</Pill>
                     {groups[side].map(k => (
                       <View key={k.id} style={s.kid}>
                         <View style={[s.dot, { backgroundColor: k.color || C.periwinkle }]} />
@@ -78,7 +76,7 @@ export default function Day() {
                 <View key={act.id} style={{ gap: 3 }}>
                   <View style={[s.row, { justifyContent: 'space-between' }]}>
                     <Text style={s.b}>{act.name}</Text>
-                    {w && <Pill side={w}>{nameFor(act.arr, w)}</Pill>}
+                    {w && <Pill side={w}>{sideName(act.arr, w)}</Pill>}
                   </View>
                   <Text style={s.small}>
                     {[fmtTime(act.time), act.location, act.child_ids?.map(id => kidName(act.arr, id)).join(', ')].filter(Boolean).join(' · ')}
@@ -91,7 +89,7 @@ export default function Day() {
 
         <View style={[card, { gap: 12 }]}>
           <Text style={s.h2}>Conversation</Text>
-          {multi && !child && (
+          {multi && (
             <ArrChips arrangements={shown} value={target} onChange={setPostArr} />
           )}
           <Thread comments={comments} meId={me.id} refresh={refresh}

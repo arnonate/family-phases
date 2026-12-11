@@ -1,6 +1,6 @@
 'use client';
 import { useState } from 'react';
-import { useStore, mySide, childIdentity, arrName } from '@/lib/store';
+import { useStore, mySide, arrName } from '@/lib/store';
 import { supa } from '@/lib/supabase/client';
 import { Modal, ArrTabs, useArrSelection, GrowText, Explainer, Pager, clampPage } from '@/components/ui';
 import { toast } from '@/components/Toast';
@@ -31,9 +31,6 @@ export default function MessagesPage() {
   const [page, setPage] = useState(0);
 
   if (!arrangements.length) return <div className="empty">No arrangements yet.</div>;
-  if (childIdentity(arrangements, me.id)) {
-    return <div className="empty">Nothing here for you — check the Calendar and To-Dos.</div>;
-  }
 
   const active = sel === 'all' ? null : arrangements.find(a => a.id === sel);
   const shown = active ? [active] : arrangements;
@@ -59,7 +56,7 @@ export default function MessagesPage() {
       <Explainer id="messages" icon={<MessagesSquare size={28} strokeWidth={1.8} style={{ flex: 'none', marginTop: 2 }} />}>
         Messages are for talking things through — trip plans, school decisions, anything
         that isn&apos;t a to-do. Each conversation belongs to an arrangement, and everyone
-        in both homes can read and reply. Kids never see this page.
+        in both homes can read and reply.
       </Explainer>
       <div className="card">
         <h2>Messages {canPost && <button className="btn small" onClick={() => setShowNew(true)}>+ New conversation</button>}</h2>

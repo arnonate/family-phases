@@ -1,7 +1,7 @@
 'use client';
 import { Trash2 } from 'lucide-react';
 import { useState } from 'react';
-import { useStore, sideName, mySide, childIdentity, kidName, identityOf, identityLabel, arrName } from '@/lib/store';
+import { useStore, sideName, mySide, identityOf, identityLabel, arrName } from '@/lib/store';
 import { supa } from '@/lib/supabase/client';
 import { ArrTabs, useArrSelection, StructureHelp, UnitInput } from '@/components/ui';
 import { toast } from '@/components/Toast';
@@ -21,9 +21,6 @@ export default function SettingsPage() {
   const { arrangements, households, me } = store;
   const [sel, setSel] = useArrSelection(arrangements);
   if (!arrangements.length) return <div className="empty">No arrangements yet.</div>;
-  if (childIdentity(arrangements, me.id)) {
-    return <div style={{ maxWidth: 520, margin: '0 auto' }}><MyProfile store={store} /></div>;
-  }
   const arr = arrangements.find(a => a.id === sel) || arrangements[0];
   const side = mySide(arr, me.id);   // 'h' | 'c' | null (viewer)
   const myHouse = households.find(h =>
@@ -208,7 +205,6 @@ function IdentityCard({ arr, me, store }) {
 function General({ arr, store }) {
   const cJoined = (arr.members || []).some(m => m.side === 'c');
   const [cLabel, setCLabel] = useState(arr.c_label || '');
-  const [kidC, setKidC] = useState(arr.kid_c_label || '');
   const [split, setSplit] = useState(arr.split_pct);
   const [threshold, setThreshold] = useState(Number(arr.approval_threshold));
   const [time, setTime] = useState(arr.transfer_time || '');
@@ -218,7 +214,6 @@ function General({ arr, store }) {
   const [busy, setBusy] = useState(false);
 
   const dirty = cLabel !== (arr.c_label || '')
-    || kidC !== (arr.kid_c_label || '')
     || +split !== arr.split_pct
     || +threshold !== Number(arr.approval_threshold)
     || time !== (arr.transfer_time || '')
@@ -237,7 +232,6 @@ function General({ arr, store }) {
     setBusy(true);
     const { error } = await supa().from('arrangements').update({
       c_label: cLabel.trim() || null,
-      kid_c_label: kidC.trim() || null,
       split_pct: Math.min(100, Math.max(0, +split || 0)),
       approval_threshold: Math.max(0, +threshold || 0),
       transfer_time: time || null,
@@ -260,12 +254,8 @@ function General({ arr, store }) {
     <div className="card" style={{ marginBottom: 16 }}>
       <h2>Arrangement<StructureHelp /></h2>
       {!cJoined && (
-        <div className="row">
-          <div className="field"><label>Co-parent&apos;s name (until they join)</label>
-            <input value={cLabel} onChange={e => setCLabel(e.target.value)} placeholder="Their name" /></div>
-          <div className="field"><label>Kids see them as (until they join)</label>
-            <input value={kidC} onChange={e => setKidC(e.target.value)} placeholder="e.g. Mom" /></div>
-        </div>
+        <div className="field"><label>Co-parent&apos;s name (until they join)</label>
+          <input value={cLabel} onChange={e => setCLabel(e.target.value)} placeholder="Their name" /></div>
       )}
       <div className="row">
         <div className="field"><label>My share</label>
@@ -306,22 +296,6 @@ function General({ arr, store }) {
 
 function Children({ arr, store }) {
   const [newName, setNewName] = useState('');
-  const [inviteKid, setInviteKid] = useState(null);
-  const [inviteEmail, setInviteEmail] = useState('');
-
-  async function sendChildInvite(k) {
-    if (!inviteEmail.trim()) return;
-    const { error } = await supa().from('invites').insert({
-      email: inviteEmail.trim(), role: 'child', child_id: k.id, invited_by: store.me.id,
-    });
-    if (error) { toast.error(`Invite failed: ${error.message}`); return; }
-    const emailed = await sendInviteEmail(inviteEmail.trim(), 'child');
-    toast.success(emailed
-      ? `Invitation emailed — when ${k.name} signs in with that address, they get read-only access.`
-      : `When ${k.name} signs in with that email, they get read-only access.`);
-    setInviteKid(null); setInviteEmail('');
-    store.refresh();
-  }
 
   async function add() {
     if (!newName.trim()) return;
@@ -352,20 +326,8 @@ function Children({ arr, store }) {
             <input style={{ minWidth: 0 }} defaultValue={k.name} onBlur={e => e.target.value !== k.name && update(k, { name: e.target.value })} />
             <input type="color" defaultValue={k.color}
               onBlur={e => e.target.value !== k.color && update(k, { color: e.target.value })} />
-            {k.user_id
-              ? <span className="pill approved" title="Has a read-only login">login ✓</span>
-              : <button className="btn small subtle" title="Invite a read-only login"
-                  onClick={() => { setInviteKid(inviteKid === k.id ? null : k.id); setInviteEmail(''); }}>Invite</button>}
             <button className="btn danger small" onClick={() => remove(k)}><Trash2 size={15} /></button>
           </div>
-          {inviteKid === k.id && (
-            <div className="row" style={{ alignItems: 'center', marginTop: 6, flexWrap: 'nowrap' }}>
-              <input type="email" style={{ minWidth: 0 }} placeholder={`${k.name}'s email`}
-                value={inviteEmail} onChange={e => setInviteEmail(e.target.value)}
-                onKeyDown={e => e.key === 'Enter' && sendChildInvite(k)} />
-              <button className="btn small" style={{ flex: 'none' }} onClick={() => sendChildInvite(k)}>Send</button>
-            </div>
-          )}
         </div>
       ))}
       <div className="row" style={{ alignItems: 'center' }}>
@@ -503,16 +465,12 @@ function People({ arr, side, myHouse, me, store }) {
     store.refresh();
   }
 
-  // Pending invites relevant to this arrangement: into it, into my home,
-  // or for one of its children.
-  const kidIds = (arr.children || []).map(k => k.id);
+  // Pending invites relevant to this arrangement: into it or into my home.
   const pending = (store.invites || []).filter(i =>
     i.arrangement_id === arr.id
-    || (i.household_id && i.household_id === myHouse?.id)
-    || (i.child_id && kidIds.includes(i.child_id)));
+    || (i.household_id && i.household_id === myHouse?.id));
   const inviteDesc = i =>
-    i.role === 'child' ? `child login (${kidName(arr, i.child_id)})`
-    : i.role === 'household' ? 'partner in your home'
+    i.role === 'household' ? 'partner in your home'
     : i.role === 'viewer' ? 'read-only viewer'
     : 'co-parent';
 

@@ -1,6 +1,6 @@
 'use client';
 import { useState, Fragment } from 'react';
-import { useStore, sideName, kidSideName, mySide, kidName, childIdentity, bothSidesJoined, isViewer, arrName } from '@/lib/store';
+import { useStore, sideName, mySide, kidName, bothSidesJoined, isViewer, arrName } from '@/lib/store';
 import { supa } from '@/lib/supabase/client';
 import { Modal, KidChecks, ArrTabs, useArrSelection, GrowText } from '@/components/ui';
 import Moon, { phaseLabel } from '@/components/Moon';
@@ -26,10 +26,8 @@ export default function CalendarPage() {
   function switchView(v) { setView(v); try { localStorage.setItem('fp_calview', v); } catch {} }
 
   if (!arrangements.length) return <div className="empty">No arrangements yet.</div>;
-  const child = !!childIdentity(arrangements, me.id);
-  // Read-only for child logins and for adults with no side anywhere (viewers)
-  const readOnly = child || arrangements.every(a => !mySide(a, me.id));
-  const nameFor = child ? kidSideName : sideName;
+  // Read-only for adults with no side anywhere (viewers)
+  const readOnly = arrangements.every(a => !mySide(a, me.id));
   const active = sel === 'all' ? null : arrangements.find(a => a.id === sel);
   const shown = active ? [active] : arrangements;
 
@@ -166,7 +164,7 @@ export default function CalendarPage() {
                 {info.transfer && <span className="transfer-flag" title="Transfer day"><ArrowLeftRight size={12} strokeWidth={2.5} /></span>}
                 {info.who && info.who !== 'mix' && (
                   <div className={`who-tag ${info.who}`}>
-                    {info.who === 'h' ? (active ? nameFor(active, 'h') : 'Home') : (active ? nameFor(active, 'c') : 'Away')}
+                    {info.who === 'h' ? (active ? sideName(active, 'h') : 'Home') : (active ? sideName(active, 'c') : 'Away')}
                   </div>
                 )}
                 {info.who === 'mix' && (
@@ -188,8 +186,8 @@ export default function CalendarPage() {
           })}
         </div>
         <div className="legend">
-          <span><i style={{ background: 'var(--me-soft)' }} />{active ? `With ${nameFor(active, 'h')}` : 'All kids home'}</span>
-          <span><i style={{ background: 'var(--cp-soft)' }} />{active ? `With ${nameFor(active, 'c')}` : 'All kids away'}</span>
+          <span><i style={{ background: 'var(--me-soft)' }} />{active ? `With ${sideName(active, 'h')}` : 'All kids home'}</span>
+          <span><i style={{ background: 'var(--cp-soft)' }} />{active ? `With ${sideName(active, 'c')}` : 'All kids away'}</span>
           <span><ArrowLeftRight size={12} strokeWidth={2.5} style={{ verticalAlign: '-2px' }} /> Transfer day</span>
           <span><MessageCircle size={12} strokeWidth={2.5} style={{ verticalAlign: '-2px' }} /> Comments</span>
           {!active && <span><Moon size={13} frac={0.5} /> Fill = share of kids home</span>}
@@ -217,7 +215,7 @@ export default function CalendarPage() {
                           <div className="wl-arrs">
                             {shown.length > 1 && <span className="muted">{arrName(a)} </span>}
                             <span className={`pill ${w === 'mix' || !w ? 'cat' : w}`}>
-                              {w ? (w === 'mix' ? 'Split' : nameFor(a, w)) : '—'}
+                              {w ? (w === 'mix' ? 'Split' : sideName(a, w)) : '—'}
                             </span>
                             {isTransfer(a.schedule, a.deviations, a.children, dstr) &&
                               <ArrowLeftRight size={11} strokeWidth={2.5} style={{ color: 'var(--slate-blue)' }} />}
@@ -276,7 +274,7 @@ export default function CalendarPage() {
         )}
       </div>
 
-      {dayModal && <DayModal date={dayModal} shown={shown} me={me} store={store} readOnly={readOnly} nameFor={nameFor}
+      {dayModal && <DayModal date={dayModal} shown={shown} me={me} store={store} readOnly={readOnly}
         onClose={() => setDayModal(null)}
         onPropose={d => { setDayModal(null); setDevModal({ date: d }); }} />}
       {devModal && <DeviationModal init={devModal} arrangements={arrangements}
@@ -286,7 +284,7 @@ export default function CalendarPage() {
   );
 }
 
-function DayModal({ date, shown, me, store, readOnly, nameFor = sideName, onClose, onPropose }) {
+function DayModal({ date, shown, me, store, readOnly, onClose, onPropose }) {
   const [arrId, setArrId] = useState(shown[0].id);
   const comments = shown
     .flatMap(a => (a.day_comments || [])
@@ -330,7 +328,7 @@ function DayModal({ date, shown, me, store, readOnly, nameFor = sideName, onClos
           return [...divider, ...sides.map((s, i) => (
             <Fragment key={a.id + s}>
               {shown.length > 1 && <b>{i === 0 ? arrName(a) : ''}</b>}
-              <span><span className={`pill ${s}`}>{nameFor(a, s)}</span></span>
+              <span><span className={`pill ${s}`}>{sideName(a, s)}</span></span>
               <div className="dk-groups">
                 {groups[s].map(k => (
                   <span key={k.id} className="dk-kid"><span className="kid-dot" style={{ background: k.color }} />{k.name}</span>
@@ -357,7 +355,7 @@ function DayModal({ date, shown, me, store, readOnly, nameFor = sideName, onClos
                   {act.child_ids?.length > 0 && (
                     <span className="muted">{act.child_ids.map(id => kidName(act.arr, id)).join(', ')}</span>
                   )}
-                  {w && <span className={`pill ${w}`} title="Whose day this lands on">{nameFor(act.arr, w)}</span>}
+                  {w && <span className={`pill ${w}`} title="Whose day this lands on">{sideName(act.arr, w)}</span>}
                 </div>
               );
             })}

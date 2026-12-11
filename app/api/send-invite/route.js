@@ -20,9 +20,7 @@ export async function POST(request) {
   const inviter = profile?.name || profile?.email || 'A family member';
   const appUrl = process.env.NEXT_PUBLIC_APP_URL || new URL(request.url).origin;
 
-  const intro = role === 'child'
-    ? `${inviter} set up Family Phases for your family — you can see whose house you're at, your schedule, and your to-dos.`
-    : role === 'viewer'
+  const intro = role === 'viewer'
     ? `${inviter} invited you to follow along on Family Phases — you'll see the kids' schedule, expenses, and reminders (read-only).`
     : `${inviter} invited you to Family Phases, where your family coordinates the kids' schedule, expenses, and reminders in one place.`;
 

@@ -4,7 +4,7 @@ import { randomUUID } from 'expo-crypto';
 import { Trash2 } from 'lucide-react-native';
 import { PRESETS, PATTERN_LABELS } from '@shared/custody';
 import { EMAIL_FROM_ADDRESS, NOTIF_CATEGORIES } from '@shared/notify';
-import { sideName, mySide, childIdentity, kidName, identityOf, identityLabel, arrName } from '@shared/arrangements';
+import { sideName, mySide, identityOf, identityLabel, arrName } from '@shared/arrangements';
 import { supabase } from '@/lib/supabase';
 import { useStore } from '@/lib/store';
 import { registerForPush, signOut } from '@/lib/push';
@@ -25,8 +25,7 @@ export default function SettingsScreen() {
 
   const myHouse = households.find(h => (h.household_members || []).some(m => m.user_id === me.id));
   const arr = arrangements.find(a => a.id === sel) || arrangements[0];
-  const child = childIdentity(arrangements, me.id);
-  const side = arr && !child ? mySide(arr, me.id) : null;   // 'h' | 'c' | null (viewer)
+  const side = arr ? mySide(arr, me.id) : null;   // 'h' | 'c' | null (viewer)
 
   let sections;
   if (!arr) {
@@ -36,8 +35,6 @@ export default function SettingsScreen() {
         {myHouse && <NewArrangement myHouse={myHouse} store={store} />}
       </>
     );
-  } else if (child) {
-    sections = <MyProfile store={store} />;
   } else if (!side) {
     // Read-only viewer: their profile and how the kids know them.
     sections = (
@@ -67,8 +64,8 @@ export default function SettingsScreen() {
       keyboardVerticalOffset={Platform.OS === 'ios' ? 100 : 0}>
       <ScrollView contentContainerStyle={s.content} keyboardShouldPersistTaps="handled">
         {sections}
-        {!child && <NotificationSettings store={store} />}
-        {!child && <PhoneNotifications />}
+        <NotificationSettings store={store} />
+        <PhoneNotifications />
         <Button title="Sign out" tone="red" onPress={signOut} />
       </ScrollView>
     </KeyboardAvoidingView>
@@ -236,7 +233,6 @@ function IdentityCard({ arr, me, store }) {
 function General({ arr, store }) {
   const cJoined = (arr.members || []).some(m => m.side === 'c');
   const [cLabel, setCLabel] = useState(arr.c_label || '');
-  const [kidC, setKidC] = useState(arr.kid_c_label || '');
   const [split, setSplit] = useState(String(arr.split_pct));
   const [threshold, setThreshold] = useState(String(Number(arr.approval_threshold)));
   // Free text like the web ("6:00 PM"), not a 24h time
@@ -247,7 +243,6 @@ function General({ arr, store }) {
   const [busy, setBusy] = useState(false);
 
   const dirty = cLabel !== (arr.c_label || '')
-    || kidC !== (arr.kid_c_label || '')
     || +split !== arr.split_pct
     || +threshold !== Number(arr.approval_threshold)
     || time !== (arr.transfer_time || '')
@@ -266,7 +261,6 @@ function General({ arr, store }) {
     setBusy(true);
     const { error } = await supabase.from('arrangements').update({
       c_label: cLabel.trim() || null,
-      kid_c_label: kidC.trim() || null,
       split_pct: Math.min(100, Math.max(0, +split || 0)),
       approval_threshold: Math.max(0, +threshold || 0),
       transfer_time: time || null,
@@ -288,14 +282,9 @@ function General({ arr, store }) {
   return (
     <Section title="Arrangement" right={<StructureHelp />}>
       {!cJoined && (
-        <>
-          <Field label="Co-parent’s name (until they join)">
-            <Input value={cLabel} onChangeText={setCLabel} placeholder="Their name" />
-          </Field>
-          <Field label="Kids see them as (until they join)">
-            <Input value={kidC} onChangeText={setKidC} placeholder="e.g. Mom" />
-          </Field>
-        </>
+        <Field label="Co-parent’s name (until they join)">
+          <Input value={cLabel} onChangeText={setCLabel} placeholder="Their name" />
+        </Field>
       )}
       <View style={f.row}>
         <View style={{ flex: 1 }}><Field label="My share">
@@ -332,23 +321,6 @@ function General({ arr, store }) {
 
 function Children({ arr, store }) {
   const [newName, setNewName] = useState('');
-  const [inviteKid, setInviteKid] = useState(null);
-  const [inviteEmail, setInviteEmail] = useState('');
-
-  async function sendChildInvite(k) {
-    const email = inviteEmail.trim();
-    if (!email) return;
-    const { error } = await supabase.from('invites').insert({
-      email, role: 'child', child_id: k.id, invited_by: store.me.id,
-    });
-    if (error) { fail('Invite failed', error); return; }
-    const emailed = await sendInviteEmail(email, 'child');
-    Alert.alert('Invite sent', emailed
-      ? `Invitation emailed. When ${k.name} signs in with that address, they get read-only access.`
-      : `When ${k.name} signs in with that email, they get read-only access.`);
-    setInviteKid(null); setInviteEmail('');
-    store.refresh();
-  }
 
   async function add() {
     if (!newName.trim()) return;
@@ -379,10 +351,6 @@ function Children({ arr, store }) {
           <View style={s.kidRow}>
             <Input style={{ flex: 1 }} defaultValue={k.name}
               onEndEditing={e => { const v = e.nativeEvent.text.trim(); if (v && v !== k.name) update(k, { name: v }); }} />
-            {k.user_id
-              ? <Pill side="accepted">login ✓</Pill>
-              : <Button small tone="subtle" title="Invite"
-                  onPress={() => { setInviteKid(inviteKid === k.id ? null : k.id); setInviteEmail(''); }} />}
             <Pressable onPress={() => remove(k)} hitSlop={8} accessibilityLabel={`Remove ${k.name}`}>
               <Trash2 size={18} color={C.red} />
             </Pressable>
@@ -394,14 +362,6 @@ function Children({ arr, store }) {
                 style={[s.swatch, { backgroundColor: c }, c === k.color && s.swatchOn]} />
             ))}
           </View>
-          {inviteKid === k.id && (
-            <View style={s.kidRow}>
-              <Input style={{ flex: 1 }} placeholder={`${k.name}'s email`} value={inviteEmail} onChangeText={setInviteEmail}
-                keyboardType="email-address" autoCapitalize="none" autoCorrect={false} autoFocus
-                onSubmitEditing={() => sendChildInvite(k)} />
-              <Button small title="Send" onPress={() => sendChildInvite(k)} />
-            </View>
-          )}
         </View>
       ))}
       <View style={s.kidRow}>
@@ -520,16 +480,12 @@ function People({ arr, side, myHouse, me, store }) {
     store.refresh();
   }
 
-  // Pending invites relevant to this arrangement: into it, into my home,
-  // or for one of its children.
-  const kidIds = (arr.children || []).map(k => k.id);
+  // Pending invites relevant to this arrangement: into it or into my home.
   const pending = (store.invites || []).filter(i =>
     i.arrangement_id === arr.id
-    || (i.household_id && i.household_id === myHouse?.id)
-    || (i.child_id && kidIds.includes(i.child_id)));
+    || (i.household_id && i.household_id === myHouse?.id));
   const inviteDesc = i =>
-    i.role === 'child' ? `child login (${kidName(arr, i.child_id)})`
-    : i.role === 'household' ? 'partner in your home'
+    i.role === 'household' ? 'partner in your home'
     : i.role === 'viewer' ? 'read-only viewer'
     : 'co-parent';
 

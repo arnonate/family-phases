@@ -1,6 +1,6 @@
 'use client';
 import Link from 'next/link';
-import { useStore, sideName, kidSideName, mySide, childIdentity, kidName, arrName } from '@/lib/store';
+import { useStore, sideName, mySide, kidName, arrName } from '@/lib/store';
 import { supa } from '@/lib/supabase/client';
 import {
   todayStr, addDays, fmt, fmtTime, pd, money, daySummary, isTransfer, nextTransfer, custodyFor, balance, activityOn,
@@ -9,7 +9,7 @@ import Moon, { phaseLabel } from '@/components/Moon';
 import { ArrowLeftRight } from 'lucide-react';
 
 // Shared 7-day list: per-day custody per arrangement + that day's activities.
-function WeekList({ arrangements, tod, nameForSide, actFilter }) {
+function WeekList({ arrangements, tod }) {
   return (
     <div className="card" style={{ marginBottom: 16 }}>
       <h2>Week at a glance <Link href="/calendar" className="sub">Calendar →</Link></h2>
@@ -24,14 +24,13 @@ function WeekList({ arrangements, tod, nameForSide, actFilter }) {
             <div className="wl-body">
               {arrangements.map(a => {
                 const w = daySummary(a.schedule, a.deviations, a.children, d);
-                const acts = (a.activities || [])
-                  .filter(act => activityOn(act, d) && (!actFilter || actFilter(act)));
+                const acts = (a.activities || []).filter(act => activityOn(act, d));
                 return (
                   <div key={a.id} className="wl-arr-block">
                     <div className="wl-arrs">
                       {arrangements.length > 1 && <span className="muted">{arrName(a)} </span>}
                       <span className={`pill ${w === 'mix' || !w ? 'cat' : w}`}>
-                        {w ? (w === 'mix' ? 'Split' : nameForSide(a, w)) : '—'}
+                        {w ? (w === 'mix' ? 'Split' : sideName(a, w)) : '—'}
                       </span>
                       {isTransfer(a.schedule, a.deviations, a.children, d) &&
                         <ArrowLeftRight size={11} strokeWidth={2.5} style={{ verticalAlign: '-1px', color: 'var(--slate-blue)' }} />}
@@ -56,67 +55,6 @@ function WeekList({ arrangements, tod, nameForSide, actFilter }) {
   );
 }
 
-function ChildDashboard({ child, tod }) {
-  const { arr, kid } = child;
-  const w = custodyFor(arr.schedule, arr.deviations, tod, kid.id);
-  const nt = nextTransfer(arr.schedule, arr.deviations, [kid], addDays(tod, -1));
-  // dashboard shows only the child's own open items; the To-Dos tab has everything
-  const myTodos = (arr.todos || []).filter(t => !t.done && t.child_id === kid.id);
-  return (
-    <>
-      <h1 style={{ fontSize: 22, margin: '2px 0 14px' }}>
-        Hello, {kid.name} 👋
-      </h1>
-      <div className="grid cols-2" style={{ marginBottom: 16 }}>
-        <div className="card">
-          <h2>Tonight you&apos;re with</h2>
-          <div className="stat">{w ? kidSideName(arr, w) : '—'}</div>
-        </div>
-        <div className="card">
-          <h2>Next switch</h2>
-          <div className="stat">
-            {nt ? (nt === tod ? 'Today' : fmt(nt)) : '—'}
-            <small>{nt ? (arr.transfer_time || '') : 'No switch in the next 60 days'}</small>
-          </div>
-        </div>
-      </div>
-      <div className="card" style={{ marginBottom: 16 }}>
-        <h2>Your next 7 days <Link href="/calendar" className="sub">Calendar →</Link></h2>
-        <div className="week-strip">
-          {[...Array(7)].map((_, i) => {
-            const d = addDays(tod, i);
-            const dw = custodyFor(arr.schedule, arr.deviations, d, kid.id);
-            return (
-              <div key={d} className={`ws-day ${dw ? 'who-' + dw : ''}`}>
-                <b>{pd(d).toLocaleDateString(undefined, { weekday: 'short' })}</b>
-                {pd(d).getDate()}
-                <div style={{ fontWeight: 700, fontSize: 10.5, color: dw === 'h' ? 'var(--me)' : '#b45309' }}>
-                  {dw ? kidSideName(arr, dw) : ''}
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      </div>
-      <WeekList arrangements={[arr]} tod={tod} nameForSide={kidSideName}
-        actFilter={act => !act.child_ids?.length || act.child_ids.includes(kid.id)} />
-      {myTodos.length > 0 && (
-        <div className="card">
-          <h2>Your to-dos <Link href="/todos" className="sub">see all →</Link></h2>
-          {myTodos.map(t => (
-            <div key={t.id} className="todo">
-              <div style={{ flex: 1 }}>
-                <div className="t-title">{t.title}</div>
-                {t.due && <div className="t-meta">{t.due === tod ? 'Today' : fmt(t.due)}</div>}
-              </div>
-            </div>
-          ))}
-        </div>
-      )}
-    </>
-  );
-}
-
 export default function Dashboard() {
   const store = useStore();
   const { arrangements, me } = store;
@@ -125,9 +63,6 @@ export default function Dashboard() {
     || (typeof window !== 'undefined' && !!localStorage.getItem('fp-name-nudge'));
 
   if (!arrangements.length) return <div className="empty">No arrangements yet.</div>;
-
-  const child = childIdentity(arrangements, me.id);
-  if (child) return <ChildDashboard child={child} tod={tod} />;
 
   // items needing my decision: created by the other home, not mine
   const needsMe = [];
@@ -258,7 +193,7 @@ export default function Dashboard() {
         );
       })}
 
-      <WeekList arrangements={arrangements} tod={tod} nameForSide={sideName} />
+      <WeekList arrangements={arrangements} tod={tod} />
 
       <div className="card" style={{ marginBottom: 16 }}>
         <h2>Messages <Link href="/messages" className="sub">see all →</Link></h2>

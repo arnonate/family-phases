@@ -1,6 +1,6 @@
 'use client';
 import { useState } from 'react';
-import { useStore, mySide, childIdentity, kidName, arrName } from '@/lib/store';
+import { useStore, mySide, kidName, arrName } from '@/lib/store';
 import { supa } from '@/lib/supabase/client';
 import { Modal, ArrTabs, useArrSelection, KidChecks, Explainer } from '@/components/ui';
 import { fmt, fmtTime, todayStr } from '@/lib/custody';
@@ -16,15 +16,14 @@ export default function ActivitiesPage() {
   const [sel, setSel] = useArrSelection(arrangements, true);
 
   if (!arrangements.length) return <div className="empty">No arrangements yet.</div>;
-  const child = childIdentity(arrangements, me.id);
-  const active = child ? child.arr : (sel === 'all' ? null : arrangements.find(a => a.id === sel) || arrangements[0]);
+  const active = sel === 'all' ? null : arrangements.find(a => a.id === sel) || arrangements[0];
   const shown = active ? [active] : arrangements;
   // arrangements this account can add to; the add form picks among them
-  const editable = child ? [] : shown.filter(a => mySide(a, me.id));
+  const editable = shown.filter(a => mySide(a, me.id));
 
   return (
     <>
-      {!child && <ArrTabs arrangements={arrangements} value={sel} onChange={setSel} withAll />}
+      <ArrTabs arrangements={arrangements} value={sel} onChange={setSel} withAll />
       <Explainer id="activities" icon={<CalendarClock size={28} strokeWidth={1.8} style={{ flex: 'none', marginTop: 2 }} />}>
         Activities are the kids&apos; recurring commitments — soccer practice, piano lessons,
         summer camp — and one-off events like a game or recital. Each one shows up on the

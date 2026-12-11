@@ -6,7 +6,7 @@ import { ChevronRight, MessageCircle } from 'lucide-react-native';
 import { useStore } from '@/lib/store';
 import { ArrChips, Button, when } from '@/components/ui';
 import { C } from '@/lib/theme';
-import { mySide, childIdentity, arrName } from '@shared/arrangements';
+import { mySide, arrName } from '@shared/arrangements';
 
 // Latest reply, else the post itself
 const latest = p => (p.comments?.length ? p.comments[p.comments.length - 1] : p);
@@ -18,7 +18,6 @@ export default function Messages() {
   const [sel, setSel] = useState('all');
   if (!me) return null;
 
-  const isChild = !!childIdentity(arrangements, me.id);
   const active = sel === 'all' ? null : arrangements.find(a => a.id === sel);
   const posts = (active ? [active] : arrangements)
     .flatMap(a => (a.posts || []).map(p => ({ ...p, arr: a })))
@@ -30,45 +29,41 @@ export default function Messages() {
       <View style={s.head}>
         <View style={s.titleRow}>
           <Text style={s.h1}>Messages</Text>
-          {canPost && !isChild && <Button small title="+ New"
+          {canPost && <Button small title="+ New"
             onPress={() => router.push({ pathname: '/new-post', params: { arr: active?.id || '' } })} />}
         </View>
-        {!isChild && <ArrChips arrangements={arrangements} value={sel} onChange={setSel} withAll />}
+        <ArrChips arrangements={arrangements} value={sel} onChange={setSel} withAll />
       </View>
-      {isChild ? (
-        <Text style={[s.muted, { padding: 16 }]}>Nothing here for you. Check Today and the Calendar.</Text>
-      ) : (
-        <FlatList
-          data={posts}
-          keyExtractor={p => p.id}
-          contentContainerStyle={s.list}
-          refreshing={loading}
-          onRefresh={refresh}
-          ListEmptyComponent={<Text style={s.muted}>No conversations yet{canPost ? '. Start one with + New.' : '.'}</Text>}
-          renderItem={({ item: p }) => {
-            const n = p.comments?.length || 0;
-            return (
-              <Pressable onPress={() => router.push(`/thread/${p.id}`)}
-                style={({ pressed }) => [s.row, pressed && { opacity: 0.7 }]}>
-                <View style={{ flex: 1, gap: 3 }}>
-                  <Text style={s.title} numberOfLines={2}>{p.title}</Text>
-                  <Text style={s.meta} numberOfLines={1}>
-                    {n ? `${nameOf(latest(p))} replied` : nameOf(p)} · {when(lastActivity(p))}
-                    {arrangements.length > 1 && !active ? ` · ${arrName(p.arr)}` : ''}
-                  </Text>
+      <FlatList
+        data={posts}
+        keyExtractor={p => p.id}
+        contentContainerStyle={s.list}
+        refreshing={loading}
+        onRefresh={refresh}
+        ListEmptyComponent={<Text style={s.muted}>No conversations yet{canPost ? '. Start one with + New.' : '.'}</Text>}
+        renderItem={({ item: p }) => {
+          const n = p.comments?.length || 0;
+          return (
+            <Pressable onPress={() => router.push(`/thread/${p.id}`)}
+              style={({ pressed }) => [s.row, pressed && { opacity: 0.7 }]}>
+              <View style={{ flex: 1, gap: 3 }}>
+                <Text style={s.title} numberOfLines={2}>{p.title}</Text>
+                <Text style={s.meta} numberOfLines={1}>
+                  {n ? `${nameOf(latest(p))} replied` : nameOf(p)} · {when(lastActivity(p))}
+                  {arrangements.length > 1 && !active ? ` · ${arrName(p.arr)}` : ''}
+                </Text>
+              </View>
+              {n > 0 && (
+                <View style={s.count}>
+                  <MessageCircle size={14} color={C.slateBlue} />
+                  <Text style={s.countText}>{n}</Text>
                 </View>
-                {n > 0 && (
-                  <View style={s.count}>
-                    <MessageCircle size={14} color={C.slateBlue} />
-                    <Text style={s.countText}>{n}</Text>
-                  </View>
-                )}
-                <ChevronRight size={18} color={C.muted} />
-              </Pressable>
-            );
-          }}
-        />
-      )}
+              )}
+              <ChevronRight size={18} color={C.muted} />
+            </Pressable>
+          );
+        }}
+      />
     </SafeAreaView>
   );
 }

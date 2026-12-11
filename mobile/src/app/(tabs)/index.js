@@ -10,7 +10,7 @@ import { C, card } from '@/lib/theme';
 import {
   todayStr, addDays, pd, fmt, fmtTime, money, balance, daySummary, custodyFor, isTransfer, nextTransfer, activityOn,
 } from '@shared/custody';
-import { sideName, kidSideName, childIdentity, kidName, arrName, mySide } from '@shared/arrangements';
+import { sideName, kidName, arrName, mySide } from '@shared/arrangements';
 
 export default function Today() {
   const { loading, error, me, arrangements, notifications, refresh } = useStore();
@@ -29,11 +29,10 @@ export default function Today() {
       </View>
     );
   } else {
-    const child = childIdentity(arrangements, me.id);
-    body = child ? <ChildToday child={child} tod={tod} /> : <ParentToday arrangements={arrangements} me={me} tod={tod} refresh={refresh} />;
+    body = <ParentToday arrangements={arrangements} me={me} tod={tod} refresh={refresh} />;
   }
 
-  const first = (childIdentity(arrangements, me?.id)?.kid.name || me?.name || '').split(' ')[0];
+  const first = (me?.name || '').split(' ')[0];
   return (
     <SafeAreaView style={s.screen} edges={['top']}>
       <ScrollView contentContainerStyle={s.content}
@@ -235,63 +234,6 @@ function ParentToday({ arrangements, me, tod, refresh }) {
           );
         })}
       </View>
-    </>
-  );
-}
-
-function ChildToday({ child, tod }) {
-  const { arr, kid } = child;
-  const w = custodyFor(arr.schedule, arr.deviations, tod, kid.id);
-  const nt = nextTransfer(arr.schedule, arr.deviations, [kid], addDays(tod, -1));
-  // Only the child's own open items here; the To-Dos tab has everything
-  const myTodos = (arr.todos || []).filter(t => !t.done && t.child_id === kid.id);
-  return (
-    <>
-      <View style={card}>
-        <Text style={s.h2}>Tonight you&apos;re with</Text>
-        <Text style={s.stat}>{w ? kidSideName(arr, w) : '—'}</Text>
-      </View>
-      <View style={card}>
-        <Text style={s.h2}>Next switch</Text>
-        <Text style={s.stat}>{nt ? (nt === tod ? 'Today' : fmt(nt)) : '—'}</Text>
-        <Text style={s.muted}>{nt ? (arr.transfer_time || '') : 'No switch in the next 60 days'}</Text>
-      </View>
-      <View style={card}>
-        <CardHead title="Your next 7 days" href="/calendar" label="Calendar" />
-        {[...Array(7)].map((_, i) => {
-          const d = addDays(tod, i);
-          const dw = custodyFor(arr.schedule, arr.deviations, d, kid.id);
-          const acts = (arr.activities || []).filter(act => activityOn(act, d)
-            && (!act.child_ids?.length || act.child_ids.includes(kid.id)));
-          return (
-            <View key={d} style={[s.weekRow, i > 0 && s.weekRule]}>
-              <View style={s.weekDate}>
-                <Text style={s.weekDay}>{i === 0 ? 'Today' : pd(d).toLocaleDateString(undefined, { weekday: 'short' })}</Text>
-                <Text style={s.small}>{pd(d).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}</Text>
-              </View>
-              <View style={{ flex: 1, gap: 3 }}>
-                <Pill side={dw}>{dw ? kidSideName(arr, dw) : '—'}</Pill>
-                {acts.map(act => (
-                  <Text key={act.id} style={s.act}>
-                    {act.time ? <Text style={s.b}>{fmtTime(act.time)} </Text> : null}{act.name}
-                  </Text>
-                ))}
-              </View>
-            </View>
-          );
-        })}
-      </View>
-      {myTodos.length > 0 && (
-        <View style={card}>
-          <CardHead title="Your to-dos" href="/todos" label="See all" />
-          {myTodos.map((t, i) => (
-            <View key={t.id} style={[s.todo, i > 0 && s.weekRule]}>
-              <Text style={s.title}>{t.title}</Text>
-              {t.due && <Text style={s.small}>{t.due === tod ? 'Today' : fmt(t.due)}</Text>}
-            </View>
-          ))}
-        </View>
-      )}
     </>
   );
 }
