@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { useStore, childIdentity } from '@/lib/store';
+import { useStore } from '@/lib/store';
 import { supa } from '@/lib/supabase/client';
 import { notifHref } from '@/lib/notify';
 import Setup from '@/components/Setup';
@@ -33,8 +33,6 @@ export default function Shell({ children }) {
 
   const needsSetup = !store.arrangements.length && !store.households.length;
   const unread = store.notifications.filter(n => !n.read).length;
-  const child = store.me && childIdentity(store.arrangements, store.me.id);
-  const nav = child ? NAV.filter(([href]) => ['/dashboard', '/calendar', '/activities', '/todos'].includes(href)) : NAV;
 
   async function markAllRead() {
     const ids = store.notifications.filter(n => !n.read).map(n => n.id);
@@ -64,17 +62,15 @@ export default function Shell({ children }) {
         </div>
         {!needsSetup && (
           <nav className="main">
-            {nav.map(([href, label]) => (
+            {NAV.map(([href, label]) => (
               <Link key={href} href={href} className={path.startsWith(href) ? 'active' : ''}>{label}</Link>
             ))}
           </nav>
         )}
-        {!child && (
-          <button className="bell" style={{ marginLeft: 'auto' }} title="Notifications"
-            onClick={() => { setShowNotifs(v => !v); if (!showNotifs) markAllRead(); }}>
-            <Bell size={18} strokeWidth={2} />{unread > 0 && <span className="n">{unread}</span>}
-          </button>
-        )}
+        <button className="bell" style={{ marginLeft: 'auto' }} title="Notifications"
+          onClick={() => { setShowNotifs(v => !v); if (!showNotifs) markAllRead(); }}>
+          <Bell size={18} strokeWidth={2} />{unread > 0 && <span className="n">{unread}</span>}
+        </button>
         <button className="btn small subtle signout-desktop" onClick={signOut}>Sign out</button>
       </header>
 
@@ -86,7 +82,7 @@ export default function Shell({ children }) {
               <img src="/brand/family-phases-mark-on-navy.svg" alt="" style={{ height: 24 }} />
               <button aria-label="Close menu" onClick={() => setDrawer(false)}><X size={20} /></button>
             </div>
-            {nav.map(([href, label]) => (
+            {NAV.map(([href, label]) => (
               <Link key={href} href={href} className={path.startsWith(href) ? 'active' : ''}
                 onClick={() => setDrawer(false)}>{label}</Link>
             ))}

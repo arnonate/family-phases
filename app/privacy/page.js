@@ -29,16 +29,14 @@ export default function PrivacyPage() {
       <p>
         Access follows the permissions you set in the app. People you invite see only the
         arrangements they belong to, in the role you gave them — full access for parents and
-        partners, read-only for viewers, and a limited schedule view for children&apos;s
-        accounts. Database-level rules enforce these boundaries. Calendar feed links grant
+        partners and read-only for viewers. Database-level rules enforce these boundaries. Calendar feed links grant
         read access to schedule information for anyone who has the link, so treat them as private.
       </p>
 
-      <h2>Children&apos;s accounts</h2>
+      <h2>Children</h2>
       <p>
-        Child logins are created and controlled by a parent. They are read-only, can&apos;t see
-        financial information, and hold no personal data beyond the name and email a parent
-        provides.
+        Children don&apos;t have accounts. The app holds only what a parent enters about them:
+        a name, a calendar color, and the schedule, expenses, to-dos and files tagged to them.
       </p>
 
       <h2>Where your data lives</h2>

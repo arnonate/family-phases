@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
-import { useStore, mySide, childIdentity, kidName, arrName } from '@/lib/store';
+import { useStore, mySide, kidName, arrName } from '@/lib/store';
 import { supa } from '@/lib/supabase/client';
 import { Modal, ArrTabs, useArrSelection, Explainer } from '@/components/ui';
 import { toast } from '@/components/Toast';
@@ -37,9 +37,6 @@ export default function FilesPage() {
   }, [pathsKey]);   // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!arrangements.length) return <div className="empty">No arrangements yet.</div>;
-  if (childIdentity(arrangements, me.id)) {
-    return <div className="empty">Nothing here for you — check the Calendar and To-Dos.</div>;
-  }
 
   const uploadable = arrangements.filter(a => mySide(a, me.id));
   const when = ts => new Date(ts).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
@@ -66,7 +63,7 @@ export default function FilesPage() {
       <Explainer id="files" icon={<FolderOpen size={28} strokeWidth={1.8} style={{ flex: 'none', marginTop: 2 }} />}>
         Files keeps the documents both homes need on hand — insurance and copay assistance
         cards, school forms, custody paperwork, photos. Everyone in both homes can open
-        them from any device; only whoever uploaded a file can delete it. Kids never see this page.
+        them from any device; only whoever uploaded a file can delete it.
       </Explainer>
       <div className="card">
         <h2>Files {uploadable.length > 0 && <button className="btn small" onClick={() => setShowAdd(true)}>+ Upload</button>}</h2>

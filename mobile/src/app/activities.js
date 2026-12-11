@@ -8,7 +8,7 @@ import { ArrChips, Button, confirm } from '@/components/ui';
 import { describeActivity } from '@/components/activities';
 import { C, card } from '@/lib/theme';
 import { todayStr } from '@shared/custody';
-import { mySide, childIdentity, kidName, arrName } from '@shared/arrangements';
+import { mySide, kidName, arrName } from '@shared/arrangements';
 
 export default function Activities() {
   const { loading, arrangements, me, refresh } = useStore();
@@ -16,13 +16,11 @@ export default function Activities() {
   if (!me) return null;
   if (!arrangements.length) return <Text style={s.empty}>No arrangements yet.</Text>;
 
-  const child = childIdentity(arrangements, me.id);
   const selected = sel ?? (arrangements.length > 1 ? 'all' : arrangements[0].id);
-  const active = child ? child.arr
-    : selected === 'all' ? null : (arrangements.find(a => a.id === selected) || arrangements[0]);
+  const active = selected === 'all' ? null : (arrangements.find(a => a.id === selected) || arrangements[0]);
   const shown = active ? [active] : arrangements;
   // Arrangements this account can add to; the add sheet picks among them
-  const editable = child ? [] : shown.filter(a => mySide(a, me.id));
+  const editable = shown.filter(a => mySide(a, me.id));
   const labelArr = !active && arrangements.length > 1;
 
   // Upcoming/active first (soonest on top); finished ones sink to the
@@ -46,7 +44,7 @@ export default function Activities() {
   return (
     <ScrollView contentContainerStyle={s.content}
       refreshControl={<RefreshControl refreshing={loading} onRefresh={refresh} />}>
-      {!child && <ArrChips arrangements={arrangements} value={selected} onChange={setSel} withAll />}
+      <ArrChips arrangements={arrangements} value={selected} onChange={setSel} withAll />
       <View style={[card, { gap: 4 }]}>
         <View style={s.head}>
           <Text style={s.h2}>{active ? `${arrName(active)}'s activities` : 'All activities'}</Text>

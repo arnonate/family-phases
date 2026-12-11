@@ -7,7 +7,7 @@ import { Button, Thread, confirm } from '@/components/ui';
 import { todoMeta } from '@/components/todos';
 import { C, card } from '@/lib/theme';
 import { todayStr } from '@shared/custody';
-import { mySide, childIdentity, arrName } from '@shared/arrangements';
+import { mySide, arrName } from '@shared/arrangements';
 
 // A to-do and its conversation (the web opens this as a modal).
 export default function TodoScreen() {
@@ -19,11 +19,8 @@ export default function TodoScreen() {
   if (!raw) return <Text style={[s.muted, { padding: 16 }]}>This to-do was deleted.</Text>;
 
   const t = { ...raw, arr };
-  const child = !!childIdentity(arrangements, me.id);
-  const canDelete = !child && !!mySide(arr, me.id);
-  const { text, overdue } = child
-    ? todoMeta({ ...t, assigned_to: null }, { tod: todayStr() })
-    : todoMeta(t, { tod: todayStr(), meId: me.id, arrLabel: arrangements.length > 1 ? arrName(arr) : null });
+  const canDelete = !!mySide(arr, me.id);
+  const { text, overdue } = todoMeta(t, { tod: todayStr(), meId: me.id, arrLabel: arrangements.length > 1 ? arrName(arr) : null });
 
   async function toggle() {
     const { error } = await supabase.from('todos').update({ done: !t.done }).eq('id', t.id);
@@ -54,10 +51,8 @@ export default function TodoScreen() {
           <Text style={[s.title, t.done && s.done]}>{t.title}</Text>
           {!!text && <Text style={[s.meta, overdue && s.overdue]}>{text}</Text>}
           {t.done && <Text style={s.doneLabel}>Done</Text>}
-          {!child && (
-            <Button small tone={t.done ? 'subtle' : 'green'} title={t.done ? 'Mark not done' : 'Mark done'}
-              onPress={toggle} style={{ alignSelf: 'flex-start', marginTop: 6 }} />
-          )}
+          <Button small tone={t.done ? 'subtle' : 'green'} title={t.done ? 'Mark not done' : 'Mark done'}
+            onPress={toggle} style={{ alignSelf: 'flex-start', marginTop: 6 }} />
         </View>
         <Thread comments={t.comments} meId={me.id} refresh={refresh}
           onPost={async body => (await supabase.from('todo_comments').insert({

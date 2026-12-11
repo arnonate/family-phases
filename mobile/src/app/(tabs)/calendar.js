@@ -9,7 +9,7 @@ import Moon from '@/components/Moon';
 import { ArrChips, Button, Pill, confirm } from '@/components/ui';
 import { C, card } from '@/lib/theme';
 import { ds, todayStr, addDays, fmt, custodyFor, daySummary, isTransfer } from '@shared/custody';
-import { sideName, kidSideName, mySide, kidName, childIdentity } from '@shared/arrangements';
+import { sideName, mySide, kidName } from '@shared/arrangements';
 
 const DOW = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
 
@@ -25,9 +25,7 @@ export default function CalendarScreen() {
   if (!arrangements.length) {
     return <SafeAreaView style={s.screen}><Text style={[s.muted, { padding: 16 }]}>No arrangements yet.</Text></SafeAreaView>;
   }
-  const child = !!childIdentity(arrangements, me.id);
-  const readOnly = child || arrangements.every(a => !mySide(a, me.id));
-  const nameFor = child ? kidSideName : sideName;
+  const readOnly = arrangements.every(a => !mySide(a, me.id));
   const active = sel === 'all' ? null : arrangements.find(a => a.id === sel);
   const shown = active ? [active] : arrangements;
   const tod = todayStr();
@@ -162,8 +160,8 @@ export default function CalendarScreen() {
             })}
           </View>
           <View style={s.legend}>
-            <Legend color={C.meSoft} label={active ? `With ${nameFor(active, 'h')}` : 'All kids home'} />
-            <Legend color={C.cpSoft} label={active ? `With ${nameFor(active, 'c')}` : 'All kids away'} />
+            <Legend color={C.meSoft} label={active ? `With ${sideName(active, 'h')}` : 'All kids home'} />
+            <Legend color={C.cpSoft} label={active ? `With ${sideName(active, 'c')}` : 'All kids away'} />
             {!active && <Legend color="#ede9fe" label="Split" />}
             <View style={s.row}><ArrowLeftRight size={12} strokeWidth={2.5} color={C.slateBlue} /><Text style={s.small}>Switch</Text></View>
             <View style={s.row}><MessageCircle size={11} strokeWidth={2.5} color={C.slateBlue} /><Text style={s.small}>Comments</Text></View>

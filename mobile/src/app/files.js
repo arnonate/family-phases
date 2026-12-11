@@ -7,7 +7,7 @@ import { supabase } from '@/lib/supabase';
 import { ArrChips, Button, confirm } from '@/components/ui';
 import { CATS, isImage, fmtSize, fileWhen, openFile, deleteFile } from '@/components/files';
 import { C, card } from '@/lib/theme';
-import { mySide, childIdentity, kidName, arrName } from '@shared/arrangements';
+import { mySide, kidName, arrName } from '@shared/arrangements';
 
 export default function Files() {
   const { loading, arrangements, me, refresh } = useStore();
@@ -32,9 +32,6 @@ export default function Files() {
 
   if (!me) return null;
   if (!arrangements.length) return <Text style={s.empty}>No arrangements yet.</Text>;
-  if (childIdentity(arrangements, me.id)) {
-    return <Text style={s.empty}>Nothing here for you — check the Calendar and To-Dos.</Text>;
-  }
 
   const uploadable = arrangements.filter(a => mySide(a, me.id));
 
@@ -96,7 +93,7 @@ export default function Files() {
         })}
       </View>
       <Text style={s.hint}>
-        Everyone in both homes can open these files. Only whoever uploaded a file can delete it. Kids never see this page.
+        Everyone in both homes can open these files. Only whoever uploaded a file can delete it.
       </Text>
     </ScrollView>
   );

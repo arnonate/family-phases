@@ -1,13 +1,12 @@
 import { describe, it, expect } from 'vitest';
 import {
-  sideName, kidSideName, mySide, isViewer, bothSidesJoined, arrName,
-  childIdentity, kidName,
+  sideName, mySide, isViewer, bothSidesJoined, arrName, kidName, identityOf, identityLabel,
 } from '@/lib/store';
 
 // Homes model: members are synthesized from the two side households by the
 // store; identities are self-declared per arrangement.
 const arr = {
-  h_label: 'Us', c_label: 'Them', kid_h_label: 'Papa', kid_c_label: 'Mama',
+  h_label: 'Us', c_label: 'Them',
   name: 'SJ',
   members: [
     { user_id: 'erin', side: 'h', profiles: { name: 'Erin' } },   // partner, listed first on purpose
@@ -21,7 +20,7 @@ const arr = {
   ],
   arrangement_prefs: [],
   arrangement_viewers: [{ user_id: 'gran', profiles: { name: 'Gran' } }],
-  children: [{ id: 'k1', name: 'Molly Arnold', user_id: 'kid-molly' }, { id: 'k2', name: 'Jude', user_id: null }],
+  children: [{ id: 'k1', name: 'Molly Arnold' }, { id: 'k2', name: 'Jude' }],
 };
 
 describe('side names', () => {
@@ -36,20 +35,12 @@ describe('side names', () => {
     expect(sideName(bare, 'h')).toBe('Us');
     expect(sideName(bare, 'c')).toBe('Them');
   });
-  it('children see declared identities, then kid placeholders', () => {
-    expect(kidSideName(arr, 'h')).toBe('Dad');
-    expect(kidSideName(arr, 'c')).toBe('Mom');
-    const noIdent = { ...arr, member_identities: [] };
-    expect(kidSideName(noIdent, 'h')).toBe('Papa');
-    const noNothing = { ...noIdent, kid_h_label: null };
-    expect(kidSideName(noNothing, 'h')).toBe('Erin'); // falls through to sideName (first member)
-  });
   it('custom identity labels win', () => {
     const withLabel = {
       ...arr,
       member_identities: [{ user_id: 'nate', identity: 'other', label: 'Papa Bear' }],
     };
-    expect(kidSideName(withLabel, 'h')).toBe('Papa Bear');
+    expect(identityLabel(identityOf(withLabel, 'nate'))).toBe('Papa Bear');
   });
 });
 
@@ -65,11 +56,6 @@ describe('roles', () => {
   it('knows when both homes have joined', () => {
     expect(bothSidesJoined(arr)).toBe(true);
     expect(bothSidesJoined({ ...arr, members: arr.members.filter(m => m.side === 'h') })).toBe(false);
-  });
-  it('finds child identity from linked accounts', () => {
-    const found = childIdentity([arr], 'kid-molly');
-    expect(found?.kid.name).toBe('Molly Arnold');
-    expect(childIdentity([arr], 'nate')).toBe(null);
   });
   it('resolves kid names', () => {
     expect(kidName(arr, 'k2')).toBe('Jude');

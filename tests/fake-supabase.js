@@ -2,17 +2,15 @@
 // pages to run realistically against fixture data.
 import { todayStr } from '@/lib/custody';
 
-export function makeFixture({ asChild = false, twoArrangements = false } = {}) {
-  const me = asChild
-    ? { id: 'kid-molly', email: 'molly@example.com', name: 'Molly', ical_token: 'tok' }
-    : { id: 'nate', email: 'nate@example.com', name: 'Nate', ical_token: 'tok' };
+export function makeFixture({ twoArrangements = false } = {}) {
+  const me = { id: 'nate', email: 'nate@example.com', name: 'Nate', ical_token: 'tok' };
 
   const nateP = { id: 'nate', name: 'Nate', email: 'nate@example.com' };
   const chrisP = { id: 'chris', name: 'Christin', email: 'c@example.com' };
   const arrangement = {
     id: 'arr-sj', h_household_id: 'house-1', c_household_id: 'house-2', name: 'SJ',
     split_pct: 75, approval_threshold: 500, transfer_time: '6:00 PM',
-    h_label: null, c_label: null, kid_h_label: null, kid_c_label: null,
+    h_label: null, c_label: null,
     h_household: { id: 'house-1', name: "Nate's home", household_members: [{ user_id: 'nate', profiles: nateP }] },
     c_household: { id: 'house-2', name: "Christin's home", household_members: [{ user_id: 'chris', profiles: chrisP }] },
     member_identities: [
@@ -22,7 +20,7 @@ export function makeFixture({ asChild = false, twoArrangements = false } = {}) {
     arrangement_prefs: [],
     arrangement_viewers: [],
     children: [
-      { id: 'k1', arrangement_id: 'arr-sj', name: 'Molly', color: '#a78bfa', user_id: 'kid-molly' },
+      { id: 'k1', arrangement_id: 'arr-sj', name: 'Molly', color: '#a78bfa' },
       { id: 'k2', arrangement_id: 'arr-sj', name: 'Jude', color: '#f472b6', user_id: null },
     ],
     // anchor today => today is an "h" (Us/Dad) day, deterministically
@@ -50,9 +48,9 @@ export function makeFixture({ asChild = false, twoArrangements = false } = {}) {
   const arrangement2 = {
     ...arrangement,
     id: 'arr-kc', name: 'KC', c_household_id: null, c_household: null,
-    c_label: 'Sam', kid_c_label: 'Dad',
+    c_label: 'Sam',
     member_identities: [{ arrangement_id: 'arr-kc', user_id: 'nate', identity: 'dad', label: null }],
-    children: [{ id: 'k3', arrangement_id: 'arr-kc', name: 'Kai', color: '#34d399', user_id: null }],
+    children: [{ id: 'k3', arrangement_id: 'arr-kc', name: 'Kai', color: '#34d399' }],
     expenses: [], todos: [], activities: [], files: [],
   };
 

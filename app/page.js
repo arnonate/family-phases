@@ -30,8 +30,8 @@ const FEATURES = [
     'Keep conversations about the kids out of your texts, and assign the camp form to whoever is picking it up.'],
   [FolderOpen, 'The files you always need',
     'Insurance cards, school forms, and photos, shared between homes and ready on your phone at the pediatrician’s desk.'],
-  [Smile, 'A view made for the kids',
-    'Kids can sign in to see where they’re sleeping and what’s coming up, without expenses or grown-up conversations.'],
+  [Mail, 'A morning email to start the day',
+    'Today’s schedule and everything new since yesterday, every morning. Subscribe in Google or Apple Calendar to see custody days there too.'],
 ];
 
 export default function Landing() {

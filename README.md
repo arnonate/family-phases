@@ -55,9 +55,9 @@ Settings → People & invites. Enter the person's email; when they sign in with 
 
 ## Testing
 
-`npm test` runs the fast suite (no network): custody/balance/activity math, display-name rules, and page-level integration tests that render the dashboard, shell, and calendar against a faked Supabase — including the child-account gating. CI (GitHub Actions) runs the same suite plus a production build on every push.
+`npm test` runs the fast suite (no network): custody/balance/activity math, display-name rules, and page-level integration tests that render the dashboard, shell, and calendar against a faked Supabase. CI (GitHub Actions) runs the same suite plus a production build on every push.
 
-`npm run test:rls` is the security suite. It needs live credentials (`SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_ANON_KEY`) and verifies the row-level-security boundaries — outsider isolation, child read-only access, comment/expense deletion rules — using throwaway users it creates and deletes itself. It never touches existing family data, but run it after any schema or policy change.
+`npm run test:rls` is the security suite. It needs live credentials (`SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_ANON_KEY`) and verifies the row-level-security boundaries — outsider isolation, viewer read-only access, comment/expense deletion rules — using throwaway users it creates and deletes itself. It never touches existing family data, but run it after any schema or policy change.
 
 ## Things to know
 

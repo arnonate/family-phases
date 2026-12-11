@@ -103,6 +103,9 @@ function icsResponse(events, calName = 'Family Phases custody') {
   const lines = [
     'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Family Phases//EN',
     'CALSCALE:GREGORIAN', `X-WR-CALNAME:${calName}`,
+    // Ask subscribers to re-fetch hourly. Apple Calendar and Outlook honor
+    // these; Google refreshes on its own schedule regardless.
+    'REFRESH-INTERVAL;VALUE=DURATION:PT1H', 'X-PUBLISHED-TTL:PT1H',
     ...events.flatMap((e, i) => [
       'BEGIN:VEVENT',
       `UID:family-phases-${e.start}-${i}@familyphases`,

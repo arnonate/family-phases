@@ -7,7 +7,7 @@ import { ArrChips, Button, confirm } from '@/components/ui';
 import { TodoRow, todoMeta } from '@/components/todos';
 import { C } from '@/lib/theme';
 import { todayStr } from '@shared/custody';
-import { mySide, childIdentity, arrName } from '@shared/arrangements';
+import { mySide, arrName } from '@shared/arrangements';
 
 export default function Todos() {
   const { arrangements, me, loading, refresh } = useStore();
@@ -15,16 +15,12 @@ export default function Todos() {
   if (!me) return null;
 
   const tod = todayStr();
-  const child = childIdentity(arrangements, me.id);
   const canAdd = arrangements.some(a => mySide(a, me.id));
   const active = sel === 'all' ? null : arrangements.find(a => a.id === sel);
 
-  // Kids see their own arrangement's list, read-only except for comments (web parity)
-  const todos = child
-    ? (child.arr.todos || []).map(t => ({ ...t, arr: child.arr }))
-    : (active ? [active] : arrangements)
-      .flatMap(a => (a.todos || []).map(t => ({ ...t, arr: a })))
-      .sort((a, b) => (a.done - b.done) || ((a.due || '9999') < (b.due || '9999') ? -1 : 1));
+  const todos = (active ? [active] : arrangements)
+    .flatMap(a => (a.todos || []).map(t => ({ ...t, arr: a })))
+    .sort((a, b) => (a.done - b.done) || ((a.due || '9999') < (b.due || '9999') ? -1 : 1));
 
   async function toggle(t) {
     const { error } = await supabase.from('todos').update({ done: !t.done }).eq('id', t.id);
@@ -42,13 +38,13 @@ export default function Todos() {
   return (
     <View style={s.screen}>
       <View style={s.head}>
-        {!child && canAdd && (
+        {canAdd && (
           <View style={s.actions}>
             <Button small title="+ Add"
               onPress={() => router.push({ pathname: '/new-todo', params: { arr: active?.id || '' } })} />
           </View>
         )}
-        {!child && <ArrChips arrangements={arrangements} value={sel} onChange={setSel} withAll />}
+        <ArrChips arrangements={arrangements} value={sel} onChange={setSel} withAll />
       </View>
       <FlatList
         data={todos}
@@ -57,18 +53,15 @@ export default function Todos() {
         refreshing={loading}
         onRefresh={refresh}
         ListEmptyComponent={<Text style={s.muted}>
-          {child ? 'Nothing here yet.' : 'Nothing here. Add reminders for forms, payments, gear to pack, pickups…'}
+          Nothing here. Add reminders for forms, payments, gear to pack, pickups…
         </Text>}
         renderItem={({ item: t }) => {
-          // Kids see the due date and kid only, like the web's child list
-          const { text, overdue } = child
-            ? todoMeta({ ...t, assigned_to: null }, { tod })
-            : todoMeta(t, { tod, meId: me.id, arrLabel: arrangements.length > 1 ? arrName(t.arr) : null });
+          const { text, overdue } = todoMeta(t, { tod, meId: me.id, arrLabel: arrangements.length > 1 ? arrName(t.arr) : null });
           return (
             <TodoRow t={t} meta={text} overdue={overdue}
-              onToggle={child ? null : () => toggle(t)}
+              onToggle={() => toggle(t)}
               onOpen={() => router.push(`/todo/${t.id}`)}
-              onDelete={!child && mySide(t.arr, me.id) ? () => remove(t) : null} />
+              onDelete={mySide(t.arr, me.id) ? () => remove(t) : null} />
           );
         }}
       />
