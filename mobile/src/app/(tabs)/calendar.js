@@ -88,7 +88,7 @@ export default function CalendarScreen() {
 
   return (
     <SafeAreaView style={s.screen} edges={['top']}>
-      <ScrollView contentContainerStyle={s.content}
+      <ScrollView contentInsetAdjustmentBehavior="automatic" contentContainerStyle={s.content}
         refreshControl={<RefreshControl refreshing={loading} onRefresh={refresh} />}>
         <View style={s.titleRow}>
           <Text style={s.h1}>Calendar</Text>
