@@ -6,7 +6,7 @@ import { useStore } from '@/lib/store';
 import { supabase } from '@/lib/supabase';
 import { ArrChips, Button, confirm } from '@/components/ui';
 import { CATS, isImage, fmtSize, fileWhen, openFile, deleteFile } from '@/components/files';
-import { C, card, readable } from '@/lib/theme';
+import { C, card, readable, T } from '@/lib/theme';
 import { mySide, kidName, arrName } from '@shared/arrangements';
 
 export default function Files() {
@@ -101,15 +101,15 @@ export default function Files() {
 
 const s = StyleSheet.create({
   content: { padding: 16, gap: 14, paddingBottom: 40 },
-  empty: { padding: 16, fontSize: 15, color: C.muted },
+  empty: { ...T.body, color: C.muted, padding: 16 },
   head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
-  h2: { flex: 1, fontSize: 17, fontWeight: '800', color: C.navy },
-  muted: { fontSize: 14, color: C.muted, lineHeight: 20, marginTop: 6 },
-  hint: { fontSize: 13, color: C.muted, lineHeight: 18, paddingHorizontal: 4 },
-  group: { fontSize: 12, fontWeight: '800', color: C.muted, letterSpacing: 0.6, marginBottom: 2 },
+  h2: { ...T.h2, color: C.ink, flex: 1 },
+  muted: { ...T.body, color: C.muted, marginTop: 6 },
+  hint: { ...T.meta, color: C.muted, paddingHorizontal: 4 },
+  group: { ...T.eyebrow, color: C.muted, marginBottom: 2 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 8 },
   thumb: { width: 46, height: 46, borderRadius: 8, backgroundColor: C.meSofter },
   thumbIcon: { alignItems: 'center', justifyContent: 'center' },
-  title: { fontSize: 15.5, fontWeight: '700', color: C.ink },
-  meta: { fontSize: 13, color: C.muted, lineHeight: 18 },
+  title: { ...T.title, color: C.ink },
+  meta: { ...T.meta, color: C.muted },
 });

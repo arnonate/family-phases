@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Alert, ScrollView, Text, TextInput, View } from 'react-native';
+import { Alert, Text, TextInput, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import * as DocumentPicker from 'expo-document-picker';
 import * as ImagePicker from 'expo-image-picker';
@@ -10,7 +10,8 @@ import { supabase } from '@/lib/supabase';
 import { ArrChips, Button } from '@/components/ui';
 import { Toggle, f } from '@/components/activities';
 import { CATS, MAX_BYTES, baseName, fmtSize } from '@/components/files';
-import { card, readable } from '@/lib/theme';
+import { Sheet } from '@/components/sheet';
+import { card } from '@/lib/theme';
 import { mySide } from '@shared/arrangements';
 
 const MIME_BY_EXT = {
@@ -123,7 +124,7 @@ export default function Upload() {
   }
 
   return (
-    <ScrollView contentContainerStyle={[f.content, readable]} automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled">
+    <Sheet title="Upload files" submit={{ title: busy ? 'Uploading…' : 'Upload', busy, disabled: !picked.length, onPress: submit }}>
       <ArrChips arrangements={uploadable} value={arr.id} onChange={id => { setArrId(id); setChildId(''); }} />
       <View style={[card, { gap: 8 }]}>
         <Text style={f.label}>File</Text>
@@ -162,7 +163,6 @@ export default function Upload() {
           </>
         )}
       </View>
-      <Button title={busy ? 'Uploading…' : 'Upload'} disabled={busy || !picked.length} onPress={submit} />
-    </ScrollView>
+    </Sheet>
   );
 }

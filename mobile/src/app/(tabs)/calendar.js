@@ -8,7 +8,7 @@ import { supabase } from '@/lib/supabase';
 import Moon from '@/components/Moon';
 import { ArrChips, Button, Pill, confirm } from '@/components/ui';
 import { DayRow } from '@/components/days';
-import { C, card, page } from '@/lib/theme';
+import { C, card, page, T } from '@/lib/theme';
 import { useWide } from '@/lib/layout';
 import { ds, todayStr, addDays, fmt, custodyFor, daySummary, isTransfer } from '@shared/custody';
 import { sideName, mySide, kidName } from '@shared/arrangements';
@@ -267,27 +267,27 @@ const s = StyleSheet.create({
   screen: { flex: 1, backgroundColor: C.paper },
   content: { padding: 16, gap: 14, paddingBottom: 32 },
   titleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 4 },
-  h1: { fontSize: 24, fontWeight: '800', color: C.navy, letterSpacing: -0.4 },
-  h2: { fontSize: 13, fontWeight: '700', color: C.muted, textTransform: 'uppercase', letterSpacing: 0.5 },
+  h1: { ...T.h1, color: C.ink },
+  h2: { ...T.eyebrow, color: C.muted },
   row: { flexDirection: 'row', alignItems: 'center', gap: 6, flexWrap: 'wrap' },
   banner: { backgroundColor: '#f5f3ff', gap: 14 },
-  body: { fontSize: 14.5, color: C.ink, lineHeight: 20 },
+  body: { ...T.body, color: C.ink },
   b: { fontWeight: '700', color: C.ink },
-  muted: { fontSize: 14, color: C.muted },
-  small: { fontSize: 12.5, color: C.muted },
-  link: { fontSize: 13.5, color: C.slateBlue, fontWeight: '600' },
+  muted: { ...T.body, color: C.muted },
+  small: { ...T.meta, color: C.muted },
+  link: { ...T.control, color: C.slateBlue },
   monthHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 },
-  month: { fontSize: 18, fontWeight: '800', color: C.navy },
+  month: { ...T.h2, color: C.ink },
   nav: { paddingHorizontal: 6, paddingVertical: 4 },
-  navText: { fontSize: 14, fontWeight: '600', color: C.slateBlue },
+  navText: { ...T.control, color: C.slateBlue },
   grid: { flexDirection: 'row', flexWrap: 'wrap' },
-  dow: { width: '14.2857%', textAlign: 'center', fontSize: 12, fontWeight: '700', color: C.muted, paddingBottom: 6 },
+  dow: { ...T.tag, color: C.muted, width: '14.2857%', textAlign: 'center', paddingBottom: 6 },
   cellWrap: { width: '14.2857%', padding: 2 },
   cell: { height: 62, borderRadius: 8, alignItems: 'center', paddingTop: 5, gap: 3 },
   cellWide: { height: 84 },
-  who: { fontSize: 11.5, fontWeight: '700', color: C.midNavy, paddingHorizontal: 4 },
+  who: { ...T.tiny, color: C.slateBlue, paddingHorizontal: 4 },
   today: { borderWidth: 2, borderColor: C.midNavy },
-  dnum: { fontSize: 13.5, fontWeight: '700', color: C.ink },
+  dnum: { ...T.label, color: C.ink },
   flags: { flexDirection: 'row', gap: 3, height: 12, alignItems: 'center' },
   toggle: { flexDirection: 'row', backgroundColor: C.line, borderRadius: 8, padding: 2 },
   toggleBtn: { paddingHorizontal: 9, paddingVertical: 5, borderRadius: 6 },

@@ -13,7 +13,7 @@ import { ArrChips, Button, DateField, Pill, confirm } from '@/components/ui';
 import {
   Choice, Field, IDENTITIES, Input, KIDCOLORS, SaveButton, Section, StructureHelp, UnitInput, f, sendInviteEmail,
 } from '@/components/settings';
-import { C, readable } from '@/lib/theme';
+import { C, readable, T } from '@/lib/theme';
 
 const fail = (what, error) => Alert.alert(what, error.message);
 
@@ -626,9 +626,9 @@ const s = StyleSheet.create({
   content: { padding: 16, gap: 14, paddingBottom: 48 },
   nRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   nLine: { paddingVertical: 8, borderTopWidth: 1, borderTopColor: C.line },
-  nHead: { width: 60, textAlign: 'center', fontSize: 12, fontWeight: '700', color: C.muted, textTransform: 'uppercase', letterSpacing: 0.6 },
+  nHead: { ...T.eyebrow, color: C.muted, width: 60, textAlign: 'center' },
   nCell: { width: 60, alignItems: 'center' },
-  nLabel: { fontSize: 15, fontWeight: '600', color: C.ink },
+  nLabel: { ...T.title, color: C.ink },
   kid: { gap: 8, paddingBottom: 10, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: C.line },
   kidRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   swatches: { flexDirection: 'row', gap: 10, paddingLeft: 2 },
@@ -637,6 +637,6 @@ const s = StyleSheet.create({
   lineRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   cycle: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   cycleDay: { width: '13%', minWidth: 40, borderRadius: 8, paddingVertical: 6, alignItems: 'center' },
-  cycleNum: { fontSize: 11.5, fontWeight: '800', color: C.ink },
-  cycleWho: { fontSize: 10.5, color: C.muted, maxWidth: '100%', paddingHorizontal: 2 },
+  cycleNum: { ...T.tiny, color: C.ink },
+  cycleWho: { ...T.tiny, fontWeight: '400', color: C.muted, maxWidth: '100%', paddingHorizontal: 2 },
 });

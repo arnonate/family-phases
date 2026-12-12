@@ -1,11 +1,12 @@
 import { useState } from 'react';
-import { Alert, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Alert, StyleSheet, Text, TextInput, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useStore } from '@/lib/store';
 import { supabase } from '@/lib/supabase';
-import { ArrChips, Button, DateField } from '@/components/ui';
+import { ArrChips, DateField } from '@/components/ui';
 import { ChoiceChips } from '@/components/todos';
-import { C, card, readable } from '@/lib/theme';
+import { Sheet } from '@/components/sheet';
+import { C, card, T } from '@/lib/theme';
 import { mySide } from '@shared/arrangements';
 
 export default function NewTodo() {
@@ -35,7 +36,7 @@ export default function NewTodo() {
   }
 
   return (
-    <ScrollView contentContainerStyle={[s.content, readable]} automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled">
+    <Sheet title="New to-do" submit={{ title: busy ? 'Saving…' : 'Save', busy, disabled: !title.trim(), onPress: submit }}>
       <ArrChips arrangements={mine} value={arrId}
         onChange={id => { setArrId(id); setChildId(''); setAssignee(''); }} />
       <View style={[card, { gap: 8 }]}>
@@ -58,14 +59,12 @@ export default function NewTodo() {
             }))} />
         </>}
       </View>
-      <Button title={busy ? 'Saving…' : 'Save'} disabled={busy || !title.trim()} onPress={submit} />
-    </ScrollView>
+    </Sheet>
   );
 }
 
 const s = StyleSheet.create({
-  content: { padding: 16, gap: 14, paddingBottom: 40 },
-  label: { fontSize: 13, fontWeight: '700', color: C.muted },
+  label: { ...T.label, color: C.muted },
   gap: { marginTop: 8 },
-  input: { borderWidth: 1, borderColor: C.line, borderRadius: 10, padding: 12, fontSize: 15.5, color: C.ink, backgroundColor: '#fff' },
+  input: { ...T.input, color: C.ink, borderWidth: 1, borderColor: C.line, borderRadius: 10, padding: 12, backgroundColor: '#fff' },
 });

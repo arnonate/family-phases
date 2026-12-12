@@ -1,11 +1,13 @@
 import { useState } from 'react';
-import { Alert, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Alert, StyleSheet, Text, TextInput, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useStore } from '@/lib/store';
 import { supabase } from '@/lib/supabase';
 import { emailMessage } from '@/lib/api';
-import { ArrChips, Button } from '@/components/ui';
-import { C, card, readable } from '@/lib/theme';
+import { ArrChips } from '@/components/ui';
+import { Sheet } from '@/components/sheet';
+import { C, card, T } from '@/lib/theme';
+import { useWide, openThreadNext } from '@/lib/layout';
 import { mySide } from '@shared/arrangements';
 
 export default function NewPost() {
@@ -16,6 +18,7 @@ export default function NewPost() {
   const [title, setTitle] = useState('');
   const [body, setBody] = useState('');
   const [busy, setBusy] = useState(false);
+  const wide = useWide();
 
   async function submit() {
     if (!title.trim()) { Alert.alert('Give the conversation a title.'); return; }
@@ -27,11 +30,12 @@ export default function NewPost() {
     if (error) { Alert.alert("Couldn't post", error.message); return; }
     emailMessage(arrId, title.trim(), body.trim() || null, 'post');
     await refresh();
-    router.replace(`/thread/${data.id}`);
+    // Wide screens show threads beside the Messages list, so go back there
+    if (wide) { openThreadNext(data.id); router.back(); } else router.replace(`/thread/${data.id}`);
   }
 
   return (
-    <ScrollView contentContainerStyle={[s.content, readable]} automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled">
+    <Sheet title="New conversation" submit={{ title: busy ? 'Posting…' : 'Post', busy, disabled: !title.trim(), onPress: submit }}>
       <ArrChips arrangements={mine} value={arrId} onChange={setArrId} />
       <View style={[card, { gap: 8 }]}>
         <Text style={s.label}>Title</Text>
@@ -41,13 +45,11 @@ export default function NewPost() {
         <TextInput style={[s.input, { minHeight: 110 }]} value={body} onChangeText={setBody}
           placeholder="Start the conversation…" placeholderTextColor="#9aa3b2" multiline textAlignVertical="top" />
       </View>
-      <Button title={busy ? 'Posting…' : 'Post'} disabled={busy || !title.trim()} onPress={submit} />
-    </ScrollView>
+    </Sheet>
   );
 }
 
 const s = StyleSheet.create({
-  content: { padding: 16, gap: 14, paddingBottom: 40 },
-  label: { fontSize: 13, fontWeight: '700', color: C.muted },
-  input: { borderWidth: 1, borderColor: C.line, borderRadius: 10, padding: 12, fontSize: 15.5, color: C.ink, backgroundColor: '#fff' },
+  label: { ...T.label, color: C.muted },
+  input: { ...T.input, color: C.ink, borderWidth: 1, borderColor: C.line, borderRadius: 10, padding: 12, backgroundColor: '#fff' },
 });

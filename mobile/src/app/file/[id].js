@@ -5,7 +5,7 @@ import * as WebBrowser from 'expo-web-browser';
 import { useStore } from '@/lib/store';
 import { supabase } from '@/lib/supabase';
 import { Button } from '@/components/ui';
-import { C } from '@/lib/theme';
+import { C, T } from '@/lib/theme';
 
 // Image preview, like the web Files modal: the picture, plus "Full size",
 // which opens it in the in-app browser to zoom.
@@ -40,6 +40,6 @@ const s = StyleSheet.create({
   screen: { flex: 1, backgroundColor: C.paper, padding: 16, gap: 14 },
   frame: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   image: { width: '100%', height: '100%' },
-  muted: { padding: 16, fontSize: 15, color: C.muted },
+  muted: { ...T.body, color: C.muted, padding: 16 },
   btn: { marginBottom: 16 },
 });

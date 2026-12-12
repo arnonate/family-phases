@@ -5,7 +5,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { supabase } from '@/lib/supabase';
 import Moon from '@/components/Moon';
-import { C, card } from '@/lib/theme';
+import { C, card, T } from '@/lib/theme';
 
 // Same flow as the web login: email a one-time code, then type it in.
 export default function Login() {
@@ -87,17 +87,14 @@ const s = StyleSheet.create({
   screen: { flex: 1, backgroundColor: C.paper },
   inner: { flex: 1, justifyContent: 'center', padding: 20, gap: 24, width: '100%', maxWidth: 480, alignSelf: 'center' },
   brand: { flexDirection: 'row', alignItems: 'center', gap: 12, alignSelf: 'center' },
-  word: { fontSize: 24, fontWeight: '800', color: C.navy, letterSpacing: -0.4 },
-  tag: { fontSize: 13, color: C.muted },
-  p: { fontSize: 14.5, color: C.ink, marginBottom: 14, lineHeight: 20 },
+  word: { ...T.h1, color: C.ink },
+  tag: { ...T.meta, color: C.muted },
+  p: { ...T.body, color: C.ink, marginBottom: 14 },
   b: { fontWeight: '700' },
-  label: { fontSize: 13, fontWeight: '600', color: C.muted, marginBottom: 6 },
-  input: {
-    borderWidth: 1, borderColor: C.line, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 11,
-    fontSize: 16, color: C.ink, backgroundColor: '#fff', marginBottom: 14,
-  },
+  label: { ...T.label, color: C.muted, marginBottom: 6 },
+  input: { ...T.input, color: C.ink, borderWidth: 1, borderColor: C.line, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 11, backgroundColor: '#fff', marginBottom: 14 },
   btn: { backgroundColor: C.midNavy, borderRadius: 10, paddingVertical: 13, alignItems: 'center' },
-  btnText: { color: '#fff', fontSize: 15.5, fontWeight: '700' },
-  link: { color: C.slateBlue, fontSize: 14, textAlign: 'center', marginTop: 14 },
-  error: { color: C.red, fontSize: 13.5, marginTop: 12 },
+  btnText: { ...T.button, color: '#fff' },
+  link: { ...T.control, color: C.slateBlue, textAlign: 'center', marginTop: 14 },
+  error: { ...T.meta, color: C.red, marginTop: 12 },
 });

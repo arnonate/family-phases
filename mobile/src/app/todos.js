@@ -5,7 +5,7 @@ import { useStore } from '@/lib/store';
 import { supabase } from '@/lib/supabase';
 import { ArrChips, Button, Pager, clampPage, confirm } from '@/components/ui';
 import { TodoRow, todoMeta } from '@/components/todos';
-import { C, readable } from '@/lib/theme';
+import { C, readable, T } from '@/lib/theme';
 import { todayStr } from '@shared/custody';
 import { mySide, arrName } from '@shared/arrangements';
 
@@ -83,5 +83,5 @@ const s = StyleSheet.create({
   head: { paddingHorizontal: 16, paddingTop: 8, gap: 12, paddingBottom: 6 },
   actions: { flexDirection: 'row', justifyContent: 'flex-end' },
   list: { padding: 16, gap: 10, paddingBottom: 32 },
-  muted: { fontSize: 14, color: C.muted },
+  muted: { ...T.body, color: C.muted },
 });

@@ -2,7 +2,7 @@ import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
 import * as WebBrowser from 'expo-web-browser';
 import { Check, Lock, Paperclip, Trash2 } from 'lucide-react-native';
 import { supabase } from '@/lib/supabase';
-import { C } from '@/lib/theme';
+import { C, T } from '@/lib/theme';
 import { fmt, money, expenseSplit, todayStr } from '@shared/custody';
 import { sideName, kidName } from '@shared/arrangements';
 
@@ -178,18 +178,18 @@ const s = StyleSheet.create({
   chip: { borderWidth: 1, borderColor: C.line, borderRadius: 999, paddingHorizontal: 14, paddingVertical: 8, backgroundColor: '#fff' },
   chipSmall: { paddingHorizontal: 12, paddingVertical: 6 },
   chipOn: { backgroundColor: C.midNavy, borderColor: C.midNavy },
-  chipText: { fontSize: 14.5, fontWeight: '600', color: C.ink },
-  chipTextSmall: { fontSize: 13.5 },
+  chipText: { ...T.control, color: C.ink },
+  chipTextSmall: { ...T.control },
   tag: { borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2 },
-  tagText: { fontSize: 12, fontWeight: '700' },
+  tagText: { ...T.tag },
   item: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 11, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: C.line },
   paid: { opacity: 0.65 },
   top: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 6 },
-  amount: { fontSize: 16, fontWeight: '800', color: C.ink },
-  date: { fontSize: 13, color: C.muted, marginLeft: 'auto' },
+  amount: { ...T.title, color: C.ink },
+  date: { ...T.meta, color: C.muted, marginLeft: 'auto' },
   descRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  desc: { flexShrink: 1, fontSize: 14.5, color: C.ink },
+  desc: { ...T.body, color: C.ink, flexShrink: 1 },
   muted: { color: C.muted },
-  meta: { fontSize: 13, color: C.muted, lineHeight: 18 },
+  meta: { ...T.meta, color: C.muted },
   iconBtn: { padding: 6 },
 });

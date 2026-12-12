@@ -5,7 +5,7 @@ import { useStore } from '@/lib/store';
 import { supabase } from '@/lib/supabase';
 import { Button, Thread, confirm } from '@/components/ui';
 import { todoMeta } from '@/components/todos';
-import { C, card, readable } from '@/lib/theme';
+import { C, card, readable, T } from '@/lib/theme';
 import { todayStr } from '@shared/custody';
 import { mySide, arrName } from '@shared/arrangements';
 
@@ -66,10 +66,10 @@ export default function TodoScreen() {
 
 const s = StyleSheet.create({
   content: { padding: 16, gap: 14, paddingBottom: 40 },
-  title: { fontSize: 19, fontWeight: '800', color: C.navy },
+  title: { ...T.h2, color: C.ink },
   done: { color: C.muted, textDecorationLine: 'line-through' },
-  doneLabel: { fontSize: 13, fontWeight: '700', color: C.green },
-  meta: { fontSize: 13.5, color: C.muted },
+  doneLabel: { ...T.label, color: C.green },
+  meta: { ...T.meta, color: C.muted },
   overdue: { color: C.red, fontWeight: '600' },
-  muted: { fontSize: 14, color: C.muted },
+  muted: { ...T.body, color: C.muted },
 });

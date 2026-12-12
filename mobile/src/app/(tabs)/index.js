@@ -6,8 +6,8 @@ import { useStore } from '@/lib/store';
 import Moon, { phaseLabel } from '@/components/Moon';
 import { DayRow } from '@/components/days';
 import { supabase } from '@/lib/supabase';
-import { C, card, page } from '@/lib/theme';
-import { useWide } from '@/lib/layout';
+import { C, card, page, T } from '@/lib/theme';
+import { useWide, openThreadNext } from '@/lib/layout';
 import {
   todayStr, addDays, fmt, money, balance, custodyFor, nextTransfer,
 } from '@shared/custody';
@@ -161,11 +161,15 @@ function ParentToday({ arrangements, me, tod, refresh }) {
       return <DayRow key={d} date={d} arrangements={arrangements} label={i === 0 ? 'Today' : null} rule={i > 0} />;
     })}
   </View>;
+  // Wide screens show conversations beside the Messages list, so open it there
+  const openPost = id => {
+    if (wide) { openThreadNext(id); router.navigate('/messages'); } else router.push(`/thread/${id}`);
+  };
   const messages = <View style={card}>
     <CardHead title="Messages" href="/messages" label="See all" />
     {!recentPosts.length && <Text style={s.muted}>No conversations yet.</Text>}
     {recentPosts.map((p, i) => (
-      <LinkRow key={p.id} first={i === 0} onPress={() => router.push(`/thread/${p.id}`)}>
+      <LinkRow key={p.id} first={i === 0} onPress={() => openPost(p.id)}>
         <Text style={s.title}>{p.title}</Text>
         <Text style={s.small}>
           {p.profiles?.name || p.profiles?.email}
@@ -219,26 +223,26 @@ const s = StyleSheet.create({
   bell: { padding: 6 },
   badge: { position: 'absolute', top: 0, right: 0, minWidth: 17, height: 17, borderRadius: 9, backgroundColor: C.red,
     alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4 },
-  badgeText: { color: '#fff', fontSize: 10.5, fontWeight: '800' },
+  badgeText: { ...T.tiny, color: '#fff' },
   screen: { flex: 1, backgroundColor: C.paper },
   content: { padding: 16, gap: 14, paddingBottom: 32 },
   row: { flexDirection: 'row', alignItems: 'center' },
-  h1: { fontSize: 24, fontWeight: '800', color: C.navy, letterSpacing: -0.4, marginTop: 4 },
-  h2: { fontSize: 13, fontWeight: '700', color: C.muted, textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 6 },
-  phase: { fontSize: 17, fontWeight: '700', color: C.ink, marginBottom: 2 },
-  stat: { fontSize: 22, fontWeight: '800', color: C.navy },
-  muted: { fontSize: 14, color: C.muted },
-  small: { fontSize: 12.5, color: C.muted },
-  error: { fontSize: 14, color: C.red },
+  h1: { ...T.h1, color: C.ink, marginTop: 4 },
+  h2: { ...T.eyebrow, color: C.muted, marginBottom: 6 },
+  phase: { ...T.h2, color: C.ink, marginBottom: 2 },
+  stat: { ...T.statSm, color: C.ink },
+  muted: { ...T.body, color: C.muted },
+  small: { ...T.meta, color: C.muted },
+  error: { ...T.body, color: C.red },
   b: { fontWeight: '700' },
   weekRule: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: C.line },
-  sub: { fontSize: 13, color: C.slateBlue, fontWeight: '600', marginBottom: 6 },
-  title: { fontSize: 15, fontWeight: '600', color: C.ink },
+  sub: { ...T.control, color: C.slateBlue, marginBottom: 6 },
+  title: { ...T.title, color: C.ink },
   linkRow: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 9 },
   todo: { gap: 12, paddingVertical: 9 },
   check: { width: 22, height: 22, borderRadius: 6, borderWidth: 1.5, borderColor: C.periwinkle, alignItems: 'center', justifyContent: 'center' },
   banner: { backgroundColor: '#ede9fe', borderRadius: 12, padding: 12, gap: 2 },
-  bannerText: { fontSize: 14, color: '#3b2a7a', lineHeight: 19 },
+  bannerText: { ...T.body, color: C.ink },
   balance: { flexDirection: 'row', justifyContent: 'space-between', gap: 8, marginTop: 10, paddingTop: 10,
     borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: C.line },
 });

@@ -1,11 +1,12 @@
 import { useState } from 'react';
-import { Alert, ScrollView, Text, TextInput, View } from 'react-native';
+import { Alert, Text, TextInput, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useStore } from '@/lib/store';
 import { supabase } from '@/lib/supabase';
-import { ArrChips, Button, DateField, TimeField } from '@/components/ui';
+import { ArrChips, DateField, TimeField } from '@/components/ui';
 import { DOW, DOW_NAMES, KidToggles, Toggle, f } from '@/components/activities';
-import { card, readable } from '@/lib/theme';
+import { Sheet } from '@/components/sheet';
+import { card } from '@/lib/theme';
 import { mySide } from '@shared/arrangements';
 
 // Add sheet for Activities. `arr` is the list's selection ('all' or an id);
@@ -52,7 +53,7 @@ export default function NewActivity() {
   const toggleDay = i => setDays(v => (v.includes(i) ? v.filter(x => x !== i) : [...v, i]));
 
   return (
-    <ScrollView contentContainerStyle={[f.content, readable]} automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled">
+    <Sheet title="Add to the calendar" submit={{ title: busy ? 'Saving…' : 'Add', busy, onPress: add }}>
       <ArrChips arrangements={editable} value={arr.id} onChange={id => { setArrId(id); setKids([]); }} />
       <View style={[card, { gap: 8 }]}>
         <Text style={f.label}>What kind?</Text>
@@ -102,7 +103,6 @@ export default function NewActivity() {
         <TextInput style={f.input} value={location} onChangeText={setLocation}
           placeholder="e.g. Riverside Park" placeholderTextColor="#9aa3b2" />
       </View>
-      <Button title={busy ? 'Saving…' : once ? 'Add event' : 'Add activity'} disabled={busy} onPress={add} />
-    </ScrollView>
+    </Sheet>
   );
 }

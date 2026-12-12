@@ -1,7 +1,7 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { ArrowLeftRight, ChevronRight, MessageCircle } from 'lucide-react-native';
 import { Pill } from '@/components/ui';
-import { C } from '@/lib/theme';
+import { C, T } from '@/lib/theme';
 import { pd, fmtTime, daySummary, isTransfer, activityOn } from '@shared/custody';
 import { sideName, kidName, arrName } from '@shared/arrangements';
 
@@ -68,11 +68,11 @@ const s = StyleSheet.create({
   rule: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: C.line },
   today: { backgroundColor: C.meSofter, marginHorizontal: -8, paddingHorizontal: 8, borderRadius: 8 },
   date: { width: 56 },
-  day: { fontSize: 14, fontWeight: '700', color: C.ink },
-  small: { fontSize: 12.5, color: C.muted },
+  day: { ...T.title, color: C.ink },
+  small: { ...T.meta, color: C.muted },
   line: { flexDirection: 'row', alignItems: 'center', gap: 6, flexWrap: 'wrap' },
-  count: { fontSize: 12, fontWeight: '700', color: C.slateBlue, marginLeft: -3 },
-  act: { fontSize: 13.5, color: C.ink },
+  count: { ...T.tag, color: C.slateBlue, marginLeft: -3 },
+  act: { ...T.meta, color: C.ink },
   b: { fontWeight: '700' },
   muted: { color: C.muted },
 });

@@ -8,7 +8,7 @@ import { useStore } from '@/lib/store';
 import { signOut } from '@/lib/push';
 import { Button } from '@/components/ui';
 import { Choice, Field, IDENTITIES, Input, Section, StructureHelp, UnitInput, f } from '@/components/settings';
-import { C, readable } from '@/lib/theme';
+import { C, readable, T } from '@/lib/theme';
 
 // First run: creates your home and first arrangement, same as the web's Setup.
 export default function SetupScreen() {
@@ -102,7 +102,7 @@ export default function SetupScreen() {
 const s = StyleSheet.create({
   screen: { flex: 1, backgroundColor: C.paper },
   content: { padding: 16, gap: 14, paddingBottom: 40 },
-  h1: { fontSize: 26, fontWeight: '800', color: C.navy, letterSpacing: -0.4, marginTop: 8 },
+  h1: { ...T.h1, color: C.ink, marginTop: 8 },
   signOut: { alignSelf: 'center', padding: 8 },
-  signOutText: { color: C.slateBlue, fontSize: 14.5, fontWeight: '600' },
+  signOutText: { ...T.control, color: C.slateBlue },
 });

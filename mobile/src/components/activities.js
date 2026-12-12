@@ -1,6 +1,6 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { fmt, fmtTime } from '@shared/custody';
-import { C } from '@/lib/theme';
+import { C, T } from '@/lib/theme';
 
 export const DOW = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
 export const DOW_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
@@ -42,13 +42,12 @@ export function KidToggles({ kids, value, onChange }) {
 
 // Shared form styles for the add sheets
 export const f = StyleSheet.create({
-  content: { padding: 16, gap: 14, paddingBottom: 40 },
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  label: { fontSize: 13, fontWeight: '700', color: C.muted },
-  hint: { fontSize: 13, color: C.muted, lineHeight: 18 },
-  input: { borderWidth: 1, borderColor: C.line, borderRadius: 10, padding: 12, fontSize: 15.5, color: C.ink, backgroundColor: '#fff' },
+  label: { ...T.label, color: C.muted },
+  hint: { ...T.meta, color: C.muted },
+  input: { ...T.input, color: C.ink, borderWidth: 1, borderColor: C.line, borderRadius: 10, padding: 12, backgroundColor: '#fff' },
   toggle: { flexDirection: 'row', alignItems: 'center', gap: 6, borderWidth: 1, borderColor: C.line, borderRadius: 999, paddingHorizontal: 14, paddingVertical: 8, backgroundColor: '#fff' },
   toggleOn: { backgroundColor: C.midNavy, borderColor: C.midNavy },
-  toggleText: { fontSize: 14.5, fontWeight: '600', color: C.ink },
+  toggleText: { ...T.control, color: C.ink },
   dot: { width: 9, height: 9, borderRadius: 5 },
 });

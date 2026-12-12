@@ -1,12 +1,13 @@
 import { useState } from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Alert, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Check } from 'lucide-react-native';
 import { useStore } from '@/lib/store';
 import { supabase } from '@/lib/supabase';
-import { Button, DateField } from '@/components/ui';
+import { DateField } from '@/components/ui';
 import { Chip, catLabel } from '@/components/expenses';
-import { C, card, readable } from '@/lib/theme';
+import { Sheet } from '@/components/sheet';
+import { C, card, T } from '@/lib/theme';
 import { todayStr, fmt, money, balance } from '@shared/custody';
 import { sideName, mySide } from '@shared/arrangements';
 
@@ -46,7 +47,7 @@ export default function Settle() {
 
   const h = sideName(arr, 'h'), c = sideName(arr, 'c');
   return (
-    <ScrollView contentContainerStyle={[s.content, readable]} automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled">
+    <Sheet title="Record a payment" submit={{ title: busy ? 'Saving…' : 'Save', busy, onPress: submit }}>
       <Text style={s.muted}>
         Current balance: <Text style={s.b}>{money(Math.abs(bal))}</Text>{' '}
         {Math.abs(bal) < 0.005 ? '(settled)' : bal > 0 ? `— ${h} owes ${c}` : `— ${c} owes ${h}`}
@@ -91,9 +92,7 @@ export default function Settle() {
           <Text style={[s.muted, s.mt]}>Covered expenses are marked paid and can&apos;t be deleted.</Text>
         </View>
       )}
-
-      <Button title={busy ? 'Saving…' : 'Save'} disabled={busy} onPress={submit} />
-    </ScrollView>
+    </Sheet>
   );
 }
 
@@ -107,21 +106,20 @@ function CheckRow({ on, onPress, children }) {
 }
 
 const s = StyleSheet.create({
-  content: { padding: 16, gap: 14, paddingBottom: 40 },
   gap: { gap: 10 },
   mt: { marginTop: 6 },
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   fieldRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
-  label: { fontSize: 13, fontWeight: '700', color: C.muted },
-  muted: { fontSize: 13.5, color: C.muted, lineHeight: 19 },
-  b: { fontWeight: '800', color: C.ink },
+  label: { ...T.label, color: C.muted },
+  muted: { ...T.meta, color: C.muted },
+  b: { fontWeight: '700', color: C.ink },
   unit: { flexDirection: 'row', alignItems: 'center', gap: 6, borderWidth: 1, borderColor: C.line, borderRadius: 10, backgroundColor: '#fff', paddingHorizontal: 12 },
-  unitText: { fontSize: 16, color: C.muted, fontWeight: '600' },
-  amountInput: { minWidth: 90, paddingVertical: 9, fontSize: 17, color: C.ink, textAlign: 'right' },
-  input: { borderWidth: 1, borderColor: C.line, borderRadius: 10, padding: 12, fontSize: 15.5, color: C.ink, backgroundColor: '#fff' },
+  unitText: { ...T.h2, color: C.muted },
+  amountInput: { ...T.h2, fontWeight: '600', color: C.ink, minWidth: 90, paddingVertical: 9, textAlign: 'right' },
+  input: { ...T.input, color: C.ink, borderWidth: 1, borderColor: C.line, borderRadius: 10, padding: 12, backgroundColor: '#fff' },
   check: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 10, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: C.line },
   box: { width: 22, height: 22, borderRadius: 6, borderWidth: 1.5, borderColor: C.line, alignItems: 'center', justifyContent: 'center', backgroundColor: '#fff' },
   boxOn: { backgroundColor: C.midNavy, borderColor: C.midNavy },
-  coverDate: { fontSize: 13.5, color: C.muted, width: 52 },
-  coverDesc: { flex: 1, fontSize: 14.5, color: C.ink },
+  coverDate: { ...T.meta, color: C.muted, width: 52 },
+  coverDesc: { ...T.body, color: C.ink, flex: 1 },
 });

@@ -2,7 +2,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Check, MessageCircle, Trash2 } from 'lucide-react-native';
 import { fmt } from '@shared/custody';
 import { kidName } from '@shared/arrangements';
-import { C } from '@/lib/theme';
+import { C, T } from '@/lib/theme';
 
 // Who a to-do is assigned to, from the arrangement's members
 export function assigneeName(t) {
@@ -71,15 +71,15 @@ const s = StyleSheet.create({
   },
   box: { width: 24, height: 24, borderRadius: 7, borderWidth: 2, borderColor: C.periwinkle, alignItems: 'center', justifyContent: 'center' },
   boxOn: { backgroundColor: C.green, borderColor: C.green },
-  title: { fontSize: 15.5, fontWeight: '700', color: C.ink },
+  title: { ...T.title, color: C.ink },
   done: { color: C.muted, textDecorationLine: 'line-through' },
-  meta: { fontSize: 13, color: C.muted },
+  meta: { ...T.meta, color: C.muted },
   overdue: { color: C.red, fontWeight: '600' },
   count: { flexDirection: 'row', alignItems: 'center', gap: 3 },
-  countText: { fontSize: 13, fontWeight: '700', color: C.slateBlue },
+  countText: { ...T.label, color: C.slateBlue },
   chips: { gap: 8, paddingVertical: 2 },
   chip: { borderRadius: 999, borderWidth: 1, borderColor: C.line, backgroundColor: '#fff', paddingHorizontal: 14, paddingVertical: 7 },
   chipOn: { backgroundColor: C.midNavy, borderColor: C.midNavy },
-  chipText: { fontSize: 14, fontWeight: '600', color: C.ink },
+  chipText: { ...T.control, color: C.ink },
   chipTextOn: { color: '#fff' },
 });
