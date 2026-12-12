@@ -86,7 +86,7 @@ export default function Settle() {
             <CheckRow key={e.id} on={covers.includes(e.id)} onPress={() => toggle(e.id)}>
               <Text style={s.coverDate}>{fmt(e.date, { month: 'short', day: 'numeric' })}</Text>
               <Text style={s.coverDesc} numberOfLines={1}>{e.description || catLabel(e.category)}</Text>
-              <Text style={s.b}>{money(Number(e.amount))}</Text>
+              <Text style={s.amount}>{money(Number(e.amount))}</Text>
             </CheckRow>
           ))}
           <Text style={[s.muted, s.mt]}>Covered expenses are marked paid and can&apos;t be deleted.</Text>
@@ -113,6 +113,7 @@ const s = StyleSheet.create({
   label: { ...T.label, color: C.muted },
   muted: { ...T.meta, color: C.muted },
   b: { fontWeight: '700', color: C.ink },
+  amount: { ...T.title, color: C.ink },
   unit: { flexDirection: 'row', alignItems: 'center', gap: 6, borderWidth: 1, borderColor: C.line, borderRadius: 10, backgroundColor: '#fff', paddingHorizontal: 12 },
   unitText: { ...T.h2, color: C.muted },
   amountInput: { ...T.h2, fontWeight: '600', color: C.ink, minWidth: 90, paddingVertical: 9, textAlign: 'right' },

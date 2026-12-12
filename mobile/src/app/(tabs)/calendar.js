@@ -215,7 +215,7 @@ export default function CalendarScreen() {
           {visible.map((d, i) => (
             <View key={d.id} style={[s.devRow, i > 0 && s.rule]}>
               <View style={[s.row, { justifyContent: 'space-between' }]}>
-                <Text style={s.b}>{fmt(d.start_date)}{d.end_date !== d.start_date ? ` – ${fmt(d.end_date)}` : ''}</Text>
+                <Text style={s.dates}>{fmt(d.start_date)}{d.end_date !== d.start_date ? ` – ${fmt(d.end_date)}` : ''}</Text>
                 <Pill side={d.status}>{d.status}</Pill>
               </View>
               <View style={s.row}>
@@ -273,6 +273,7 @@ const s = StyleSheet.create({
   banner: { backgroundColor: '#f5f3ff', gap: 14 },
   body: { ...T.body, color: C.ink },
   b: { fontWeight: '700', color: C.ink },
+  dates: { ...T.title, color: C.ink },
   muted: { ...T.body, color: C.muted },
   small: { ...T.meta, color: C.muted },
   link: { ...T.control, color: C.slateBlue },
