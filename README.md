@@ -49,6 +49,18 @@ Push notifications go through Expo's push service. The app registers each phone'
 
 API routes that the app calls accept its Supabase access token as `Authorization: Bearer <token>` (see `lib/supabase/route.js`), alongside the web app's session cookie.
 
+### TestFlight builds
+
+EAS builds the app in the cloud from `app.json`, generating `ios/` itself, so anything native belongs in `app.json` or a config plugin rather than a hand edit to the local `ios/` folder. `mobile/.env` is gitignored and never reaches EAS. The Supabase values live in the project's EAS `production` environment instead, set once with `npx eas-cli@latest env:set production --name EXPO_PUBLIC_SUPABASE_URL --value … --visibility plaintext`, and the same again for `EXPO_PUBLIC_SUPABASE_ANON_KEY`.
+
+```bash
+cd mobile
+npx eas-cli@latest build --platform ios --profile production   # first run creates signing and push credentials
+npx eas-cli@latest submit --platform ios --latest              # uploads it to App Store Connect for TestFlight
+```
+
+Both need the paid Apple Developer account. EAS stores the build number and bumps it on every build; bump `version` in `app.json` yourself for a new release.
+
 ## How invites work
 
 Settings → People & invites. Enter the person's email; when they sign in with that address they're connected automatically — a co-parent to their arrangement, a partner to the whole household. There's no invite email yet, so send them the app link yourself.
