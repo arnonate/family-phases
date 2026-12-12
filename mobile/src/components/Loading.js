@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Animated, StyleSheet, Text, View } from 'react-native';
 import Moon from '@/components/Moon';
 import { C } from '@/lib/theme';
@@ -8,7 +8,7 @@ import { C } from '@/lib/theme';
 // nothing at all instead of a flicker.
 export default function Loading() {
   const [step, setStep] = useState(0);
-  const opacity = useRef(new Animated.Value(0)).current;
+  const [opacity] = useState(() => new Animated.Value(0));
 
   useEffect(() => {
     const id = setInterval(() => setStep(n => (n + 1) % 24), 80);
