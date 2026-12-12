@@ -1,12 +1,12 @@
 import { useEffect } from 'react';
-import { Redirect, Tabs, router } from 'expo-router';
+import { Redirect, router } from 'expo-router';
+import { NativeTabs } from 'expo-router/native-tabs';
 import * as Notifications from 'expo-notifications';
-import { CalendarDays, CircleEllipsis, House, MessagesSquare, Receipt } from 'lucide-react-native';
 import { useStore } from '@/lib/store';
 import { supabase } from '@/lib/supabase';
 import { notifRoute, registerForPush } from '@/lib/push';
 import { C } from '@/lib/theme';
-import Loading, { FadeIn } from '@/components/Loading';
+import Loading, { FadeCover } from '@/components/Loading';
 
 export default function TabsLayout() {
   const { loading, me, arrangements, households, notifications, refresh } = useStore();
@@ -17,22 +17,25 @@ export default function TabsLayout() {
   // Same rule as the web Shell: no arrangement and no household yet means setup.
   if (!loading && me && !arrangements.length && !households.length) return <Redirect href="/setup" />;
 
-  const icon = Icon => ({ color }) => <Icon color={color} size={22} />;
+  // Native tabs: the system tab bar on each device, which on iPad is the
+  // floating bar at the top of the screen.
+  const tab = (name, title, sf) => (
+    <NativeTabs.Trigger name={name}>
+      <NativeTabs.Trigger.Icon sf={sf} />
+      <NativeTabs.Trigger.Label>{title}</NativeTabs.Trigger.Label>
+    </NativeTabs.Trigger>
+  );
   return (
-    <FadeIn>
-    <Tabs screenOptions={{
-      headerShown: false,
-      tabBarActiveTintColor: C.midNavy,
-      tabBarInactiveTintColor: C.muted,
-      sceneStyle: { backgroundColor: C.paper },
-    }}>
-      <Tabs.Screen name="index" options={{ title: 'Today', tabBarIcon: icon(House) }} />
-      <Tabs.Screen name="calendar" options={{ title: 'Calendar', tabBarIcon: icon(CalendarDays) }} />
-      <Tabs.Screen name="messages" options={{ title: 'Messages', tabBarIcon: icon(MessagesSquare) }} />
-      <Tabs.Screen name="expenses" options={{ title: 'Expenses', tabBarIcon: icon(Receipt) }} />
-      <Tabs.Screen name="more" options={{ title: 'More', tabBarIcon: icon(CircleEllipsis) }} />
-    </Tabs>
-    </FadeIn>
+    <>
+      <NativeTabs tintColor={C.midNavy}>
+        {tab('index', 'Today', { default: 'house', selected: 'house.fill' })}
+        {tab('calendar', 'Calendar', 'calendar')}
+        {tab('messages', 'Messages', { default: 'bubble.left.and.bubble.right', selected: 'bubble.left.and.bubble.right.fill' })}
+        {tab('expenses', 'Expenses', { default: 'receipt', selected: 'receipt.fill' })}
+        {tab('more', 'More', { default: 'ellipsis.circle', selected: 'ellipsis.circle.fill' })}
+      </NativeTabs>
+      <FadeCover />
+    </>
   );
 }
 

@@ -1,17 +1,22 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Alert, FlatList, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { useStore } from '@/lib/store';
 import { supabase } from '@/lib/supabase';
-import { ArrChips, Button, confirm } from '@/components/ui';
+import { ArrChips, Button, Pager, clampPage, confirm } from '@/components/ui';
 import { TodoRow, todoMeta } from '@/components/todos';
 import { C } from '@/lib/theme';
 import { todayStr } from '@shared/custody';
 import { mySide, arrName } from '@shared/arrangements';
 
+// Done to-dos are kept, so the list only grows
+const PAGE = 15;
+
 export default function Todos() {
   const { arrangements, me, loading, refresh } = useStore();
   const [sel, setSel] = useState('all');
+  const [page, setPage] = useState(0);
+  const list = useRef(null);
   if (!me) return null;
 
   const tod = todayStr();
@@ -21,6 +26,8 @@ export default function Todos() {
   const todos = (active ? [active] : arrangements)
     .flatMap(a => (a.todos || []).map(t => ({ ...t, arr: a })))
     .sort((a, b) => (a.done - b.done) || ((a.due || '9999') < (b.due || '9999') ? -1 : 1));
+  const pg = clampPage(page, todos.length, PAGE);
+  const turn = n => { setPage(n); list.current?.scrollToOffset({ offset: 0, animated: false }); };
 
   async function toggle(t) {
     const { error } = await supabase.from('todos').update({ done: !t.done }).eq('id', t.id);
@@ -44,14 +51,16 @@ export default function Todos() {
               onPress={() => router.push({ pathname: '/new-todo', params: { arr: active?.id || '' } })} />
           </View>
         )}
-        <ArrChips arrangements={arrangements} value={sel} onChange={setSel} withAll />
+        <ArrChips arrangements={arrangements} value={sel} onChange={v => { setSel(v); turn(0); }} withAll />
       </View>
       <FlatList
-        data={todos}
+        ref={list}
+        data={todos.slice(pg * PAGE, (pg + 1) * PAGE)}
         keyExtractor={t => t.id}
         contentContainerStyle={s.list}
         refreshing={loading}
         onRefresh={refresh}
+        ListFooterComponent={<Pager page={pg} setPage={turn} total={todos.length} size={PAGE} />}
         ListEmptyComponent={<Text style={s.muted}>
           Nothing here. Add reminders for forms, payments, gear to pack, pickups…
         </Text>}

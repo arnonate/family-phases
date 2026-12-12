@@ -7,7 +7,7 @@ import { router } from 'expo-router';
 import { Banknote } from 'lucide-react-native';
 import { useStore } from '@/lib/store';
 import { supabase } from '@/lib/supabase';
-import { ArrChips, Button, confirm } from '@/components/ui';
+import { ArrChips, Button, Pager, clampPage, confirm } from '@/components/ui';
 import { Chip, ExpenseRow, PaymentRow, ledgerCsv, ledgerTitle } from '@/components/expenses';
 import { C, card } from '@/lib/theme';
 import { todayStr, money, balance, expenseSplit } from '@shared/custody';
@@ -38,10 +38,10 @@ export default function Expenses() {
   const { loading, me, arrangements, refresh } = useStore();
   const [sel, setSel] = useState(null);
   const [monthFilter, setMonthFilter] = useState('all');
-  const [expShown, setExpShown] = useState(PAGE);
-  const [payShown, setPayShown] = useState(PAGE);
+  const [expPage, setExpPage] = useState(0);
+  const [payPage, setPayPage] = useState(0);
   // Reset paging from the controls (see the web page for why not an effect)
-  const firstPages = () => { setExpShown(PAGE); setPayShown(PAGE); };
+  const firstPages = () => { setExpPage(0); setPayPage(0); };
 
   if (!arrangements.length) {
     return (
@@ -59,8 +59,10 @@ export default function Expenses() {
   const nowM = todayStr().slice(0, 7);
   const months = [...new Set(arr.expenses.map(e => e.date.slice(0, 7)))].sort().reverse();
   const allRows = arr.expenses.filter(e => monthFilter === 'all' || e.date.startsWith(monthFilter));
-  const rows = allRows.slice(0, expShown);
-  const payRows = arr.settlements.slice(0, payShown);
+  const ePage = clampPage(expPage, allRows.length, PAGE);
+  const pPage = clampPage(payPage, arr.settlements.length, PAGE);
+  const rows = allRows.slice(ePage * PAGE, (ePage + 1) * PAGE);
+  const payRows = arr.settlements.slice(pPage * PAGE, (pPage + 1) * PAGE);
   const mExp = arr.expenses.filter(e => e.date.startsWith(nowM) && e.status === 'approved' && e.category !== 'Support & Maintenance');
   const mTot = mExp.reduce((sum, e) => sum + Number(e.amount), 0);
   const pending = arr.expenses.filter(e => e.status === 'pending');
@@ -175,10 +177,7 @@ export default function Expenses() {
         )}
         {allRows.length === 0 && <Text style={[s.muted, { marginTop: 8 }]}>No expenses{monthFilter !== 'all' ? ' this month' : ' yet'}.</Text>}
         {rows.map(e => <ExpenseRow key={e.id} e={e} arr={arr} me={me} side={side} onDelete={remove} />)}
-        {allRows.length > rows.length && (
-          <Button small tone="subtle" style={s.more} title={`Show more (${allRows.length - rows.length})`}
-            onPress={() => setExpShown(n => n + PAGE)} />
-        )}
+        <Pager page={ePage} setPage={setExpPage} total={allRows.length} size={PAGE} />
         {arr.expenses.length > 0 && (
           <Button small tone="subtle" style={s.more} title="Export ledger (CSV)" onPress={exportLedger} />
         )}
@@ -191,10 +190,7 @@ export default function Expenses() {
         </View>
         {arr.settlements.length === 0 && <Text style={[s.muted, { marginTop: 8 }]}>No payments recorded yet.</Text>}
         {payRows.map(p => <PaymentRow key={p.id} p={p} arr={arr} me={me} covered={covered(p)} onDelete={removeSettle} />)}
-        {arr.settlements.length > payRows.length && (
-          <Button small tone="subtle" style={s.more} title={`Show more (${arr.settlements.length - payRows.length})`}
-            onPress={() => setPayShown(n => n + PAGE)} />
-        )}
+        <Pager page={pPage} setPage={setPayPage} total={arr.settlements.length} size={PAGE} />
       </View>
     </ScrollView>
     </SafeAreaView>

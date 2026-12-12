@@ -1,10 +1,10 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import { ChevronRight, MessageCircle } from 'lucide-react-native';
 import { useStore } from '@/lib/store';
-import { ArrChips, Button, when } from '@/components/ui';
+import { ArrChips, Button, Pager, clampPage, when } from '@/components/ui';
 import { C } from '@/lib/theme';
 import { mySide, arrName } from '@shared/arrangements';
 
@@ -12,10 +12,13 @@ import { mySide, arrName } from '@shared/arrangements';
 const latest = p => (p.comments?.length ? p.comments[p.comments.length - 1] : p);
 const lastActivity = p => latest(p).created_at;
 const nameOf = x => x.profiles?.name || x.profiles?.email || 'Someone';
+const PAGE = 15;
 
 export default function Messages() {
   const { arrangements, me, loading, refresh } = useStore();
   const [sel, setSel] = useState('all');
+  const [page, setPage] = useState(0);
+  const list = useRef(null);
   if (!me) return null;
 
   const active = sel === 'all' ? null : arrangements.find(a => a.id === sel);
@@ -23,6 +26,8 @@ export default function Messages() {
     .flatMap(a => (a.posts || []).map(p => ({ ...p, arr: a })))
     .sort((p, q) => (lastActivity(p) < lastActivity(q) ? 1 : -1));
   const canPost = arrangements.some(a => mySide(a, me.id));
+  const pg = clampPage(page, posts.length, PAGE);
+  const turn = n => { setPage(n); list.current?.scrollToOffset({ offset: 0, animated: false }); };
 
   return (
     <SafeAreaView style={s.screen} edges={['top']}>
@@ -32,14 +37,19 @@ export default function Messages() {
           {canPost && <Button small title="+ New"
             onPress={() => router.push({ pathname: '/new-post', params: { arr: active?.id || '' } })} />}
         </View>
-        <ArrChips arrangements={arrangements} value={sel} onChange={setSel} withAll />
+        <ArrChips arrangements={arrangements} value={sel} onChange={v => { setSel(v); turn(0); }} withAll />
       </View>
+      {/* The native tabs only inset a screen's first scroll view, and here
+          that's the chip row, so the list clears the tab bar itself. */}
       <FlatList
-        data={posts}
+        ref={list}
+        contentInsetAdjustmentBehavior="automatic"
+        data={posts.slice(pg * PAGE, (pg + 1) * PAGE)}
         keyExtractor={p => p.id}
         contentContainerStyle={s.list}
         refreshing={loading}
         onRefresh={refresh}
+        ListFooterComponent={<Pager page={pg} setPage={turn} total={posts.length} size={PAGE} style={{ marginTop: 4 }} />}
         ListEmptyComponent={<Text style={s.muted}>No conversations yet{canPost ? '. Start one with + New.' : '.'}</Text>}
         renderItem={({ item: p }) => {
           const n = p.comments?.length || 0;
