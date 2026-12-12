@@ -146,7 +146,7 @@ function ParentToday({ arrangements, me, tod, refresh }) {
         <Text style={s.muted}>{nt ? (a.transfer_time || '') : 'No switch in the next 60 days'}</Text>
         <Pressable onPress={() => router.navigate('/expenses')} style={({ pressed }) => [s.balance, pressed && { opacity: 0.6 }]}>
           <Text style={s.muted}>Balance</Text>
-          <Text style={[s.b, { color: settled ? C.ink : bal > 0 ? C.red : C.green }]}>
+          <Text style={[s.amount, { color: settled ? C.ink : bal > 0 ? C.red : C.green }]}>
             {settled ? 'All settled up'
               : `${money(Math.abs(bal))} · ${bal > 0 ? `${sideName(a, 'h')} owes ${sideName(a, 'c')}` : `${sideName(a, 'c')} owes ${sideName(a, 'h')}`}`}
           </Text>
@@ -232,6 +232,8 @@ const s = StyleSheet.create({
   phase: { ...T.h2, color: C.ink, marginBottom: 2 },
   stat: { ...T.statSm, color: C.ink },
   muted: { ...T.body, color: C.muted },
+  // Same size and line height as the label beside it, so the two line up
+  amount: { ...T.body, fontWeight: '700', flexShrink: 1, textAlign: 'right' },
   small: { ...T.meta, color: C.muted },
   error: { ...T.body, color: C.red },
   b: { fontWeight: '700' },
