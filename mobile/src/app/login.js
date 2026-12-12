@@ -85,7 +85,7 @@ function Button({ title, disabled, onPress }) {
 
 const s = StyleSheet.create({
   screen: { flex: 1, backgroundColor: C.paper },
-  inner: { flex: 1, justifyContent: 'center', padding: 20, gap: 24 },
+  inner: { flex: 1, justifyContent: 'center', padding: 20, gap: 24, width: '100%', maxWidth: 480, alignSelf: 'center' },
   brand: { flexDirection: 'row', alignItems: 'center', gap: 12, alignSelf: 'center' },
   word: { fontSize: 24, fontWeight: '800', color: C.navy, letterSpacing: -0.4 },
   tag: { fontSize: 13, color: C.muted },

@@ -5,7 +5,7 @@ import { useStore } from '@/lib/store';
 import { supabase } from '@/lib/supabase';
 import { ArrChips, Button, Pager, clampPage, confirm } from '@/components/ui';
 import { TodoRow, todoMeta } from '@/components/todos';
-import { C } from '@/lib/theme';
+import { C, readable } from '@/lib/theme';
 import { todayStr } from '@shared/custody';
 import { mySide, arrName } from '@shared/arrangements';
 
@@ -44,7 +44,7 @@ export default function Todos() {
 
   return (
     <View style={s.screen}>
-      <View style={s.head}>
+      <View style={[s.head, readable]}>
         {canAdd && (
           <View style={s.actions}>
             <Button small title="+ Add"
@@ -57,7 +57,7 @@ export default function Todos() {
         ref={list}
         data={todos.slice(pg * PAGE, (pg + 1) * PAGE)}
         keyExtractor={t => t.id}
-        contentContainerStyle={s.list}
+        contentContainerStyle={[s.list, readable]}
         refreshing={loading}
         onRefresh={refresh}
         ListFooterComponent={<Pager page={pg} setPage={turn} total={todos.length} size={PAGE} />}

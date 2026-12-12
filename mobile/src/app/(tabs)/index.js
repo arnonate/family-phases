@@ -6,7 +6,8 @@ import { useStore } from '@/lib/store';
 import Moon, { phaseLabel } from '@/components/Moon';
 import { DayRow } from '@/components/days';
 import { supabase } from '@/lib/supabase';
-import { C, card } from '@/lib/theme';
+import { C, card, page } from '@/lib/theme';
+import { useWide } from '@/lib/layout';
 import {
   todayStr, addDays, fmt, money, balance, custodyFor, nextTransfer,
 } from '@shared/custody';
@@ -35,7 +36,7 @@ export default function Today() {
   const first = (me?.name || '').split(' ')[0];
   return (
     <SafeAreaView style={s.screen} edges={['top']}>
-      <ScrollView contentInsetAdjustmentBehavior="automatic" contentContainerStyle={s.content}
+      <ScrollView contentInsetAdjustmentBehavior="automatic" contentContainerStyle={[s.content, page]}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} />}>
         <View style={s.headRow}>
           <Text style={s.h1}>Hello{first ? `, ${first}` : ''} 👋</Text>
@@ -71,6 +72,7 @@ function CardHead({ title, href, label }) {
 }
 
 function ParentToday({ arrangements, me, tod, refresh }) {
+  const wide = useWide();
   // Items needing my decision: created by the other home (same rule as the web)
   const needsMe = [];
   for (const a of arrangements) {
@@ -95,118 +97,124 @@ function ParentToday({ arrangements, me, tod, refresh }) {
   const totalKids = arrangements.reduce((n, a) => n + a.children.length, 0);
   const home = arrangements.flatMap(a =>
     a.children.filter(k => custodyFor(a.schedule, a.deviations, tod, k.id) === 'h'));
-  return (
-    <>
-      {totalKids > 0 && (
-        <View style={[card, s.row, { gap: 16 }]}>
-          <Moon size={52} frac={home.length / totalKids} />
-          <View style={{ flex: 1 }}>
-            <Text style={s.phase}>Tonight: {phaseLabel(home.length, totalKids)}</Text>
-            <Text style={s.muted}>
-              {home.length ? `Home: ${home.map(k => k.name).join(', ')}` : 'All kids at their other homes tonight.'}
-            </Text>
-          </View>
-        </View>
-      )}
-
-      {me.name === me.email?.split('@')[0] && (
-        <Pressable onPress={() => router.push('/settings')} style={s.banner}>
-          <Text style={s.bannerText}>
-            Welcome! You appear to your family as <Text style={s.b}>{me.name}</Text>. Tap to set your display name.
+  // The same cards, in one column on a phone or two on a wide iPad:
+  // the schedule on the left, what needs reading or doing on the right.
+  // (Cards hidden by a condition come out as false, which renders nothing.)
+  const tonight = totalKids > 0 && (
+    <View style={[card, s.row, { gap: 16 }]}>
+      <Moon size={52} frac={home.length / totalKids} />
+      <View style={{ flex: 1 }}>
+        <Text style={s.phase}>Tonight: {phaseLabel(home.length, totalKids)}</Text>
+        <Text style={s.muted}>
+          {home.length ? `Home: ${home.map(k => k.name).join(', ')}` : 'All kids at their other homes tonight.'}
+        </Text>
+      </View>
+    </View>
+  );
+  const welcome = me.name === me.email?.split('@')[0] && (
+    <Pressable onPress={() => router.push('/settings')} style={s.banner}>
+      <Text style={s.bannerText}>
+        Welcome! You appear to your family as <Text style={s.b}>{me.name}</Text>. Tap to set your display name.
+      </Text>
+    </Pressable>
+  );
+  const waiting = needsMe.length > 0 && (
+    <View style={s.banner}>
+      <Text style={[s.bannerText, s.b, { marginBottom: 2 }]}>Waiting on you</Text>
+      {needsMe.map((n, i) => (
+        <Pressable key={i} onPress={() => router.navigate(n.type === 'expense' ? '/expenses' : '/calendar')}
+          style={({ pressed }) => [s.row, { gap: 6, paddingVertical: 4 }, pressed && { opacity: 0.6 }]}>
+          <Text style={[s.bannerText, { flex: 1 }]}>
+            {n.type === 'expense'
+              ? `A ${money(Number(n.item.amount))} expense`
+              : `A schedule change (${fmt(n.item.start_date)})`}
+            {many ? ` in ${arrName(n.a)}` : ''}
+          </Text>
+          <ChevronRight size={16} color={C.midNavy} />
+        </Pressable>
+      ))}
+    </View>
+  );
+  const switches = arrangements.map(a => {
+    const nt = nextTransfer(a.schedule, a.deviations, a.children, addDays(tod, -1));
+    const bal = balance(a, a.expenses, a.settlements);
+    const settled = Math.abs(bal) < 0.005;
+    return (
+      <View key={a.id} style={card}>
+        <Text style={s.h2}>Next switch{many ? ` · ${arrName(a)}` : ''}</Text>
+        <Text style={s.stat}>{nt ? (nt === tod ? 'Today' : fmt(nt)) : '—'}</Text>
+        <Text style={s.muted}>{nt ? (a.transfer_time || '') : 'No switch in the next 60 days'}</Text>
+        <Pressable onPress={() => router.navigate('/expenses')} style={({ pressed }) => [s.balance, pressed && { opacity: 0.6 }]}>
+          <Text style={s.muted}>Balance</Text>
+          <Text style={[s.b, { color: settled ? C.ink : bal > 0 ? C.red : C.green }]}>
+            {settled ? 'All settled up'
+              : `${money(Math.abs(bal))} · ${bal > 0 ? `${sideName(a, 'h')} owes ${sideName(a, 'c')}` : `${sideName(a, 'c')} owes ${sideName(a, 'h')}`}`}
           </Text>
         </Pressable>
-      )}
-
-      {needsMe.length > 0 && (
-        <View style={s.banner}>
-          <Text style={[s.bannerText, s.b, { marginBottom: 2 }]}>Waiting on you</Text>
-          {needsMe.map((n, i) => (
-            <Pressable key={i} onPress={() => router.navigate(n.type === 'expense' ? '/expenses' : '/calendar')}
-              style={({ pressed }) => [s.row, { gap: 6, paddingVertical: 4 }, pressed && { opacity: 0.6 }]}>
-              <Text style={[s.bannerText, { flex: 1 }]}>
-                {n.type === 'expense'
-                  ? `A ${money(Number(n.item.amount))} expense`
-                  : `A schedule change (${fmt(n.item.start_date)})`}
-                {many ? ` in ${arrName(n.a)}` : ''}
+      </View>
+    );
+  });
+  const week = <View style={card}>
+    <Text style={s.h2}>Week at a glance</Text>
+    {[...Array(7)].map((_, i) => {
+      const d = addDays(tod, i);
+      return <DayRow key={d} date={d} arrangements={arrangements} label={i === 0 ? 'Today' : null} rule={i > 0} />;
+    })}
+  </View>;
+  const messages = <View style={card}>
+    <CardHead title="Messages" href="/messages" label="See all" />
+    {!recentPosts.length && <Text style={s.muted}>No conversations yet.</Text>}
+    {recentPosts.map((p, i) => (
+      <LinkRow key={p.id} first={i === 0} onPress={() => router.push(`/thread/${p.id}`)}>
+        <Text style={s.title}>{p.title}</Text>
+        <Text style={s.small}>
+          {p.profiles?.name || p.profiles?.email}
+          {many ? ` · ${arrName(p.arr)}` : ''}
+          {p.comments?.length ? ` · ${p.comments.length} repl${p.comments.length === 1 ? 'y' : 'ies'}` : ''}
+        </Text>
+      </LinkRow>
+    ))}
+  </View>;
+  const todos = <View style={card}>
+    <CardHead title="Open to-dos" href="/todos" label="See all" />
+    {!openTodos.length && <Text style={s.muted}>All clear, no open to-dos.</Text>}
+    {openTodos.map((t, i) => {
+      const overdue = t.due && t.due < tod;
+      return (
+        <View key={t.id} style={[s.row, s.todo, i > 0 && s.weekRule]}>
+          <Pressable onPress={() => finish(t)} hitSlop={8} style={s.check}
+            accessibilityRole="checkbox" accessibilityState={{ checked: false }} accessibilityLabel={`Mark ${t.title} done`}>
+            <Check size={14} color="transparent" />
+          </Pressable>
+          <View style={{ flex: 1 }}>
+            <Text style={s.title}>{t.title}</Text>
+            {(t.due || many) && (
+              <Text style={[s.small, overdue && { color: C.red }]}>
+                {t.due ? `${overdue ? 'Overdue · ' : ''}${t.due === tod ? 'Today' : fmt(t.due)}` : ''}
+                {many ? `${t.due ? ' · ' : ''}${arrName(t.arr)}` : ''}
               </Text>
-              <ChevronRight size={16} color={C.midNavy} />
-            </Pressable>
-          ))}
-        </View>
-      )}
-
-      {arrangements.map(a => {
-        const nt = nextTransfer(a.schedule, a.deviations, a.children, addDays(tod, -1));
-        const bal = balance(a, a.expenses, a.settlements);
-        const settled = Math.abs(bal) < 0.005;
-        return (
-          <View key={a.id} style={card}>
-            <Text style={s.h2}>Next switch{many ? ` · ${arrName(a)}` : ''}</Text>
-            <Text style={s.stat}>{nt ? (nt === tod ? 'Today' : fmt(nt)) : '—'}</Text>
-            <Text style={s.muted}>{nt ? (a.transfer_time || '') : 'No switch in the next 60 days'}</Text>
-            <Pressable onPress={() => router.navigate('/expenses')} style={({ pressed }) => [s.balance, pressed && { opacity: 0.6 }]}>
-              <Text style={s.muted}>Balance</Text>
-              <Text style={[s.b, { color: settled ? C.ink : bal > 0 ? C.red : C.green }]}>
-                {settled ? 'All settled up'
-                  : `${money(Math.abs(bal))} · ${bal > 0 ? `${sideName(a, 'h')} owes ${sideName(a, 'c')}` : `${sideName(a, 'c')} owes ${sideName(a, 'h')}`}`}
-              </Text>
-            </Pressable>
+            )}
           </View>
-        );
-      })}
+        </View>
+      );
+    })}
+  </View>;
 
-      <View style={card}>
-        <Text style={s.h2}>Week at a glance</Text>
-        {[...Array(7)].map((_, i) => {
-          const d = addDays(tod, i);
-          return <DayRow key={d} date={d} arrangements={arrangements} label={i === 0 ? 'Today' : null} rule={i > 0} />;
-        })}
+  if (wide) {
+    return (
+      <View style={s.cols}>
+        <View style={s.colMain}>{tonight}{switches}{week}</View>
+        <View style={s.colSide}>{welcome}{waiting}{messages}{todos}</View>
       </View>
-
-      <View style={card}>
-        <CardHead title="Messages" href="/messages" label="See all" />
-        {!recentPosts.length && <Text style={s.muted}>No conversations yet.</Text>}
-        {recentPosts.map((p, i) => (
-          <LinkRow key={p.id} first={i === 0} onPress={() => router.push(`/thread/${p.id}`)}>
-            <Text style={s.title}>{p.title}</Text>
-            <Text style={s.small}>
-              {p.profiles?.name || p.profiles?.email}
-              {many ? ` · ${arrName(p.arr)}` : ''}
-              {p.comments?.length ? ` · ${p.comments.length} repl${p.comments.length === 1 ? 'y' : 'ies'}` : ''}
-            </Text>
-          </LinkRow>
-        ))}
-      </View>
-
-      <View style={card}>
-        <CardHead title="Open to-dos" href="/todos" label="See all" />
-        {!openTodos.length && <Text style={s.muted}>All clear, no open to-dos.</Text>}
-        {openTodos.map((t, i) => {
-          const overdue = t.due && t.due < tod;
-          return (
-            <View key={t.id} style={[s.row, s.todo, i > 0 && s.weekRule]}>
-              <Pressable onPress={() => finish(t)} hitSlop={8} style={s.check}
-                accessibilityRole="checkbox" accessibilityState={{ checked: false }} accessibilityLabel={`Mark ${t.title} done`}>
-                <Check size={14} color="transparent" />
-              </Pressable>
-              <View style={{ flex: 1 }}>
-                <Text style={s.title}>{t.title}</Text>
-                {(t.due || many) && (
-                  <Text style={[s.small, overdue && { color: C.red }]}>
-                    {t.due ? `${overdue ? 'Overdue · ' : ''}${t.due === tod ? 'Today' : fmt(t.due)}` : ''}
-                    {many ? `${t.due ? ' · ' : ''}${arrName(t.arr)}` : ''}
-                  </Text>
-                )}
-              </View>
-            </View>
-          );
-        })}
-      </View>
-    </>
-  );
+    );
+  }
+  return <>{tonight}{welcome}{waiting}{switches}{week}{messages}{todos}</>;
 }
 
 const s = StyleSheet.create({
+  cols: { flexDirection: 'row', gap: 14, alignItems: 'flex-start' },
+  colMain: { flex: 3, gap: 14 },
+  colSide: { flex: 2, gap: 14 },
   headRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   bell: { padding: 6 },
   badge: { position: 'absolute', top: 0, right: 0, minWidth: 17, height: 17, borderRadius: 9, backgroundColor: C.red,

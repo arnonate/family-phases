@@ -5,7 +5,7 @@ import { useStore } from '@/lib/store';
 import { supabase } from '@/lib/supabase';
 import { emailMessage } from '@/lib/api';
 import { Thread, confirm, when } from '@/components/ui';
-import { C, card } from '@/lib/theme';
+import { C, card, readable } from '@/lib/theme';
 import { mySide, arrName } from '@shared/arrangements';
 
 export default function ThreadScreen() {
@@ -36,7 +36,7 @@ export default function ThreadScreen() {
           </Pressable>
         ) : undefined,
       }} />
-      <ScrollView contentContainerStyle={s.content} automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled">
+      <ScrollView contentContainerStyle={[s.content, readable]} automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled">
         <View style={[card, { gap: 6 }]}>
           <Text style={s.title}>{p.title}</Text>
           <Text style={s.meta}>{p.profiles?.name || p.profiles?.email} · {when(p.created_at)}</Text>

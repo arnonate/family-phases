@@ -5,7 +5,7 @@ import { supabase } from '@/lib/supabase';
 import { useStore } from '@/lib/store';
 import { notifRoute as route } from '@/lib/push';
 import { when } from '@/components/ui';
-import { C } from '@/lib/theme';
+import { C, readable } from '@/lib/theme';
 
 export default function Notifications() {
   const { notifications, refresh } = useStore();
@@ -22,7 +22,7 @@ export default function Notifications() {
     <FlatList
       data={notifications}
       keyExtractor={n => n.id}
-      contentContainerStyle={s.content}
+      contentContainerStyle={[s.content, readable]}
       ListEmptyComponent={<Text style={s.muted}>No notifications yet.</Text>}
       renderItem={({ item: n }) => (
         <Pressable onPress={() => router.navigate(route(n.type))}

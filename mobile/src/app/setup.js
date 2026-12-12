@@ -8,7 +8,7 @@ import { useStore } from '@/lib/store';
 import { signOut } from '@/lib/push';
 import { Button } from '@/components/ui';
 import { Choice, Field, IDENTITIES, Input, Section, StructureHelp, UnitInput, f } from '@/components/settings';
-import { C } from '@/lib/theme';
+import { C, readable } from '@/lib/theme';
 
 // First run: creates your home and first arrangement, same as the web's Setup.
 export default function SetupScreen() {
@@ -59,7 +59,7 @@ export default function SetupScreen() {
   return (
     <SafeAreaView style={s.screen} edges={['top', 'bottom']}>
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-        <ScrollView contentContainerStyle={s.content} keyboardShouldPersistTaps="handled">
+        <ScrollView contentContainerStyle={[s.content, readable]} keyboardShouldPersistTaps="handled">
           <Text style={s.h1}>Welcome</Text>
           <Text style={f.muted}>
             This creates your home and your first co-parenting arrangement. You&apos;ll add children,

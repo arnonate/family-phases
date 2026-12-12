@@ -5,7 +5,7 @@ import { useStore } from '@/lib/store';
 import { supabase } from '@/lib/supabase';
 import { ArrChips, Button, DateField, TimeField } from '@/components/ui';
 import { DOW, DOW_NAMES, KidToggles, Toggle, f } from '@/components/activities';
-import { card } from '@/lib/theme';
+import { card, readable } from '@/lib/theme';
 import { mySide } from '@shared/arrangements';
 
 // Add sheet for Activities. `arr` is the list's selection ('all' or an id);
@@ -52,7 +52,7 @@ export default function NewActivity() {
   const toggleDay = i => setDays(v => (v.includes(i) ? v.filter(x => x !== i) : [...v, i]));
 
   return (
-    <ScrollView contentContainerStyle={f.content} automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled">
+    <ScrollView contentContainerStyle={[f.content, readable]} automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled">
       <ArrChips arrangements={editable} value={arr.id} onChange={id => { setArrId(id); setKids([]); }} />
       <View style={[card, { gap: 8 }]}>
         <Text style={f.label}>What kind?</Text>

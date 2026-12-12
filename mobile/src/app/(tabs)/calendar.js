@@ -8,7 +8,8 @@ import { supabase } from '@/lib/supabase';
 import Moon from '@/components/Moon';
 import { ArrChips, Button, Pill, confirm } from '@/components/ui';
 import { DayRow } from '@/components/days';
-import { C, card } from '@/lib/theme';
+import { C, card, page } from '@/lib/theme';
+import { useWide } from '@/lib/layout';
 import { ds, todayStr, addDays, fmt, custodyFor, daySummary, isTransfer } from '@shared/custody';
 import { sideName, mySide, kidName } from '@shared/arrangements';
 
@@ -28,6 +29,7 @@ export default function CalendarScreen() {
   const [ym, setYm] = useState([now.getFullYear(), now.getMonth()]);
   const [showAllDevs, setShowAllDevs] = useState(false);
   const [view, setView] = useState(savedView);
+  const wide = useWide();
   function switchView(v) { setView(v); try { localStorage.setItem(VIEW_KEY, v); } catch {} }
 
   if (!me) return null;
@@ -88,7 +90,7 @@ export default function CalendarScreen() {
 
   return (
     <SafeAreaView style={s.screen} edges={['top']}>
-      <ScrollView contentInsetAdjustmentBehavior="automatic" contentContainerStyle={s.content}
+      <ScrollView contentInsetAdjustmentBehavior="automatic" contentContainerStyle={[s.content, page]}
         refreshControl={<RefreshControl refreshing={loading} onRefresh={refresh} />}>
         <View style={s.titleRow}>
           <Text style={s.h1}>Calendar</Text>
@@ -161,11 +163,16 @@ export default function CalendarScreen() {
               return (
                 <Pressable key={c.date} style={s.cellWrap}
                   onPress={() => router.push({ pathname: '/day/[date]', params: { date: c.date, arr: sel } })}>
-                  <View style={[s.cell, { backgroundColor: bg }, c.other && { opacity: 0.4 }, c.date === tod && s.today]}>
+                  <View style={[s.cell, wide && s.cellWide, { backgroundColor: bg }, c.other && { opacity: 0.4 }, c.date === tod && s.today]}>
                     <Text style={[s.dnum, c.date === tod && { color: C.midNavy }]}>{c.num}</Text>
                     {!active && info.who && info.totalKids > 0
                       ? <Moon size={15} frac={info.kidsHome / info.totalKids} />
                       : <View style={{ height: 15 }} />}
+                    {wide && info.who && (
+                      <Text style={s.who} numberOfLines={1}>
+                        {info.who === 'mix' ? 'Split' : shown.length === 1 ? sideName(shown[0], info.who) : info.who === 'h' ? 'Home' : 'Away'}
+                      </Text>
+                    )}
                     <View style={s.flags}>
                       {info.transfer && <ArrowLeftRight size={11} strokeWidth={2.5} color={C.slateBlue} />}
                       {info.comments > 0 && <MessageCircle size={10} strokeWidth={2.5} color={C.slateBlue} />}
@@ -277,6 +284,8 @@ const s = StyleSheet.create({
   dow: { width: '14.2857%', textAlign: 'center', fontSize: 12, fontWeight: '700', color: C.muted, paddingBottom: 6 },
   cellWrap: { width: '14.2857%', padding: 2 },
   cell: { height: 62, borderRadius: 8, alignItems: 'center', paddingTop: 5, gap: 3 },
+  cellWide: { height: 84 },
+  who: { fontSize: 11.5, fontWeight: '700', color: C.midNavy, paddingHorizontal: 4 },
   today: { borderWidth: 2, borderColor: C.midNavy },
   dnum: { fontSize: 13.5, fontWeight: '700', color: C.ink },
   flags: { flexDirection: 'row', gap: 3, height: 12, alignItems: 'center' },

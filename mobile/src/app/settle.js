@@ -6,7 +6,7 @@ import { useStore } from '@/lib/store';
 import { supabase } from '@/lib/supabase';
 import { Button, DateField } from '@/components/ui';
 import { Chip, catLabel } from '@/components/expenses';
-import { C, card } from '@/lib/theme';
+import { C, card, readable } from '@/lib/theme';
 import { todayStr, fmt, money, balance } from '@shared/custody';
 import { sideName, mySide } from '@shared/arrangements';
 
@@ -46,7 +46,7 @@ export default function Settle() {
 
   const h = sideName(arr, 'h'), c = sideName(arr, 'c');
   return (
-    <ScrollView contentContainerStyle={s.content} automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled">
+    <ScrollView contentContainerStyle={[s.content, readable]} automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled">
       <Text style={s.muted}>
         Current balance: <Text style={s.b}>{money(Math.abs(bal))}</Text>{' '}
         {Math.abs(bal) < 0.005 ? '(settled)' : bal > 0 ? `— ${h} owes ${c}` : `— ${c} owes ${h}`}

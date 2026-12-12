@@ -4,7 +4,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useStore } from '@/lib/store';
 import { supabase } from '@/lib/supabase';
 import { ArrChips, Button, DateField } from '@/components/ui';
-import { C, card } from '@/lib/theme';
+import { C, card, readable } from '@/lib/theme';
 import { todayStr } from '@shared/custody';
 import { sideName, mySide, bothSidesJoined } from '@shared/arrangements';
 
@@ -46,7 +46,7 @@ export default function Propose() {
   }
 
   return (
-    <ScrollView contentContainerStyle={s.content} automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled">
+    <ScrollView contentContainerStyle={[s.content, readable]} automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled">
       <Text style={s.muted}>
         {needsApproval
           ? `${other} gets this for approval before it shows on the calendar.`

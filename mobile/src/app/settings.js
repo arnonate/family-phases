@@ -13,7 +13,7 @@ import { ArrChips, Button, DateField, Pill, confirm } from '@/components/ui';
 import {
   Choice, Field, IDENTITIES, Input, KIDCOLORS, SaveButton, Section, StructureHelp, UnitInput, f, sendInviteEmail,
 } from '@/components/settings';
-import { C } from '@/lib/theme';
+import { C, readable } from '@/lib/theme';
 
 const fail = (what, error) => Alert.alert(what, error.message);
 
@@ -62,7 +62,7 @@ export default function SettingsScreen() {
   return (
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       keyboardVerticalOffset={Platform.OS === 'ios' ? 100 : 0}>
-      <ScrollView contentContainerStyle={s.content} keyboardShouldPersistTaps="handled">
+      <ScrollView contentContainerStyle={[s.content, readable]} keyboardShouldPersistTaps="handled">
         {sections}
         <NotificationSettings store={store} />
         <PhoneNotifications />
