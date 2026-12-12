@@ -9,6 +9,9 @@
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "me.natearnold.familyphases",
+      "config": {
+        "usesNonExemptEncryption": false
+      },
       "infoPlist": {
         "CFBundleDisplayName": "Phases",
         "UISupportedInterfaceOrientations~ipad": [
@@ -38,7 +41,8 @@
         "expo-image-picker",
         {
           "photosPermission": "Family Phases uses your photos so you can attach receipts and share files with the other home.",
-          "cameraPermission": "Family Phases uses the camera so you can photograph receipts and documents."
+          "cameraPermission": "Family Phases uses the camera so you can photograph receipts and documents.",
+          "microphonePermission": false
         }
       ],
       "@react-native-community/datetimepicker",
