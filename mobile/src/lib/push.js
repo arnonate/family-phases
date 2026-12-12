@@ -37,6 +37,7 @@ export async function registerForPush({ ask = false } = {}) {
     if (Platform.OS === 'android') {
       // Android 13+ only prompts once a channel exists
       await Notifications.setNotificationChannelAsync('default', {
+        // eslint-disable-next-line import/namespace -- exported, but through an export * of a .d.ts enum the rule can't follow
         name: 'Family Phases', importance: Notifications.AndroidImportance.HIGH,
       });
     }

@@ -9,6 +9,7 @@ const Ctx = createContext(null);
 export const useStore = () => useContext(Ctx);
 
 const EMPTY = { loading: true, me: null, households: [], arrangements: [], notifications: [], invites: [], notify: notifyPrefs() };
+const SIGNED_OUT = { ...EMPTY, loading: false };
 
 export function StoreProvider({ session, children }) {
   const [state, setState] = useState(EMPTY);
@@ -16,7 +17,7 @@ export function StoreProvider({ session, children }) {
   const userId = session?.user?.id;
 
   const refresh = useCallback(async () => {
-    if (!userId) { setState({ ...EMPTY, loading: false, for: undefined }); return; }
+    if (!userId) return;
     if (!claimed.current) {
       claimed.current = true;
       await supabase.rpc('claim_invites').then(() => {}, () => {});
@@ -53,6 +54,8 @@ export function StoreProvider({ session, children }) {
     return error;
   }, [userId, refresh]);
 
+  // refresh only sets state once its queries return, which the rule can't see
+  // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(() => { refresh(); }, [refresh]);
 
   // Realtime: refetch (debounced) when shared data changes
@@ -66,8 +69,8 @@ export function StoreProvider({ session, children }) {
     return () => { clearTimeout(t); supabase.removeChannel(ch); };
   }, [userId, refresh]);
 
-  // Data loaded for someone else (or for nobody, before sign-in) counts as
-  // still loading, so a new sign-in never sees an empty family.
-  const current = state.for === userId ? state : EMPTY;
+  // Signed out there's nothing to load. Data loaded for someone else counts
+  // as still loading, so a new sign-in never sees an empty family.
+  const current = !userId ? SIGNED_OUT : state.for === userId ? state : EMPTY;
   return <Ctx.Provider value={{ ...current, refresh, setNotify }}>{children}</Ctx.Provider>;
 }
