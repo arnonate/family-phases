@@ -15,7 +15,7 @@ const ITEMS = [
 export default function More() {
   return (
     <SafeAreaView style={s.screen} edges={['top']}>
-      <ScrollView contentContainerStyle={s.content}>
+      <ScrollView contentInsetAdjustmentBehavior="automatic" contentContainerStyle={s.content}>
         <Text style={s.h1}>More</Text>
         <View style={[card, s.list]}>
           {ITEMS.map(([href, label, Icon], i) => (

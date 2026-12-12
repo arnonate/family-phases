@@ -110,7 +110,7 @@ export default function Expenses() {
 
   return (
     <SafeAreaView style={s.screen} edges={['top']}>
-    <ScrollView contentContainerStyle={s.content}
+    <ScrollView contentInsetAdjustmentBehavior="automatic" contentContainerStyle={s.content}
       refreshControl={<RefreshControl refreshing={loading} onRefresh={refresh} />}>
       <Text style={s.h1}>Expenses</Text>
       <ArrChips arrangements={arrangements} value={arr.id}

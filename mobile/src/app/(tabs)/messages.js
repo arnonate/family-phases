@@ -39,8 +39,9 @@ export default function Messages() {
         </View>
         <ArrChips arrangements={arrangements} value={sel} onChange={v => { setSel(v); turn(0); }} withAll />
       </View>
-      {/* The native tabs only inset a screen's first scroll view, and here
-          that's the chip row, so the list clears the tab bar itself. */}
+      {/* Clears the floating tab bar, like every tab's main scroll view. The
+          native tabs are meant to do this but only look for the first
+          scroll view, and don't reliably catch even that. */}
       <FlatList
         ref={list}
         contentInsetAdjustmentBehavior="automatic"

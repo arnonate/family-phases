@@ -35,7 +35,7 @@ export default function Today() {
   const first = (me?.name || '').split(' ')[0];
   return (
     <SafeAreaView style={s.screen} edges={['top']}>
-      <ScrollView contentContainerStyle={s.content}
+      <ScrollView contentInsetAdjustmentBehavior="automatic" contentContainerStyle={s.content}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} />}>
         <View style={s.headRow}>
           <Text style={s.h1}>Hello{first ? `, ${first}` : ''} 👋</Text>
