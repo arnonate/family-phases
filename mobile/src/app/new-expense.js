@@ -8,7 +8,7 @@ import { useStore } from '@/lib/store';
 import { supabase } from '@/lib/supabase';
 import { Button, DateField } from '@/components/ui';
 import { Chip } from '@/components/expenses';
-import { C, card } from '@/lib/theme';
+import { C, card, readable } from '@/lib/theme';
 import { todayStr, money, CATS } from '@shared/custody';
 import { sideName, mySide, bothSidesJoined } from '@shared/arrangements';
 
@@ -103,7 +103,7 @@ export default function NewExpense() {
 
   const payer = sideName(arr, paidBy);
   return (
-    <ScrollView contentContainerStyle={s.content} automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled">
+    <ScrollView contentContainerStyle={[s.content, readable]} automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled">
       <View style={[card, s.gap]}>
         <View style={s.fieldRow}>
           <Text style={s.label}>Date</Text>

@@ -5,7 +5,7 @@ import { useStore } from '@/lib/store';
 import { supabase } from '@/lib/supabase';
 import Moon, { phaseLabel } from '@/components/Moon';
 import { ArrChips, Button, Pill, Thread } from '@/components/ui';
-import { C, card } from '@/lib/theme';
+import { C, card, readable } from '@/lib/theme';
 import { fmt, fmtTime, custodyFor, activityOn } from '@shared/custody';
 import { sideName, mySide, kidName, arrName } from '@shared/arrangements';
 
@@ -32,7 +32,7 @@ export default function Day() {
   return (
     <>
       <Stack.Screen options={{ title: fmt(date, { weekday: 'long', month: 'long', day: 'numeric' }) }} />
-      <ScrollView contentContainerStyle={s.content} automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled">
+      <ScrollView contentContainerStyle={[s.content, readable]} automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled">
         {allKids.length > 0 && (
           <View style={[card, s.row, { gap: 14 }]}>
             <Moon size={44} frac={home.length / allKids.length} />

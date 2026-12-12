@@ -5,7 +5,7 @@ import { useStore } from '@/lib/store';
 import { supabase } from '@/lib/supabase';
 import { ArrChips, Button, DateField } from '@/components/ui';
 import { ChoiceChips } from '@/components/todos';
-import { C, card } from '@/lib/theme';
+import { C, card, readable } from '@/lib/theme';
 import { mySide } from '@shared/arrangements';
 
 export default function NewTodo() {
@@ -35,7 +35,7 @@ export default function NewTodo() {
   }
 
   return (
-    <ScrollView contentContainerStyle={s.content} automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled">
+    <ScrollView contentContainerStyle={[s.content, readable]} automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled">
       <ArrChips arrangements={mine} value={arrId}
         onChange={id => { setArrId(id); setChildId(''); setAssignee(''); }} />
       <View style={[card, { gap: 8 }]}>

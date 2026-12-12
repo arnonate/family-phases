@@ -6,7 +6,7 @@ import { useStore } from '@/lib/store';
 import { supabase } from '@/lib/supabase';
 import { ArrChips, Button, confirm } from '@/components/ui';
 import { CATS, isImage, fmtSize, fileWhen, openFile, deleteFile } from '@/components/files';
-import { C, card } from '@/lib/theme';
+import { C, card, readable } from '@/lib/theme';
 import { mySide, kidName, arrName } from '@shared/arrangements';
 
 export default function Files() {
@@ -45,7 +45,7 @@ export default function Files() {
   }
 
   return (
-    <ScrollView contentContainerStyle={s.content}
+    <ScrollView contentContainerStyle={[s.content, readable]}
       refreshControl={<RefreshControl refreshing={loading} onRefresh={refresh} />}>
       <ArrChips arrangements={arrangements} value={selected} onChange={setSel} withAll />
       <View style={[card, { gap: 4 }]}>

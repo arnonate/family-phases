@@ -2,7 +2,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import { CalendarClock, ChevronRight, FolderOpen, ListChecks, Settings } from 'lucide-react-native';
-import { C, card } from '@/lib/theme';
+import { C, card, readable } from '@/lib/theme';
 
 // Sections that don't get their own tab
 const ITEMS = [
@@ -15,7 +15,7 @@ const ITEMS = [
 export default function More() {
   return (
     <SafeAreaView style={s.screen} edges={['top']}>
-      <ScrollView contentInsetAdjustmentBehavior="automatic" contentContainerStyle={s.content}>
+      <ScrollView contentInsetAdjustmentBehavior="automatic" contentContainerStyle={[s.content, readable]}>
         <Text style={s.h1}>More</Text>
         <View style={[card, s.list]}>
           {ITEMS.map(([href, label, Icon], i) => (

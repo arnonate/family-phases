@@ -12,3 +12,11 @@ export const card = {
   backgroundColor: C.card, borderRadius: 14, padding: 16,
   shadowColor: C.navy, shadowOpacity: 0.07, shadowRadius: 10, shadowOffset: { width: 0, height: 3 },
 };
+
+// Content column on wide screens (iPad): centered and capped so text and
+// forms stay a readable width. On a phone it's just the full width.
+export const readable = { width: '100%', maxWidth: 720, alignSelf: 'center' };
+
+// Page width for the tabs that go side by side on iPad, so they don't
+// sprawl across a 13" screen.
+export const page = { width: '100%', maxWidth: 1200, alignSelf: 'center' };

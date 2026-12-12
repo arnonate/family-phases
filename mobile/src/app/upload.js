@@ -10,7 +10,7 @@ import { supabase } from '@/lib/supabase';
 import { ArrChips, Button } from '@/components/ui';
 import { Toggle, f } from '@/components/activities';
 import { CATS, MAX_BYTES, baseName, fmtSize } from '@/components/files';
-import { card } from '@/lib/theme';
+import { card, readable } from '@/lib/theme';
 import { mySide } from '@shared/arrangements';
 
 const MIME_BY_EXT = {
@@ -123,7 +123,7 @@ export default function Upload() {
   }
 
   return (
-    <ScrollView contentContainerStyle={f.content} automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled">
+    <ScrollView contentContainerStyle={[f.content, readable]} automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled">
       <ArrChips arrangements={uploadable} value={arr.id} onChange={id => { setArrId(id); setChildId(''); }} />
       <View style={[card, { gap: 8 }]}>
         <Text style={f.label}>File</Text>

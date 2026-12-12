@@ -5,7 +5,7 @@ import { useStore } from '@/lib/store';
 import { supabase } from '@/lib/supabase';
 import { emailMessage } from '@/lib/api';
 import { ArrChips, Button } from '@/components/ui';
-import { C, card } from '@/lib/theme';
+import { C, card, readable } from '@/lib/theme';
 import { mySide } from '@shared/arrangements';
 
 export default function NewPost() {
@@ -31,7 +31,7 @@ export default function NewPost() {
   }
 
   return (
-    <ScrollView contentContainerStyle={s.content} automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled">
+    <ScrollView contentContainerStyle={[s.content, readable]} automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled">
       <ArrChips arrangements={mine} value={arrId} onChange={setArrId} />
       <View style={[card, { gap: 8 }]}>
         <Text style={s.label}>Title</Text>

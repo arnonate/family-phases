@@ -9,7 +9,8 @@ import { useStore } from '@/lib/store';
 import { supabase } from '@/lib/supabase';
 import { ArrChips, Button, Pager, clampPage, confirm } from '@/components/ui';
 import { Chip, ExpenseRow, PaymentRow, ledgerCsv, ledgerTitle } from '@/components/expenses';
-import { C, card } from '@/lib/theme';
+import { C, card, page } from '@/lib/theme';
+import { useWide } from '@/lib/layout';
 import { todayStr, money, balance, expenseSplit } from '@shared/custody';
 import { sideName, mySide, arrName } from '@shared/arrangements';
 
@@ -36,6 +37,7 @@ function askDispute() {
 
 export default function Expenses() {
   const { loading, me, arrangements, refresh } = useStore();
+  const wide = useWide();
   const [sel, setSel] = useState(null);
   const [monthFilter, setMonthFilter] = useState('all');
   const [expPage, setExpPage] = useState(0);
@@ -110,7 +112,7 @@ export default function Expenses() {
 
   return (
     <SafeAreaView style={s.screen} edges={['top']}>
-    <ScrollView contentInsetAdjustmentBehavior="automatic" contentContainerStyle={s.content}
+    <ScrollView contentInsetAdjustmentBehavior="automatic" contentContainerStyle={[s.content, page]}
       refreshControl={<RefreshControl refreshing={loading} onRefresh={refresh} />}>
       <Text style={s.h1}>Expenses</Text>
       <ArrChips arrangements={arrangements} value={arr.id}
@@ -142,14 +144,17 @@ export default function Expenses() {
         </View>
       )}
 
-      <View style={card}>
+      {/* Wide: balance and this month's numbers in one row. Phone: balance on
+          top, the other two side by side under it. */}
+      <View style={wide ? s.statRow : s.stack}>
+      <View style={[card, wide && s.half]}>
         <Text style={s.h2}>Balance</Text>
         <Text style={[s.stat, !settled && { color: bal > 0 ? C.red : C.green }]}>{money(Math.abs(bal))}</Text>
         <Text style={s.small}>{settled ? 'All settled up'
           : bal > 0 ? `${sideName(arr, 'h')} owes ${sideName(arr, 'c')}`
           : `${sideName(arr, 'c')} owes ${sideName(arr, 'h')}`}</Text>
       </View>
-      <View style={s.statRow}>
+      <View style={[s.statRow, wide && { flex: 2 }]}>
         <View style={[card, s.half]}>
           <Text style={s.h2}>This month</Text>
           <Text style={s.statSm}>{money(mTot)}</Text>
@@ -161,8 +166,10 @@ export default function Expenses() {
           <Text style={s.small}>{arr.split_pct}% default split</Text>
         </View>
       </View>
+      </View>
 
-      <View style={card}>
+      <View style={wide ? s.cols : s.stack}>
+      <View style={[card, wide && s.colMain]}>
         <View style={s.head}>
           <Text style={s.h2}>Expenses</Text>
           {side && <Button small title="+ Add" onPress={() => router.push({ pathname: '/new-expense', params: { arr: arr.id } })} />}
@@ -183,7 +190,7 @@ export default function Expenses() {
         )}
       </View>
 
-      <View style={card}>
+      <View style={[card, wide && s.colSide]}>
         <View style={s.head}>
           <Text style={s.h2}>Payments</Text>
           {side && <Button small title="+ Record" onPress={() => router.push({ pathname: '/settle', params: { arr: arr.id } })} />}
@@ -191,6 +198,7 @@ export default function Expenses() {
         {arr.settlements.length === 0 && <Text style={[s.muted, { marginTop: 8 }]}>No payments recorded yet.</Text>}
         {payRows.map(p => <PaymentRow key={p.id} p={p} arr={arr} me={me} covered={covered(p)} onDelete={removeSettle} />)}
         <Pager page={pPage} setPage={setPayPage} total={arr.settlements.length} size={PAGE} />
+      </View>
       </View>
     </ScrollView>
     </SafeAreaView>
@@ -208,6 +216,10 @@ const s = StyleSheet.create({
   statSm: { fontSize: 22, fontWeight: '800', color: C.ink, marginTop: 4 },
   statRow: { flexDirection: 'row', gap: 14 },
   half: { flex: 1 },
+  stack: { gap: 14 },
+  cols: { flexDirection: 'row', gap: 14, alignItems: 'flex-start' },
+  colMain: { flex: 3 },
+  colSide: { flex: 2 },
   small: { fontSize: 13, color: C.muted, marginTop: 2 },
   muted: { fontSize: 14, color: C.muted },
   months: { gap: 6, paddingVertical: 4, marginBottom: 4 },

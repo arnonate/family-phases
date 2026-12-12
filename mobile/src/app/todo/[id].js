@@ -5,7 +5,7 @@ import { useStore } from '@/lib/store';
 import { supabase } from '@/lib/supabase';
 import { Button, Thread, confirm } from '@/components/ui';
 import { todoMeta } from '@/components/todos';
-import { C, card } from '@/lib/theme';
+import { C, card, readable } from '@/lib/theme';
 import { todayStr } from '@shared/custody';
 import { mySide, arrName } from '@shared/arrangements';
 
@@ -46,7 +46,7 @@ export default function TodoScreen() {
           </Pressable>
         ) : undefined,
       }} />
-      <ScrollView contentContainerStyle={s.content} automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled">
+      <ScrollView contentContainerStyle={[s.content, readable]} automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled">
         <View style={[card, { gap: 6 }]}>
           <Text style={[s.title, t.done && s.done]}>{t.title}</Text>
           {!!text && <Text style={[s.meta, overdue && s.overdue]}>{text}</Text>}
