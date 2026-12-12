@@ -24,7 +24,7 @@ jobs:
           NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
           NEXT_PUBLIC_SUPABASE_ANON_KEY: ci-placeholder
 
-  mobile-lint:
+  mobile:
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -39,3 +39,5 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - name: Lint
         run: npm run lint
+      - name: Tests
+        run: npm test -- --ci

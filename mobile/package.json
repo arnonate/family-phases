@@ -5,6 +5,7 @@
   "dependencies": {
     "@react-native-community/datetimepicker": "9.2.1",
     "@supabase/supabase-js": "^2.120.0",
+    "@testing-library/react-native": "^14.1.1",
     "expo": "~58.1.2",
     "expo-constants": "~58.0.16",
     "expo-crypto": "~58.0.9",
@@ -19,6 +20,8 @@
     "expo-sqlite": "~58.0.18",
     "expo-status-bar": "~58.0.6",
     "expo-web-browser": "~58.1.0",
+    "jest": "~30.5.2",
+    "jest-expo": "~58.0.16",
     "lucide-react-native": "^1.89.0",
     "react": "19.3.0",
     "react-dom": "19.3.0",
@@ -32,11 +35,30 @@
     "android": "expo run:android",
     "ios": "expo run:ios",
     "web": "expo start --web",
-    "lint": "expo lint"
+    "lint": "expo lint",
+    "test": "jest"
   },
   "private": true,
   "devDependencies": {
     "eslint": "^9.39.5",
     "eslint-config-expo": "~58.0.4"
+  },
+  "jest": {
+    "preset": "jest-expo",
+    "roots": [
+      "<rootDir>/__tests__"
+    ],
+    "testMatch": [
+      "**/*.test.js"
+    ],
+    "moduleNameMapper": {
+      "^@/(.*)$": "<rootDir>/src/$1",
+      "^@shared/(.*)$": "<rootDir>/../lib/$1",
+      "^lucide-react-native$": "<rootDir>/node_modules/lucide-react-native/dist/cjs/lucide-react-native.js"
+    },
+    "setupFilesAfterEnv": [
+      "<rootDir>/__tests__/support/setup.js"
+    ],
+    "clearMocks": true
   }
 }
