@@ -57,6 +57,25 @@ export function ArrChips({ arrangements, value, onChange, withAll = false }) {
   );
 }
 
+// ‹ Prev · "1–10 of 42" · Next ›, like the web's Pager. Hidden when
+// everything fits on one page.
+export function Pager({ page, setPage, total, size, style }) {
+  if (total <= size) return null;
+  const last = Math.ceil(total / size) - 1;
+  return (
+    <View style={[s.pager, style]}>
+      <Button small tone="subtle" title="‹ Prev" disabled={page === 0} onPress={() => setPage(page - 1)} />
+      <Text style={s.pagerText}>{page * size + 1}–{Math.min(total, (page + 1) * size)} of {total}</Text>
+      <Button small tone="subtle" title="Next ›" disabled={page >= last} onPress={() => setPage(page + 1)} />
+    </View>
+  );
+}
+
+// Clamp so a deletion can't strand the view past the last page.
+export function clampPage(page, total, size) {
+  return Math.min(page, Math.max(0, Math.ceil(total / size) - 1));
+}
+
 export function confirm(title, message, confirmLabel = 'Delete') {
   return new Promise(resolve => Alert.alert(title, message, [
     { text: 'Cancel', style: 'cancel', onPress: () => resolve(false) },
@@ -166,6 +185,8 @@ function PickerField({ mode, value, onChange, optional, addLabel, toDate, fromDa
 }
 
 const s = StyleSheet.create({
+  pager: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10, marginTop: 10 },
+  pagerText: { fontSize: 13, color: C.muted, fontVariant: ['tabular-nums'] },
   addField: { alignSelf: 'flex-start', borderWidth: 1, borderColor: C.line, backgroundColor: '#fff', borderRadius: 10, paddingVertical: 9, paddingHorizontal: 14 },
   addFieldText: { fontSize: 15, color: C.slateBlue, fontWeight: '600' },
   pickerRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },

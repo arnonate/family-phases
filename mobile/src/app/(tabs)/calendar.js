@@ -2,16 +2,23 @@ import { useState } from 'react';
 import { Alert, Platform, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
-import { ArrowLeftRight, ChevronLeft, ChevronRight, MessageCircle } from 'lucide-react-native';
+import { ArrowLeftRight, ChevronLeft, ChevronRight, LayoutGrid, List, MessageCircle } from 'lucide-react-native';
 import { useStore } from '@/lib/store';
 import { supabase } from '@/lib/supabase';
 import Moon from '@/components/Moon';
 import { ArrChips, Button, Pill, confirm } from '@/components/ui';
+import { DayRow } from '@/components/days';
 import { C, card } from '@/lib/theme';
 import { ds, todayStr, addDays, fmt, custodyFor, daySummary, isTransfer } from '@shared/custody';
 import { sideName, mySide, kidName } from '@shared/arrangements';
 
 const DOW = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
+
+// Grid or list, remembered like the web's fp_calview
+const VIEW_KEY = 'fp_calview';
+function savedView() {
+  try { return localStorage.getItem(VIEW_KEY) === 'list' ? 'list' : 'grid'; } catch { return 'grid'; }
+}
 
 export default function CalendarScreen() {
   const store = useStore();
@@ -20,6 +27,8 @@ export default function CalendarScreen() {
   const now = new Date();
   const [ym, setYm] = useState([now.getFullYear(), now.getMonth()]);
   const [showAllDevs, setShowAllDevs] = useState(false);
+  const [view, setView] = useState(savedView);
+  function switchView(v) { setView(v); try { localStorage.setItem(VIEW_KEY, v); } catch {} }
 
   if (!me) return null;
   if (!arrangements.length) {
@@ -83,8 +92,14 @@ export default function CalendarScreen() {
         refreshControl={<RefreshControl refreshing={loading} onRefresh={refresh} />}>
         <View style={s.titleRow}>
           <Text style={s.h1}>Calendar</Text>
-          {!readOnly && <Button small title="+ Propose change"
-            onPress={() => router.push({ pathname: '/propose', params: { date: tod, arr: active?.id || '' } })} />}
+          <View style={s.row}>
+            <View style={s.toggle}>
+              <ToggleBtn on={view === 'grid'} label="Month grid" onPress={() => switchView('grid')} Icon={LayoutGrid} />
+              <ToggleBtn on={view === 'list'} label="List view" onPress={() => switchView('list')} Icon={List} />
+            </View>
+            {!readOnly && <Button small title="+ Propose change"
+              onPress={() => router.push({ pathname: '/propose', params: { date: tod, arr: active?.id || '' } })} />}
+          </View>
         </View>
         <ArrChips arrangements={arrangements} value={sel} onChange={setSel} withAll />
 
@@ -137,6 +152,7 @@ export default function CalendarScreen() {
               </Pressable>
             </View>
           </View>
+          {view === 'grid' ? <>
           <View style={s.grid}>
             {DOW.map((d, i) => <Text key={i} style={s.dow}>{d}</Text>)}
             {cells.map(c => {
@@ -166,6 +182,15 @@ export default function CalendarScreen() {
             <View style={s.row}><ArrowLeftRight size={12} strokeWidth={2.5} color={C.slateBlue} /><Text style={s.small}>Switch</Text></View>
             <View style={s.row}><MessageCircle size={11} strokeWidth={2.5} color={C.slateBlue} /><Text style={s.small}>Comments</Text></View>
           </View>
+          </> : (
+            <View>
+              {[...Array(new Date(y, m + 1, 0).getDate())].map((_, i) => {
+                const d = ds(new Date(y, m, i + 1));
+                return <DayRow key={d} date={d} arrangements={shown} today={d === tod} rule={i > 0}
+                  onPress={() => router.push({ pathname: '/day/[date]', params: { date: d, arr: sel } })} />;
+              })}
+            </View>
+          )}
         </View>
 
         <View style={card}>
@@ -213,6 +238,15 @@ function declineReason(who) {
   return confirm('Decline this proposal?', msg, 'Decline').then(ok => (ok ? null : false));
 }
 
+function ToggleBtn({ on, label, onPress, Icon }) {
+  return (
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label}
+      accessibilityState={{ selected: on }} hitSlop={4} style={[s.toggleBtn, on && s.toggleOn]}>
+      <Icon size={16} color={on ? C.midNavy : C.muted} />
+    </Pressable>
+  );
+}
+
 function Legend({ color, label }) {
   return (
     <View style={s.row}>
@@ -246,6 +280,9 @@ const s = StyleSheet.create({
   today: { borderWidth: 2, borderColor: C.midNavy },
   dnum: { fontSize: 13.5, fontWeight: '700', color: C.ink },
   flags: { flexDirection: 'row', gap: 3, height: 12, alignItems: 'center' },
+  toggle: { flexDirection: 'row', backgroundColor: C.line, borderRadius: 8, padding: 2 },
+  toggleBtn: { paddingHorizontal: 9, paddingVertical: 5, borderRadius: 6 },
+  toggleOn: { backgroundColor: '#fff' },
   legend: { flexDirection: 'row', flexWrap: 'wrap', gap: 12, marginTop: 12 },
   swatch: { width: 12, height: 12, borderRadius: 3 },
   devRow: { paddingVertical: 10, gap: 5 },

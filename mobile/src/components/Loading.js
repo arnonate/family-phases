@@ -27,13 +27,17 @@ export default function Loading() {
   );
 }
 
-// Fades its children in on mount, so content replaces Loading smoothly.
-export function FadeIn({ children }) {
-  const opacity = useRef(new Animated.Value(0)).current;
+// A paper-colored cover that fades away on mount, so content replaces
+// Loading smoothly. It sits on top rather than fading the content itself:
+// animating a parent's opacity stops iOS from drawing the glass tab bar.
+export function FadeCover() {
+  const [opacity] = useState(() => new Animated.Value(1));
+  const [done, setDone] = useState(false);
   useEffect(() => {
-    Animated.timing(opacity, { toValue: 1, duration: 220, useNativeDriver: true }).start();
+    Animated.timing(opacity, { toValue: 0, duration: 220, useNativeDriver: true }).start(() => setDone(true));
   }, [opacity]);
-  return <Animated.View style={{ flex: 1, opacity }}>{children}</Animated.View>;
+  if (done) return null;
+  return <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: C.paper, opacity }]} />;
 }
 
 const s = StyleSheet.create({

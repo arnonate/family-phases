@@ -1,16 +1,16 @@
 import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
-import { ArrowLeftRight, Bell, Check, ChevronRight } from 'lucide-react-native';
+import { Bell, Check, ChevronRight } from 'lucide-react-native';
 import { useStore } from '@/lib/store';
 import Moon, { phaseLabel } from '@/components/Moon';
-import { Pill } from '@/components/ui';
+import { DayRow } from '@/components/days';
 import { supabase } from '@/lib/supabase';
 import { C, card } from '@/lib/theme';
 import {
-  todayStr, addDays, pd, fmt, fmtTime, money, balance, daySummary, custodyFor, isTransfer, nextTransfer, activityOn,
+  todayStr, addDays, fmt, money, balance, custodyFor, nextTransfer,
 } from '@shared/custody';
-import { sideName, kidName, arrName, mySide } from '@shared/arrangements';
+import { sideName, arrName, mySide } from '@shared/arrangements';
 
 export default function Today() {
   const { loading, error, me, arrangements, notifications, refresh } = useStore();
@@ -159,39 +159,7 @@ function ParentToday({ arrangements, me, tod, refresh }) {
         <Text style={s.h2}>Week at a glance</Text>
         {[...Array(7)].map((_, i) => {
           const d = addDays(tod, i);
-          return (
-            <View key={d} style={[s.weekRow, i > 0 && s.weekRule]}>
-              <View style={s.weekDate}>
-                <Text style={s.weekDay}>{i === 0 ? 'Today' : pd(d).toLocaleDateString(undefined, { weekday: 'short' })}</Text>
-                <Text style={s.small}>{pd(d).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}</Text>
-              </View>
-              <View style={{ flex: 1, gap: 6 }}>
-                {arrangements.map(a => {
-                  const w = daySummary(a.schedule, a.deviations, a.children, d);
-                  const acts = (a.activities || []).filter(act => activityOn(act, d));
-                  return (
-                    <View key={a.id} style={{ gap: 3 }}>
-                      <View style={[s.row, { gap: 6 }]}>
-                        {arrangements.length > 1 && <Text style={s.small}>{arrName(a)}</Text>}
-                        <Pill side={w}>{w ? (w === 'mix' ? 'Split' : sideName(a, w)) : '—'}</Pill>
-                        {isTransfer(a.schedule, a.deviations, a.children, d) &&
-                          <ArrowLeftRight size={12} strokeWidth={2.5} color={C.slateBlue} />}
-                      </View>
-                      {acts.map(act => (
-                        <Text key={act.id} style={s.act}>
-                          {act.time ? <Text style={s.b}>{fmtTime(act.time)} </Text> : null}
-                          {act.name}
-                          {act.child_ids?.length > 0 && (
-                            <Text style={s.mutedInline}> — {act.child_ids.map(id => kidName(a, id)).join(', ')}</Text>
-                          )}
-                        </Text>
-                      ))}
-                    </View>
-                  );
-                })}
-              </View>
-            </View>
-          );
+          return <DayRow key={d} date={d} arrangements={arrangements} label={i === 0 ? 'Today' : null} rule={i > 0} />;
         })}
       </View>
 
@@ -252,15 +220,10 @@ const s = StyleSheet.create({
   phase: { fontSize: 17, fontWeight: '700', color: C.ink, marginBottom: 2 },
   stat: { fontSize: 22, fontWeight: '800', color: C.navy },
   muted: { fontSize: 14, color: C.muted },
-  mutedInline: { color: C.muted },
   small: { fontSize: 12.5, color: C.muted },
   error: { fontSize: 14, color: C.red },
   b: { fontWeight: '700' },
-  weekRow: { flexDirection: 'row', paddingVertical: 9, gap: 12 },
   weekRule: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: C.line },
-  weekDate: { width: 56 },
-  weekDay: { fontSize: 14, fontWeight: '700', color: C.ink },
-  act: { fontSize: 13.5, color: C.ink },
   sub: { fontSize: 13, color: C.slateBlue, fontWeight: '600', marginBottom: 6 },
   title: { fontSize: 15, fontWeight: '600', color: C.ink },
   linkRow: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 9 },
