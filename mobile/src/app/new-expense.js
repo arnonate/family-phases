@@ -1,14 +1,15 @@
 import { useState } from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Alert, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import * as ImagePicker from 'expo-image-picker';
 import * as DocumentPicker from 'expo-document-picker';
 import { Camera, FileText, Image as ImageIcon, X } from 'lucide-react-native';
 import { useStore } from '@/lib/store';
 import { supabase } from '@/lib/supabase';
-import { Button, DateField } from '@/components/ui';
+import { DateField } from '@/components/ui';
 import { Chip } from '@/components/expenses';
-import { C, card, readable } from '@/lib/theme';
+import { Sheet } from '@/components/sheet';
+import { C, card, T } from '@/lib/theme';
 import { todayStr, money, CATS } from '@shared/custody';
 import { sideName, mySide, bothSidesJoined } from '@shared/arrangements';
 
@@ -103,7 +104,7 @@ export default function NewExpense() {
 
   const payer = sideName(arr, paidBy);
   return (
-    <ScrollView contentContainerStyle={[s.content, readable]} automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled">
+    <Sheet title="Add expense" submit={{ title: busy ? 'Saving…' : needsApproval ? 'Submit' : 'Save', busy, onPress: submit }}>
       <View style={[card, s.gap]}>
         <View style={s.fieldRow}>
           <Text style={s.label}>Date</Text>
@@ -182,9 +183,7 @@ export default function NewExpense() {
           {needsApproval && <> This is over {money(Number(arr.approval_threshold))}, so it needs the other parent&apos;s approval before it counts toward the balance.</>}
         </Text>
       </View>
-
-      <Button title={busy ? 'Saving…' : needsApproval ? 'Submit for approval' : 'Save'} disabled={busy} onPress={submit} />
-    </ScrollView>
+    </Sheet>
   );
 }
 
@@ -198,20 +197,19 @@ function PickBtn({ Icon, label, onPress }) {
 }
 
 const s = StyleSheet.create({
-  content: { padding: 16, gap: 14, paddingBottom: 40 },
   gap: { gap: 10 },
   mt: { marginTop: 6 },
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   fieldRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
-  label: { fontSize: 13, fontWeight: '700', color: C.muted },
-  muted: { fontSize: 13.5, color: C.muted, lineHeight: 19 },
-  b: { fontWeight: '800', color: C.ink },
+  label: { ...T.label, color: C.muted },
+  muted: { ...T.meta, color: C.muted },
+  b: { fontWeight: '700', color: C.ink },
   unit: { flexDirection: 'row', alignItems: 'center', gap: 6, borderWidth: 1, borderColor: C.line, borderRadius: 10, backgroundColor: '#fff', paddingHorizontal: 12 },
-  unitText: { fontSize: 16, color: C.muted, fontWeight: '600' },
-  amountInput: { minWidth: 90, paddingVertical: 9, fontSize: 17, color: C.ink, textAlign: 'right' },
-  input: { borderWidth: 1, borderColor: C.line, borderRadius: 10, padding: 12, fontSize: 15.5, color: C.ink, backgroundColor: '#fff' },
+  unitText: { ...T.h2, color: C.muted },
+  amountInput: { ...T.h2, fontWeight: '600', color: C.ink, minWidth: 90, paddingVertical: 9, textAlign: 'right' },
+  input: { ...T.input, color: C.ink, borderWidth: 1, borderColor: C.line, borderRadius: 10, padding: 12, backgroundColor: '#fff' },
   fileRow: { flexDirection: 'row', alignItems: 'center', gap: 10, borderWidth: 1, borderColor: C.line, borderRadius: 10, padding: 12, backgroundColor: C.meSofter },
-  fileName: { flex: 1, fontSize: 14.5, color: C.ink },
+  fileName: { ...T.body, color: C.ink, flex: 1 },
   pick: { flexDirection: 'row', alignItems: 'center', gap: 6, borderWidth: 1, borderColor: C.line, borderRadius: 10, paddingVertical: 9, paddingHorizontal: 12, backgroundColor: '#fff' },
-  pickText: { fontSize: 14.5, fontWeight: '600', color: C.midNavy },
+  pickText: { ...T.control, color: C.slateBlue },
 });

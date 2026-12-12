@@ -1,10 +1,11 @@
 import { useState } from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Alert, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useStore } from '@/lib/store';
 import { supabase } from '@/lib/supabase';
-import { ArrChips, Button, DateField } from '@/components/ui';
-import { C, card, readable } from '@/lib/theme';
+import { ArrChips, DateField } from '@/components/ui';
+import { Sheet } from '@/components/sheet';
+import { C, card, T } from '@/lib/theme';
 import { todayStr } from '@shared/custody';
 import { sideName, mySide, bothSidesJoined } from '@shared/arrangements';
 
@@ -46,7 +47,7 @@ export default function Propose() {
   }
 
   return (
-    <ScrollView contentContainerStyle={[s.content, readable]} automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled">
+    <Sheet title="Propose a change" submit={{ title: busy ? 'Saving…' : needsApproval ? 'Send' : 'Save', busy, onPress: submit }}>
       <Text style={s.muted}>
         {needsApproval
           ? `${other} gets this for approval before it shows on the calendar.`
@@ -85,9 +86,7 @@ export default function Propose() {
         <TextInput style={s.input} value={note} onChangeText={setNote} placeholder="e.g. Spring break swap"
           placeholderTextColor="#9aa3b2" multiline />
       </View>
-
-      <Button title={busy ? 'Saving…' : needsApproval ? 'Send proposal' : 'Save'} disabled={busy} onPress={submit} />
-    </ScrollView>
+    </Sheet>
   );
 }
 
@@ -100,13 +99,12 @@ function Toggle({ on, onPress, label }) {
 }
 
 const s = StyleSheet.create({
-  content: { padding: 16, gap: 14, paddingBottom: 40 },
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  label: { fontSize: 13, fontWeight: '700', color: C.muted },
-  muted: { fontSize: 14, color: C.muted, lineHeight: 20 },
+  label: { ...T.label, color: C.muted },
+  muted: { ...T.body, color: C.muted },
   stepRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   toggle: { borderWidth: 1, borderColor: C.line, borderRadius: 999, paddingHorizontal: 14, paddingVertical: 8, backgroundColor: '#fff' },
   toggleOn: { backgroundColor: C.midNavy, borderColor: C.midNavy },
-  toggleText: { fontSize: 14.5, fontWeight: '600', color: C.ink },
-  input: { borderWidth: 1, borderColor: C.line, borderRadius: 10, padding: 12, fontSize: 15.5, color: C.ink, minHeight: 70, backgroundColor: '#fff' },
+  toggleText: { ...T.control, color: C.ink },
+  input: { ...T.input, color: C.ink, borderWidth: 1, borderColor: C.line, borderRadius: 10, padding: 12, minHeight: 70, backgroundColor: '#fff' },
 });

@@ -20,3 +20,22 @@ export const readable = { width: '100%', maxWidth: 720, alignSelf: 'center' };
 // Page width for the tabs that go side by side on iPad, so they don't
 // sprawl across a 13" screen.
 export const page = { width: '100%', maxWidth: 1200, alignSelf: 'center' };
+
+// Type scale. Every text style in the app is one of these, plus a color from
+// C (ink, muted, slateBlue for actions, red/green for money and errors).
+export const T = {
+  stat: { fontSize: 28, fontWeight: '800', letterSpacing: -0.5 }, // the balance
+  statSm: { fontSize: 22, fontWeight: '800', letterSpacing: -0.3 }, // other figures
+  h1: { fontSize: 24, fontWeight: '800', letterSpacing: -0.4 }, // screen titles
+  h2: { fontSize: 17, fontWeight: '700' }, // card, sheet and conversation titles
+  title: { fontSize: 15, fontWeight: '600' }, // list row titles
+  button: { fontSize: 15, fontWeight: '700' },
+  body: { fontSize: 15, lineHeight: 21 },
+  input: { fontSize: 15 }, // body without line height, which misaligns TextInput
+  control: { fontSize: 14, fontWeight: '600' }, // chips, toggles, small buttons, links
+  meta: { fontSize: 13, lineHeight: 18 }, // secondary lines, dates, hints
+  label: { fontSize: 13, fontWeight: '600' }, // form labels, units, counts
+  tag: { fontSize: 12, fontWeight: '700' }, // pills and tags
+  eyebrow: { fontSize: 12, fontWeight: '700', letterSpacing: 0.6, textTransform: 'uppercase' }, // section headers
+  tiny: { fontSize: 11, fontWeight: '700' }, // badges, calendar cells
+};

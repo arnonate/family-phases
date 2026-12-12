@@ -5,7 +5,7 @@ import { useStore } from '@/lib/store';
 import { supabase } from '@/lib/supabase';
 import Moon, { phaseLabel } from '@/components/Moon';
 import { ArrChips, Button, Pill, Thread } from '@/components/ui';
-import { C, card, readable } from '@/lib/theme';
+import { C, card, readable, T } from '@/lib/theme';
 import { fmt, fmtTime, custodyFor, activityOn } from '@shared/custody';
 import { sideName, mySide, kidName, arrName } from '@shared/arrangements';
 
@@ -113,12 +113,12 @@ export default function Day() {
 const s = StyleSheet.create({
   content: { padding: 16, gap: 14, paddingBottom: 40 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' },
-  h2: { fontSize: 13, fontWeight: '700', color: C.muted, textTransform: 'uppercase', letterSpacing: 0.5 },
-  phase: { fontSize: 17, fontWeight: '700', color: C.ink, marginBottom: 2 },
-  body: { fontSize: 15, color: C.ink },
-  b: { fontSize: 15, fontWeight: '700', color: C.ink },
-  muted: { fontSize: 14, color: C.muted },
-  small: { fontSize: 13, color: C.muted },
+  h2: { ...T.eyebrow, color: C.muted },
+  phase: { ...T.h2, color: C.ink, marginBottom: 2 },
+  body: { ...T.body, color: C.ink },
+  b: { ...T.title, color: C.ink },
+  muted: { ...T.body, color: C.muted },
+  small: { ...T.meta, color: C.muted },
   kid: { flexDirection: 'row', alignItems: 'center', gap: 5 },
   dot: { width: 9, height: 9, borderRadius: 5 },
 });

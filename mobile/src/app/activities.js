@@ -6,7 +6,7 @@ import { useStore } from '@/lib/store';
 import { supabase } from '@/lib/supabase';
 import { ArrChips, Button, confirm } from '@/components/ui';
 import { describeActivity } from '@/components/activities';
-import { C, card, readable } from '@/lib/theme';
+import { C, card, readable, T } from '@/lib/theme';
 import { todayStr } from '@shared/custody';
 import { mySide, kidName, arrName } from '@shared/arrangements';
 
@@ -85,13 +85,13 @@ export default function Activities() {
 
 const s = StyleSheet.create({
   content: { padding: 16, gap: 14, paddingBottom: 40 },
-  empty: { padding: 16, fontSize: 15, color: C.muted },
+  empty: { ...T.body, color: C.muted, padding: 16 },
   head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10, marginBottom: 6 },
-  h2: { flex: 1, fontSize: 17, fontWeight: '800', color: C.navy },
-  muted: { fontSize: 14, color: C.muted, lineHeight: 20 },
-  hint: { fontSize: 13, color: C.muted, lineHeight: 18, paddingHorizontal: 4 },
+  h2: { ...T.h2, color: C.ink, flex: 1 },
+  muted: { ...T.body, color: C.muted },
+  hint: { ...T.meta, color: C.muted, paddingHorizontal: 4 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 11 },
   divider: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: C.line },
-  title: { fontSize: 15.5, fontWeight: '700', color: C.ink },
-  meta: { fontSize: 13.5, color: C.muted, lineHeight: 19 },
+  title: { ...T.title, color: C.ink },
+  meta: { ...T.meta, color: C.muted },
 });

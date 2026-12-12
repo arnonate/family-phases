@@ -3,7 +3,7 @@ import { Info } from 'lucide-react-native';
 import { supabase } from '@/lib/supabase';
 import { APP_URL } from '@/lib/api';
 import { Button } from '@/components/ui';
-import { C, card } from '@/lib/theme';
+import { C, card, T } from '@/lib/theme';
 
 // Form building blocks for Settings and Setup, mirroring the web's
 // .card / .field / UnitInput / <select> patterns.
@@ -109,23 +109,20 @@ export async function sendInviteEmail(email, role) {
 
 export const f = StyleSheet.create({
   sectionHead: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 12 },
-  h2: { fontSize: 17, fontWeight: '800', color: C.navy, flexShrink: 1 },
-  label: { fontSize: 13, fontWeight: '700', color: C.muted },
-  hint: { fontSize: 12.5, color: C.muted, lineHeight: 17 },
-  muted: { fontSize: 14, color: C.muted, lineHeight: 20 },
-  body: { fontSize: 14.5, color: C.ink, lineHeight: 20 },
+  h2: { ...T.h2, color: C.ink, flexShrink: 1 },
+  label: { ...T.label, color: C.muted },
+  hint: { ...T.meta, color: C.muted },
+  muted: { ...T.body, color: C.muted },
+  body: { ...T.body, color: C.ink },
   bold: { fontWeight: '700', color: C.ink },
-  input: {
-    borderWidth: 1, borderColor: C.line, borderRadius: 10, backgroundColor: '#fff',
-    paddingHorizontal: 12, paddingVertical: 11, fontSize: 15.5, color: C.ink,
-  },
+  input: { ...T.input, color: C.ink, borderWidth: 1, borderColor: C.line, borderRadius: 10, backgroundColor: '#fff', paddingHorizontal: 12, paddingVertical: 11 },
   unitWrap: { flexDirection: 'row', alignItems: 'center', borderWidth: 1, borderColor: C.line, borderRadius: 10, backgroundColor: '#fff' },
-  unitInput: { flex: 1, paddingHorizontal: 12, paddingVertical: 11, fontSize: 15.5, color: C.ink },
-  unit: { paddingHorizontal: 12, fontSize: 13.5, fontWeight: '700', color: C.muted },
+  unitInput: { ...T.input, color: C.ink, flex: 1, paddingHorizontal: 12, paddingVertical: 11 },
+  unit: { ...T.label, color: C.muted, paddingHorizontal: 12 },
   choices: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   choice: { borderWidth: 1, borderColor: C.line, borderRadius: 999, paddingHorizontal: 14, paddingVertical: 8, backgroundColor: '#fff' },
   choiceOn: { backgroundColor: C.midNavy, borderColor: C.midNavy },
-  choiceText: { fontSize: 14.5, fontWeight: '600', color: C.ink },
+  choiceText: { ...T.control, color: C.ink },
   choiceTextOn: { color: '#fff' },
   row: { flexDirection: 'row', gap: 10 },
   divider: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: C.line, paddingTop: 12 },

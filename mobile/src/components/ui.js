@@ -4,7 +4,7 @@ import DateTimePicker, { DateTimePickerAndroid } from '@react-native-community/d
 import { SendHorizontal, Trash2, X } from 'lucide-react-native';
 import { arrName } from '@shared/arrangements';
 import { ds, pd, fmt, fmtTime, todayStr } from '@shared/custody';
-import { C } from '@/lib/theme';
+import { C, T } from '@/lib/theme';
 
 export function Button({ title, onPress, disabled, tone = 'primary', small, style }) {
   const t = TONES[tone];
@@ -186,32 +186,29 @@ function PickerField({ mode, value, onChange, optional, addLabel, toDate, fromDa
 
 const s = StyleSheet.create({
   pager: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10, marginTop: 10 },
-  pagerText: { fontSize: 13, color: C.muted, fontVariant: ['tabular-nums'] },
+  pagerText: { ...T.meta, color: C.muted, fontVariant: ['tabular-nums'] },
   addField: { alignSelf: 'flex-start', borderWidth: 1, borderColor: C.line, backgroundColor: '#fff', borderRadius: 10, paddingVertical: 9, paddingHorizontal: 14 },
-  addFieldText: { fontSize: 15, color: C.slateBlue, fontWeight: '600' },
+  addFieldText: { ...T.control, color: C.slateBlue },
   pickerRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   btn: { borderWidth: 1, borderRadius: 10, paddingVertical: 12, paddingHorizontal: 16, alignItems: 'center' },
   btnSmall: { paddingVertical: 6, paddingHorizontal: 12, borderRadius: 8 },
-  btnText: { fontSize: 15.5, fontWeight: '700' },
-  btnTextSmall: { fontSize: 13.5 },
+  btnText: { ...T.button },
+  btnTextSmall: { ...T.control },
   pill: { borderRadius: 999, paddingHorizontal: 9, paddingVertical: 2, alignSelf: 'flex-start' },
-  pillText: { fontSize: 12.5, fontWeight: '700' },
+  pillText: { ...T.tag },
   chips: { gap: 8, paddingVertical: 2 },
   chip: { borderRadius: 999, borderWidth: 1, borderColor: C.line, backgroundColor: '#fff', paddingHorizontal: 14, paddingVertical: 7 },
   chipOn: { backgroundColor: C.midNavy, borderColor: C.midNavy },
-  chipText: { fontSize: 14, fontWeight: '600', color: C.ink },
+  chipText: { ...T.control, color: C.ink },
   chipTextOn: { color: '#fff' },
   comment: { backgroundColor: C.meSofter, borderRadius: 10, padding: 10, gap: 3 },
   cHead: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  cName: { fontWeight: '700', fontSize: 13.5, color: C.ink },
-  cTag: { fontSize: 11.5, color: C.slateBlue, fontWeight: '600' },
-  cWhen: { fontSize: 12, color: C.muted },
-  cBody: { fontSize: 15, color: C.ink, lineHeight: 21 },
-  empty: { fontSize: 13.5, color: C.muted },
+  cName: { ...T.label, color: C.ink },
+  cTag: { ...T.tiny, color: C.slateBlue },
+  cWhen: { ...T.meta, color: C.muted },
+  cBody: { ...T.body, color: C.ink },
+  empty: { ...T.meta, color: C.muted },
   form: { flexDirection: 'row', alignItems: 'flex-end', gap: 8 },
-  input: {
-    flex: 1, borderWidth: 1, borderColor: C.line, borderRadius: 10, backgroundColor: '#fff',
-    paddingHorizontal: 12, paddingTop: 10, paddingBottom: 10, fontSize: 15.5, color: C.ink, maxHeight: 140,
-  },
+  input: { ...T.input, color: C.ink, flex: 1, borderWidth: 1, borderColor: C.line, borderRadius: 10, backgroundColor: '#fff', paddingHorizontal: 12, paddingTop: 10, paddingBottom: 10, maxHeight: 140 },
   send: { backgroundColor: C.midNavy, borderRadius: 10, width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
 });

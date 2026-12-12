@@ -9,7 +9,7 @@ import { useStore } from '@/lib/store';
 import { supabase } from '@/lib/supabase';
 import { ArrChips, Button, Pager, clampPage, confirm } from '@/components/ui';
 import { Chip, ExpenseRow, PaymentRow, ledgerCsv, ledgerTitle } from '@/components/expenses';
-import { C, card, page } from '@/lib/theme';
+import { C, card, page, T } from '@/lib/theme';
 import { useWide } from '@/lib/layout';
 import { todayStr, money, balance, expenseSplit } from '@shared/custody';
 import { sideName, mySide, arrName } from '@shared/arrangements';
@@ -125,7 +125,7 @@ export default function Expenses() {
               <View style={s.bannerRow}>
                 <Banknote size={16} color={C.ink} style={{ marginTop: 2 }} />
                 <Text style={s.bannerText}>
-                  <Text style={{ fontWeight: '800' }}>{money(Number(e.amount))}</Text>
+                  <Text style={{ fontWeight: '700' }}>{money(Number(e.amount))}</Text>
                   {' '}{e.category.toLowerCase()} — {e.description || 'no description'} (paid
                   by {sideName(arr, e.paid_by)}, over the {money(Number(arr.approval_threshold))} threshold
                   {e.split_pct != null && `, custom split ${e.split_pct}/${100 - e.split_pct}`})
@@ -207,24 +207,24 @@ export default function Expenses() {
 
 const s = StyleSheet.create({
   screen: { flex: 1, backgroundColor: C.paper },
-  h1: { fontSize: 24, fontWeight: '800', color: C.navy, letterSpacing: -0.4, marginTop: 4 },
+  h1: { ...T.h1, color: C.ink, marginTop: 4 },
   content: { padding: 16, gap: 14, paddingBottom: 40 },
   row: { flexDirection: 'row', gap: 8 },
   head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 },
-  h2: { fontSize: 13, fontWeight: '800', color: C.muted, textTransform: 'uppercase', letterSpacing: 0.5 },
-  stat: { fontSize: 30, fontWeight: '800', color: C.ink, marginTop: 4 },
-  statSm: { fontSize: 22, fontWeight: '800', color: C.ink, marginTop: 4 },
+  h2: { ...T.eyebrow, color: C.muted },
+  stat: { ...T.stat, color: C.ink, marginTop: 4 },
+  statSm: { ...T.statSm, color: C.ink, marginTop: 4 },
   statRow: { flexDirection: 'row', gap: 14 },
   half: { flex: 1 },
   stack: { gap: 14 },
   cols: { flexDirection: 'row', gap: 14, alignItems: 'flex-start' },
   colMain: { flex: 3 },
   colSide: { flex: 2 },
-  small: { fontSize: 13, color: C.muted, marginTop: 2 },
-  muted: { fontSize: 14, color: C.muted },
+  small: { ...T.meta, color: C.muted, marginTop: 2 },
+  muted: { ...T.body, color: C.muted },
   months: { gap: 6, paddingVertical: 4, marginBottom: 4 },
   more: { marginTop: 10 },
   banner: { backgroundColor: '#fef3c7', borderRadius: 14, padding: 14, gap: 14 },
   bannerRow: { flexDirection: 'row', gap: 8 },
-  bannerText: { flex: 1, fontSize: 14.5, color: C.ink, lineHeight: 20 },
+  bannerText: { ...T.body, color: C.ink, flex: 1 },
 });

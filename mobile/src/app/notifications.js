@@ -5,7 +5,7 @@ import { supabase } from '@/lib/supabase';
 import { useStore } from '@/lib/store';
 import { notifRoute as route } from '@/lib/push';
 import { when } from '@/components/ui';
-import { C, readable } from '@/lib/theme';
+import { C, readable, T } from '@/lib/theme';
 
 export default function Notifications() {
   const { notifications, refresh } = useStore();
@@ -40,10 +40,10 @@ export default function Notifications() {
 
 const s = StyleSheet.create({
   content: { padding: 16, gap: 8 },
-  muted: { color: C.muted, fontSize: 14.5 },
+  muted: { ...T.body, color: C.muted },
   row: { flexDirection: 'row', gap: 10, backgroundColor: '#fff', borderRadius: 12, padding: 12, borderWidth: 1, borderColor: C.line },
   unread: { backgroundColor: C.meSofter, borderColor: C.paleMoon },
   dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: C.midNavy, marginTop: 6 },
-  msg: { fontSize: 15, color: C.ink, lineHeight: 20 },
-  when: { fontSize: 12.5, color: C.muted, marginTop: 3 },
+  msg: { ...T.body, color: C.ink },
+  when: { ...T.meta, color: C.muted, marginTop: 3 },
 });
