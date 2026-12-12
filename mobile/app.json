@@ -10,6 +10,7 @@
       "supportsTablet": true,
       "bundleIdentifier": "me.natearnold.familyphases",
       "infoPlist": {
+        "CFBundleDisplayName": "Phases",
         "UISupportedInterfaceOrientations~ipad": [
           "UIInterfaceOrientationPortrait",
           "UIInterfaceOrientationPortraitUpsideDown",
