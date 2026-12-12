@@ -9,7 +9,7 @@ import { C, T } from '@/lib/theme';
 export function Button({ title, onPress, disabled, tone = 'primary', small, style }) {
   const t = TONES[tone];
   return (
-    <Pressable onPress={onPress} disabled={disabled}
+    <Pressable onPress={onPress} disabled={disabled} accessibilityRole="button"
       style={({ pressed }) => [s.btn, small && s.btnSmall, { backgroundColor: t.bg, borderColor: t.border },
         disabled && { opacity: 0.5 }, pressed && { opacity: 0.8 }, style]}>
       <Text style={[s.btnText, small && s.btnTextSmall, { color: t.fg }]}>{title}</Text>
@@ -49,6 +49,7 @@ export function ArrChips({ arrangements, value, onChange, withAll = false }) {
     <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.chips}>
       {opts.map(o => (
         <Pressable key={o.id} onPress={() => onChange(o.id)}
+          accessibilityRole="button" accessibilityState={{ selected: value === o.id }}
           style={[s.chip, value === o.id && s.chipOn]}>
           <Text style={[s.chipText, value === o.id && s.chipTextOn]}>{o.label}</Text>
         </Pressable>

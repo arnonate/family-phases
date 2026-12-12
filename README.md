@@ -57,6 +57,8 @@ Settings → People & invites. Enter the person's email; when they sign in with 
 
 `npm test` runs the fast suite (no network): custody/balance/activity math, display-name rules, and page-level integration tests that render the dashboard, shell, and calendar against a faked Supabase. CI (GitHub Actions) runs the same suite plus a production build on every push.
 
+`cd mobile && npm test` runs the mobile app's suite with Jest. It covers the app's own logic (ledger CSV, to-do and activity wording, paging) and renders the Today, Messages and Expenses screens and the new to-do and conversation sheets against a fake Supabase, on phone and iPad widths. The navigation router is mocked, so tests check where a screen navigates rather than rendering the destination. CI runs it alongside the mobile linter.
+
 `npm run test:rls` is the security suite. It needs live credentials (`SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_ANON_KEY`) and verifies the row-level-security boundaries — outsider isolation, viewer read-only access, comment/expense deletion rules — using throwaway users it creates and deletes itself. It never touches existing family data, but run it after any schema or policy change.
 
 ## Things to know
