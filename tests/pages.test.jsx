@@ -12,7 +12,7 @@ vi.mock('next/link', () => ({
   default: ({ href, children, ...props }) => <a href={href} {...props}>{children}</a>,
 }));
 
-import { StoreProvider } from '@/lib/store';
+import { StoreProvider, useStore } from '@/lib/store';
 import Shell from '@/components/Shell';
 import Dashboard from '@/app/(app)/dashboard/page';
 import CalendarPage from '@/app/(app)/calendar/page';
@@ -23,9 +23,16 @@ import MessagesPage from '@/app/(app)/messages/page';
 import ActivitiesPage from '@/app/(app)/activities/page';
 import SettingsPage from '@/app/(app)/settings/page';
 
+// Pages mount only once the store has loaded, as they do under Shell.
+// Mounting them earlier lets a test catch a render the app never shows,
+// such as a page that picks its arrangement before any exist.
+function Loaded({ children }) {
+  return useStore().loading ? null : children;
+}
+
 function mount(ui, fx) {
   globalThis.__fakeSupa = makeFakeSupa(fx);
-  return render(<StoreProvider>{ui}</StoreProvider>);
+  return render(<StoreProvider><Loaded>{ui}</Loaded></StoreProvider>);
 }
 
 beforeEach(() => localStorage.clear());
