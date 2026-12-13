@@ -22,7 +22,7 @@ export function Toggle({ on, onPress, label, accessibilityLabel, dot }) {
     <Pressable onPress={onPress} accessibilityRole="button" accessibilityState={{ selected: on }}
       accessibilityLabel={accessibilityLabel} style={[f.toggle, on && f.toggleOn]}>
       {dot && <View style={[f.dot, { backgroundColor: dot }]} />}
-      <Text style={[f.toggleText, on && { color: '#fff' }]}>{label}</Text>
+      <Text style={[f.toggleText, on && { color: C.white }]}>{label}</Text>
     </Pressable>
   );
 }
@@ -45,8 +45,8 @@ export const f = StyleSheet.create({
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   label: { ...T.label, color: C.muted },
   hint: { ...T.meta, color: C.muted },
-  input: { ...T.input, color: C.ink, borderWidth: 1, borderColor: C.line, borderRadius: 10, padding: 12, backgroundColor: '#fff' },
-  toggle: { flexDirection: 'row', alignItems: 'center', gap: 6, borderWidth: 1, borderColor: C.line, borderRadius: 999, paddingHorizontal: 14, paddingVertical: 8, backgroundColor: '#fff' },
+  input: { ...T.input, color: C.ink, borderWidth: 1, borderColor: C.line, borderRadius: 10, padding: 12, backgroundColor: C.white },
+  toggle: { flexDirection: 'row', alignItems: 'center', gap: 6, borderWidth: 1, borderColor: C.line, borderRadius: 999, paddingHorizontal: 14, paddingVertical: 8, backgroundColor: C.white },
   toggleOn: { backgroundColor: C.midNavy, borderColor: C.midNavy },
   toggleText: { ...T.control, color: C.ink },
   dot: { width: 9, height: 9, borderRadius: 5 },

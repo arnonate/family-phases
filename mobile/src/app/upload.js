@@ -11,7 +11,7 @@ import { ArrChips, Button } from '@/components/ui';
 import { Toggle, f } from '@/components/activities';
 import { CATS, MAX_BYTES, baseName, fmtSize } from '@/components/files';
 import { Sheet } from '@/components/sheet';
-import { card } from '@/lib/theme';
+import { C, card } from '@/lib/theme';
 import { mySide } from '@shared/arrangements';
 
 const MIME_BY_EXT = {
@@ -144,7 +144,7 @@ export default function Upload() {
           <>
             <Text style={[f.label, { marginTop: 6 }]}>Name</Text>
             <TextInput style={f.input} value={name} onChangeText={setName}
-              placeholder="e.g. Molly — BCBS card (front)" placeholderTextColor="#9aa3b2" />
+              placeholder="e.g. Molly — BCBS card (front)" placeholderTextColor={C.placeholder} />
           </>
         )}
 

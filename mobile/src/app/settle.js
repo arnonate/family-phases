@@ -63,7 +63,7 @@ export default function Settle() {
           <View style={s.unit}>
             <Text style={s.unitText}>$</Text>
             <TextInput style={s.amountInput} value={amount} onChangeText={setAmount} placeholder="0.00"
-              placeholderTextColor="#9aa3b2" keyboardType="decimal-pad" accessibilityLabel="Amount" />
+              placeholderTextColor={C.placeholder} keyboardType="decimal-pad" accessibilityLabel="Amount" />
           </View>
         </View>
         <Text style={[s.label, s.mt]}>Direction</Text>
@@ -73,7 +73,7 @@ export default function Settle() {
         </View>
         <Text style={[s.label, s.mt]}>Note</Text>
         <TextInput style={s.input} value={note} onChangeText={setNote} placeholder="e.g. Venmo, July settle-up"
-          placeholderTextColor="#9aa3b2" />
+          placeholderTextColor={C.placeholder} />
       </View>
 
       {open.length > 0 && (
@@ -99,7 +99,7 @@ export default function Settle() {
 function CheckRow({ on, onPress, children }) {
   return (
     <Pressable onPress={onPress} style={s.check} accessibilityRole="checkbox" accessibilityState={{ checked: on }}>
-      <View style={[s.box, on && s.boxOn]}>{on && <Check size={14} strokeWidth={3} color="#fff" />}</View>
+      <View style={[s.box, on && s.boxOn]}>{on && <Check size={14} strokeWidth={3} color={C.white} />}</View>
       {children}
     </Pressable>
   );
@@ -114,12 +114,12 @@ const s = StyleSheet.create({
   muted: { ...T.meta, color: C.muted },
   b: { fontWeight: '700', color: C.ink },
   amount: { ...T.title, color: C.ink },
-  unit: { flexDirection: 'row', alignItems: 'center', gap: 6, borderWidth: 1, borderColor: C.line, borderRadius: 10, backgroundColor: '#fff', paddingHorizontal: 12 },
+  unit: { flexDirection: 'row', alignItems: 'center', gap: 6, borderWidth: 1, borderColor: C.line, borderRadius: 10, backgroundColor: C.white, paddingHorizontal: 12 },
   unitText: { ...T.h2, color: C.muted },
   amountInput: { ...T.h2, fontWeight: '600', color: C.ink, minWidth: 90, paddingVertical: 9, textAlign: 'right' },
-  input: { ...T.input, color: C.ink, borderWidth: 1, borderColor: C.line, borderRadius: 10, padding: 12, backgroundColor: '#fff' },
+  input: { ...T.input, color: C.ink, borderWidth: 1, borderColor: C.line, borderRadius: 10, padding: 12, backgroundColor: C.white },
   check: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 10, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: C.line },
-  box: { width: 22, height: 22, borderRadius: 6, borderWidth: 1.5, borderColor: C.line, alignItems: 'center', justifyContent: 'center', backgroundColor: '#fff' },
+  box: { width: 22, height: 22, borderRadius: 6, borderWidth: 1.5, borderColor: C.line, alignItems: 'center', justifyContent: 'center', backgroundColor: C.white },
   boxOn: { backgroundColor: C.midNavy, borderColor: C.midNavy },
   coverDate: { ...T.meta, color: C.muted, width: 52 },
   coverDesc: { ...T.body, color: C.ink, flex: 1 },

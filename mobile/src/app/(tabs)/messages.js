@@ -137,7 +137,7 @@ const s = StyleSheet.create({
   h1: { ...T.h1, color: C.ink },
   list: { padding: 16, gap: 10, paddingBottom: 32 },
   row: {
-    flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: '#fff', borderRadius: 12, padding: 14,
+    flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: C.white, borderRadius: 12, padding: 14,
     shadowColor: C.navy, shadowOpacity: 0.06, shadowRadius: 8, shadowOffset: { width: 0, height: 2 },
   },
   rowOn: { borderWidth: 1.5, borderColor: C.midNavy, padding: 12.5 },

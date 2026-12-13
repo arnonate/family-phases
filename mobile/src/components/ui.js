@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import { Alert, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import DateTimePicker, { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
-import { SendHorizontal, Trash2, X } from 'lucide-react-native';
+import { SendHorizontal, X } from 'lucide-react-native';
 import { arrName } from '@shared/arrangements';
 import { ds, pd, fmt, fmtTime, todayStr } from '@shared/custody';
 import { C, T } from '@/lib/theme';
+import { SwipeRow } from '@/components/SwipeRow';
 
 export function Button({ title, onPress, disabled, tone = 'primary', small, style }) {
   const t = TONES[tone];
@@ -17,19 +18,19 @@ export function Button({ title, onPress, disabled, tone = 'primary', small, styl
   );
 }
 const TONES = {
-  primary: { bg: C.midNavy, fg: '#fff', border: C.midNavy },
-  subtle: { bg: '#fff', fg: C.ink, border: C.line },
-  green: { bg: C.green, fg: '#fff', border: C.green },
-  red: { bg: '#fff', fg: C.red, border: C.line },
+  primary: { bg: C.midNavy, fg: C.white, border: C.midNavy },
+  subtle: { bg: C.white, fg: C.ink, border: C.line },
+  green: { bg: C.green, fg: C.white, border: C.green },
+  red: { bg: C.white, fg: C.red, border: C.line },
 };
 
-// Household side = navy, co-parent = orange, split/unknown = neutral (web .pill.h/.c/.cat)
+// Household side = navy, co-parent = clay, split/unknown = neutral (web .pill.h/.c/.cat)
 export function Pill({ side, children }) {
   const tone = side === 'h' ? { bg: C.meSoft, fg: C.midNavy }
-    : side === 'c' ? { bg: C.cpSoft, fg: '#9a5a0c' }
-    : side === 'accepted' ? { bg: '#dcfce7', fg: '#166534' }
-    : side === 'declined' ? { bg: '#fee2e2', fg: '#991b1b' }
-    : side === 'proposed' ? { bg: '#ede9fe', fg: '#5b21b6' }
+    : side === 'c' ? { bg: C.cpSoft, fg: C.cpInk }
+    : side === 'accepted' ? { bg: C.greenSoft, fg: C.green }
+    : side === 'declined' ? { bg: C.redSoft, fg: C.redInk }
+    : side === 'proposed' ? { bg: C.meSofter, fg: C.slateBlue }
     : { bg: C.line, fg: C.muted };
   return (
     <View style={[s.pill, { backgroundColor: tone.bg }]}>
@@ -112,28 +113,23 @@ export function Thread({ comments = [], meId, onPost, onDelete, refresh, emptyTe
   return (
     <View style={{ gap: 10 }}>
       {comments.map(c => (
-        <View key={c.id} style={s.comment}>
+        <SwipeRow key={c.id} onDelete={c.author === meId ? () => del(c) : null} style={s.comment}>
           <View style={s.cHead}>
             <Text style={s.cName}>{c.profiles?.name || c.profiles?.email || 'Someone'}</Text>
             {c.tag && <Text style={s.cTag}>{c.tag}</Text>}
             <Text style={s.cWhen}>{when(c.created_at)}</Text>
-            {c.author === meId && (
-              <Pressable onPress={() => del(c)} hitSlop={10} accessibilityLabel="Delete comment" style={{ marginLeft: 'auto' }}>
-                <Trash2 size={14} color={C.muted} />
-              </Pressable>
-            )}
           </View>
           <Text style={s.cBody}>{c.body}</Text>
-        </View>
+        </SwipeRow>
       ))}
       {!comments.length && <Text style={s.empty}>{emptyText}</Text>}
       {!readOnly && (
         <View style={s.form}>
           <TextInput style={s.input} value={body} onChangeText={setBody} placeholder={placeholder}
-            placeholderTextColor="#9aa3b2" multiline />
+            placeholderTextColor={C.placeholder} multiline />
           <Pressable onPress={post} disabled={busy || !body.trim()} accessibilityLabel="Send"
             style={[s.send, (busy || !body.trim()) && { opacity: 0.4 }]}>
-            <SendHorizontal size={18} color="#fff" />
+            <SendHorizontal size={18} color={C.white} />
           </Pressable>
         </View>
       )}
@@ -188,7 +184,7 @@ function PickerField({ mode, value, onChange, optional, addLabel, toDate, fromDa
 const s = StyleSheet.create({
   pager: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10, marginTop: 10 },
   pagerText: { ...T.meta, color: C.muted, fontVariant: ['tabular-nums'] },
-  addField: { alignSelf: 'flex-start', borderWidth: 1, borderColor: C.line, backgroundColor: '#fff', borderRadius: 10, paddingVertical: 9, paddingHorizontal: 14 },
+  addField: { alignSelf: 'flex-start', borderWidth: 1, borderColor: C.line, backgroundColor: C.white, borderRadius: 10, paddingVertical: 9, paddingHorizontal: 14 },
   addFieldText: { ...T.control, color: C.slateBlue },
   pickerRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   btn: { borderWidth: 1, borderRadius: 10, paddingVertical: 12, paddingHorizontal: 16, alignItems: 'center' },
@@ -198,10 +194,10 @@ const s = StyleSheet.create({
   pill: { borderRadius: 999, paddingHorizontal: 9, paddingVertical: 2, alignSelf: 'flex-start' },
   pillText: { ...T.tag },
   chips: { gap: 8, paddingVertical: 2 },
-  chip: { borderRadius: 999, borderWidth: 1, borderColor: C.line, backgroundColor: '#fff', paddingHorizontal: 14, paddingVertical: 7 },
+  chip: { borderRadius: 999, borderWidth: 1, borderColor: C.line, backgroundColor: C.white, paddingHorizontal: 14, paddingVertical: 7 },
   chipOn: { backgroundColor: C.midNavy, borderColor: C.midNavy },
   chipText: { ...T.control, color: C.ink },
-  chipTextOn: { color: '#fff' },
+  chipTextOn: { color: C.white },
   comment: { backgroundColor: C.meSofter, borderRadius: 10, padding: 10, gap: 3 },
   cHead: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   cName: { ...T.label, color: C.ink },
@@ -210,6 +206,6 @@ const s = StyleSheet.create({
   cBody: { ...T.body, color: C.ink },
   empty: { ...T.meta, color: C.muted },
   form: { flexDirection: 'row', alignItems: 'flex-end', gap: 8 },
-  input: { ...T.input, color: C.ink, flex: 1, borderWidth: 1, borderColor: C.line, borderRadius: 10, backgroundColor: '#fff', paddingHorizontal: 12, paddingTop: 10, paddingBottom: 10, maxHeight: 140 },
+  input: { ...T.input, color: C.ink, flex: 1, borderWidth: 1, borderColor: C.line, borderRadius: 10, backgroundColor: C.white, paddingHorizontal: 12, paddingTop: 10, paddingBottom: 10, maxHeight: 140 },
   send: { backgroundColor: C.midNavy, borderRadius: 10, width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
 });

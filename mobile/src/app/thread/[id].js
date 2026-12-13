@@ -21,7 +21,7 @@ export default function ThreadScreen() {
         headerRight: p.author === me.id ? () => (
           <Pressable onPress={() => removePost(p, refresh, () => router.back())} hitSlop={10}
             accessibilityLabel="Delete conversation">
-            <Trash2 size={19} color={C.red} />
+            <Trash2 size={19} color={C.midNavy} />
           </Pressable>
         ) : undefined,
       }} />

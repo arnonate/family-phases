@@ -8,7 +8,7 @@ import { supabase } from '@/lib/supabase';
 import Moon from '@/components/Moon';
 import { ArrChips, Button, Pill, confirm } from '@/components/ui';
 import { DayRow } from '@/components/days';
-import { C, card, page, T } from '@/lib/theme';
+import { C, card, page, sideTone, T } from '@/lib/theme';
 import { useWide } from '@/lib/layout';
 import { ds, todayStr, addDays, fmt, custodyFor, daySummary, isTransfer } from '@shared/custody';
 import { sideName, mySide, kidName } from '@shared/arrangements';
@@ -159,12 +159,14 @@ export default function CalendarScreen() {
             {DOW.map((d, i) => <Text key={i} style={s.dow}>{d}</Text>)}
             {cells.map(c => {
               const info = cellInfo(c.date);
-              const bg = info.who === 'h' ? C.meSoft : info.who === 'c' ? C.cpSoft : info.who === 'mix' ? '#ede9fe' : '#fff';
+              const isToday = c.date === tod;
               return (
                 <Pressable key={c.date} style={s.cellWrap}
                   onPress={() => router.push({ pathname: '/day/[date]', params: { date: c.date, arr: sel } })}>
-                  <View style={[s.cell, wide && s.cellWide, { backgroundColor: bg }, c.other && { opacity: 0.4 }, c.date === tod && s.today]}>
-                    <Text style={[s.dnum, c.date === tod && { color: C.midNavy }]}>{c.num}</Text>
+                  <View style={[s.cell, wide && s.cellWide, c.other && { opacity: 0.4 }]}>
+                    <View style={[s.dnumWrap, isToday && s.today]}>
+                      <Text style={[s.dnum, isToday && { color: C.white }]}>{c.num}</Text>
+                    </View>
                     {!active && info.who && info.totalKids > 0
                       ? <Moon size={15} frac={info.kidsHome / info.totalKids} />
                       : <View style={{ height: 15 }} />}
@@ -177,15 +179,16 @@ export default function CalendarScreen() {
                       {info.transfer && <ArrowLeftRight size={11} strokeWidth={2.5} color={C.slateBlue} />}
                       {info.comments > 0 && <MessageCircle size={10} strokeWidth={2.5} color={C.slateBlue} />}
                     </View>
+                    <CustodyBar who={info.who} />
                   </View>
                 </Pressable>
               );
             })}
           </View>
           <View style={s.legend}>
-            <Legend color={C.meSoft} label={active ? `With ${sideName(active, 'h')}` : 'All kids home'} />
-            <Legend color={C.cpSoft} label={active ? `With ${sideName(active, 'c')}` : 'All kids away'} />
-            {!active && <Legend color="#ede9fe" label="Split" />}
+            <Legend who="h" label={active ? `With ${sideName(active, 'h')}` : 'All kids home'} />
+            <Legend who="c" label={active ? `With ${sideName(active, 'c')}` : 'All kids away'} />
+            {!active && <Legend who="mix" label="Split" />}
             <View style={s.row}><ArrowLeftRight size={12} strokeWidth={2.5} color={C.slateBlue} /><Text style={s.small}>Switch</Text></View>
             <View style={s.row}><MessageCircle size={11} strokeWidth={2.5} color={C.slateBlue} /><Text style={s.small}>Comments</Text></View>
           </View>
@@ -254,10 +257,25 @@ function ToggleBtn({ on, label, onPress, Icon }) {
   );
 }
 
-function Legend({ color, label }) {
+// A slim bar along the bottom of a day cell says who has the kids, so the
+// grid stays quiet; a split day is half navy, half clay.
+function CustodyBar({ who, style }) {
+  if (!who) return <View style={[s.bar, style]} />;
+  if (who === 'mix') {
+    return (
+      <View style={[s.bar, s.barSplit, style]}>
+        <View style={{ flex: 1, backgroundColor: sideTone('h').bar }} />
+        <View style={{ flex: 1, backgroundColor: sideTone('c').bar }} />
+      </View>
+    );
+  }
+  return <View style={[s.bar, { backgroundColor: sideTone(who).bar }, style]} />;
+}
+
+function Legend({ who, label }) {
   return (
     <View style={s.row}>
-      <View style={[s.swatch, { backgroundColor: color }]} />
+      <CustodyBar who={who} style={s.swatch} />
       <Text style={s.small}>{label}</Text>
     </View>
   );
@@ -270,7 +288,7 @@ const s = StyleSheet.create({
   h1: { ...T.h1, color: C.ink },
   h2: { ...T.eyebrow, color: C.muted },
   row: { flexDirection: 'row', alignItems: 'center', gap: 6, flexWrap: 'wrap' },
-  banner: { backgroundColor: '#f5f3ff', gap: 14 },
+  banner: { backgroundColor: C.meSofter, borderColor: C.paleMoon, borderWidth: 1, gap: 14 },
   body: { ...T.body, color: C.ink },
   b: { fontWeight: '700', color: C.ink },
   dates: { ...T.title, color: C.ink },
@@ -284,17 +302,21 @@ const s = StyleSheet.create({
   grid: { flexDirection: 'row', flexWrap: 'wrap' },
   dow: { ...T.tag, color: C.muted, width: '14.2857%', textAlign: 'center', paddingBottom: 6 },
   cellWrap: { width: '14.2857%', padding: 2 },
-  cell: { height: 62, borderRadius: 8, alignItems: 'center', paddingTop: 5, gap: 3 },
+  cell: { height: 62, borderRadius: 8, alignItems: 'center', paddingTop: 3, gap: 2, overflow: 'hidden' },
   cellWide: { height: 84 },
   who: { ...T.tiny, color: C.slateBlue, paddingHorizontal: 4 },
-  today: { borderWidth: 2, borderColor: C.midNavy },
+  // Today: the date in a filled circle, as Apple Calendar marks it
+  dnumWrap: { minWidth: 22, height: 22, borderRadius: 11, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 3 },
+  today: { backgroundColor: C.midNavy },
   dnum: { ...T.label, color: C.ink },
+  bar: { position: 'absolute', left: 5, right: 5, bottom: 3, height: 4, borderRadius: 2 },
+  barSplit: { flexDirection: 'row', overflow: 'hidden' },
   flags: { flexDirection: 'row', gap: 3, height: 12, alignItems: 'center' },
   toggle: { flexDirection: 'row', backgroundColor: C.line, borderRadius: 8, padding: 2 },
   toggleBtn: { paddingHorizontal: 9, paddingVertical: 5, borderRadius: 6 },
-  toggleOn: { backgroundColor: '#fff' },
+  toggleOn: { backgroundColor: C.white },
   legend: { flexDirection: 'row', flexWrap: 'wrap', gap: 12, marginTop: 12 },
-  swatch: { width: 12, height: 12, borderRadius: 3 },
+  swatch: { position: 'relative', left: 0, right: 0, bottom: 0, width: 14 },
   devRow: { paddingVertical: 10, gap: 5 },
   rule: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: C.line },
 });

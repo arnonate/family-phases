@@ -42,7 +42,7 @@ export default function NewTodo() {
       <View style={[card, { gap: 8 }]}>
         <Text style={s.label}>What needs doing?</Text>
         <TextInput style={s.input} value={title} onChangeText={setTitle} placeholder="e.g. Turn in field-trip form"
-          placeholderTextColor="#9aa3b2" autoFocus multiline />
+          placeholderTextColor={C.placeholder} autoFocus multiline />
         <Text style={[s.label, s.gap]}>Due date (optional)</Text>
         <DateField value={due} onChange={setDue} optional />
         {arr.children.length > 0 && <>
@@ -66,5 +66,5 @@ export default function NewTodo() {
 const s = StyleSheet.create({
   label: { ...T.label, color: C.muted },
   gap: { marginTop: 8 },
-  input: { ...T.input, color: C.ink, borderWidth: 1, borderColor: C.line, borderRadius: 10, padding: 12, backgroundColor: '#fff' },
+  input: { ...T.input, color: C.ink, borderWidth: 1, borderColor: C.line, borderRadius: 10, padding: 12, backgroundColor: C.white },
 });

@@ -6,7 +6,7 @@ import { supabase } from '@/lib/supabase';
 import { ArrChips, DateField, TimeField } from '@/components/ui';
 import { DOW, DOW_NAMES, KidToggles, Toggle, f } from '@/components/activities';
 import { Sheet } from '@/components/sheet';
-import { card } from '@/lib/theme';
+import { C, card } from '@/lib/theme';
 import { mySide } from '@shared/arrangements';
 
 // Add sheet for Activities. `arr` is the list's selection ('all' or an id);
@@ -67,7 +67,7 @@ export default function NewActivity() {
         </Text>
 
         <Text style={[f.label, { marginTop: 6 }]}>{once ? 'Event name' : 'Activity name'}</Text>
-        <TextInput style={f.input} value={name} onChangeText={setName} placeholderTextColor="#9aa3b2"
+        <TextInput style={f.input} value={name} onChangeText={setName} placeholderTextColor={C.placeholder}
           placeholder={once ? 'e.g. Championship game, dentist appointment' : 'e.g. Soccer practice'} />
 
         {arr.children.length > 0 && (
@@ -101,7 +101,7 @@ export default function NewActivity() {
         <TimeField value={time} onChange={setTime} optional />
         <Text style={[f.label, { marginTop: 6 }]}>Location</Text>
         <TextInput style={f.input} value={location} onChangeText={setLocation}
-          placeholder="e.g. Riverside Park" placeholderTextColor="#9aa3b2" />
+          placeholder="e.g. Riverside Park" placeholderTextColor={C.placeholder} />
       </View>
     </Sheet>
   );

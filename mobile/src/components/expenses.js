@@ -1,8 +1,9 @@
 import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
 import * as WebBrowser from 'expo-web-browser';
-import { Check, Lock, Paperclip, Trash2 } from 'lucide-react-native';
+import { Check, Paperclip } from 'lucide-react-native';
 import { supabase } from '@/lib/supabase';
 import { C, T } from '@/lib/theme';
+import { SwipeRow } from '@/components/SwipeRow';
 import { fmt, money, expenseSplit, todayStr } from '@shared/custody';
 import { sideName, kidName } from '@shared/arrangements';
 
@@ -10,6 +11,19 @@ import { sideName, kidName } from '@shared/arrangements';
 
 // Pill-friendly category label (the row already says what it is)
 export const catLabel = c => (c === 'Support & Maintenance' ? 'Support' : c);
+
+// Who owes whom, in words, from the reader's side: "You owe Jordan",
+// "Jordan owes you", or both names for a viewer. A positive balance means the
+// household side owes the co-parent. The amount stays neutral next to this:
+// a running balance is normal, not an error.
+export function owesLine(arr, bal, side) {
+  if (Math.abs(bal) < 0.005) return 'All settled up';
+  const debtor = bal > 0 ? 'h' : 'c';
+  const creditor = debtor === 'h' ? 'c' : 'h';
+  if (side === debtor) return `You owe ${sideName(arr, creditor)}`;
+  if (side === creditor) return `${sideName(arr, debtor)} owes you`;
+  return `${sideName(arr, debtor)} owes ${sideName(arr, creditor)}`;
+}
 
 export const payLabel = (arr, p) => (p.direction === 'h2c'
   ? `${sideName(arr, 'h')} → ${sideName(arr, 'c')}`
@@ -20,7 +34,7 @@ export function Chip({ on, onPress, label, small }) {
   return (
     <Pressable onPress={onPress} accessibilityRole="button" accessibilityState={{ selected: !!on }}
       style={[s.chip, small && s.chipSmall, on && s.chipOn]}>
-      <Text style={[s.chipText, small && s.chipTextSmall, on && { color: '#fff' }]}>{label}</Text>
+      <Text style={[s.chipText, small && s.chipTextSmall, on && { color: C.white }]}>{label}</Text>
     </Pressable>
   );
 }
@@ -33,13 +47,14 @@ function Tag({ bg, fg, children }) {
   );
 }
 
+// Only the states that need someone's attention get a tag. Approved is the
+// normal case, so it goes untagged.
 const STATUS = {
-  approved: { bg: '#dcfce7', fg: '#166534' },
-  pending: { bg: '#fef3c7', fg: '#92400e' },
-  disputed: { bg: '#fee2e2', fg: '#991b1b' },
+  pending: { bg: C.meSofter, fg: C.midNavy },
+  disputed: { bg: C.redSoft, fg: C.redInk },
 };
 
-// A paid expense shows "paid" in place of "approved"
+// A paid expense says so, quietly; pending and disputed ones are flagged.
 export function StatusTag({ e }) {
   if (e.settlement_id) {
     return (
@@ -49,8 +64,8 @@ export function StatusTag({ e }) {
       </View>
     );
   }
-  const t = STATUS[e.status] || STATUS.approved;
-  return <Tag bg={t.bg} fg={t.fg}>{e.status}</Tag>;
+  const t = STATUS[e.status];
+  return t ? <Tag bg={t.bg} fg={t.fg}>{e.status}</Tag> : null;
 }
 
 export async function viewReceipt(e) {
@@ -59,11 +74,22 @@ export async function viewReceipt(e) {
   else WebBrowser.openBrowserAsync(data.signedUrl);
 }
 
+// Whoever added an expense can delete it, unless it's awaiting approval. A
+// paid one is locked: trying to delete it says which payment covers it.
+function expenseDelete(e, arr, me, onDelete) {
+  if (e.created_by !== me.id || e.status === 'pending') return null;
+  if (!e.settlement_id) return () => onDelete(e);
+  const p = arr.settlements.find(x => x.id === e.settlement_id);
+  const when = p ? ` on ${fmt(p.date, { month: 'short', day: 'numeric' })}` : '';
+  return () => Alert.alert('Paid', `Covered by the payment${when}. Delete that payment to unlock this expense.`);
+}
+
 export function ExpenseRow({ e, arr, me, side, onDelete }) {
   const shareWho = side === 'h' ? 'my' : `${sideName(arr, 'h')}'s`;
   const support = e.category === 'Support & Maintenance';
+  const receipt = e.receipt_path ? [{ name: 'receipt', label: 'View receipt', run: () => viewReceipt(e) }] : [];
   return (
-    <View style={[s.item, e.settlement_id && s.paid]}>
+    <SwipeRow onDelete={expenseDelete(e, arr, me, onDelete)} actions={receipt} style={[s.item, e.settlement_id && s.paid]}>
       <View style={{ flex: 1, gap: 4 }}>
         <View style={s.top}>
           <Text style={s.amount}>{money(Number(e.amount))}</Text>
@@ -91,35 +117,14 @@ export function ExpenseRow({ e, arr, me, side, onDelete }) {
           {e.split_pct != null && ` (${e.split_pct}%)`}
         </Text>
       </View>
-      <DeleteExpense e={e} arr={arr} me={me} onDelete={onDelete} />
-    </View>
-  );
-}
-
-// Paid expenses keep a visible lock explaining why they can't be deleted
-function DeleteExpense({ e, arr, me, onDelete }) {
-  if (e.created_by !== me.id || e.status === 'pending') return null;
-  if (e.settlement_id) {
-    const p = arr.settlements.find(x => x.id === e.settlement_id);
-    const when = p ? ` on ${fmt(p.date, { month: 'short', day: 'numeric' })}` : '';
-    return (
-      <Pressable hitSlop={10} style={s.iconBtn} accessibilityLabel="Locked: covered by a payment"
-        onPress={() => Alert.alert('Paid', `Covered by the payment${when}. Delete that payment to unlock this expense.`)}>
-        <Lock size={16} color={C.muted} />
-      </Pressable>
-    );
-  }
-  return (
-    <Pressable hitSlop={10} style={s.iconBtn} onPress={() => onDelete(e)} accessibilityLabel="Delete expense">
-      <Trash2 size={16} color={C.red} />
-    </Pressable>
+    </SwipeRow>
   );
 }
 
 export function PaymentRow({ p, arr, me, covered, onDelete }) {
   const meta = [p.note, covered ? `covers ${covered} expense${covered === 1 ? '' : 's'}` : ''].filter(Boolean).join(' · ');
   return (
-    <View style={s.item}>
+    <SwipeRow onDelete={p.created_by === me.id ? () => onDelete(p) : null} style={s.item}>
       <View style={{ flex: 1, gap: 4 }}>
         <View style={s.top}>
           <Text style={s.amount}>{money(Number(p.amount))}</Text>
@@ -128,12 +133,7 @@ export function PaymentRow({ p, arr, me, covered, onDelete }) {
         </View>
         {!!meta && <Text style={s.meta}>{meta}</Text>}
       </View>
-      {p.created_by === me.id && (
-        <Pressable hitSlop={10} style={s.iconBtn} onPress={() => onDelete(p)} accessibilityLabel="Delete payment">
-          <Trash2 size={16} color={C.red} />
-        </Pressable>
-      )}
-    </View>
+    </SwipeRow>
   );
 }
 
@@ -175,7 +175,7 @@ export function ledgerCsv(arr) {
 export const ledgerTitle = name => `family-phases-ledger-${name.replaceAll(' ', '-')}-${todayStr()}.csv`;
 
 const s = StyleSheet.create({
-  chip: { borderWidth: 1, borderColor: C.line, borderRadius: 999, paddingHorizontal: 14, paddingVertical: 8, backgroundColor: '#fff' },
+  chip: { borderWidth: 1, borderColor: C.line, borderRadius: 999, paddingHorizontal: 14, paddingVertical: 8, backgroundColor: C.white },
   chipSmall: { paddingHorizontal: 12, paddingVertical: 6 },
   chipOn: { backgroundColor: C.midNavy, borderColor: C.midNavy },
   chipText: { ...T.control, color: C.ink },
@@ -191,5 +191,4 @@ const s = StyleSheet.create({
   desc: { ...T.body, color: C.ink, flexShrink: 1 },
   muted: { color: C.muted },
   meta: { ...T.meta, color: C.muted },
-  iconBtn: { padding: 6 },
 });

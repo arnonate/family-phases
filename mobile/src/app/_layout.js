@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Platform } from 'react-native';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { supabase } from '@/lib/supabase';
 import { StoreProvider } from '@/lib/store';
 import { C } from '@/lib/theme';
@@ -24,7 +25,9 @@ export default function RootLayout() {
   const sheet = { presentation: Platform.isPad ? 'formSheet' : 'modal', headerShown: false,
     contentStyle: { backgroundColor: C.paper } };
 
+  // The gesture root lets list rows swipe to delete (components/SwipeRow.js)
   return (
+    <GestureHandlerRootView style={{ flex: 1 }}>
     <StoreProvider session={session}>
       <StatusBar style="dark" />
       {/* Stack screens get a header by default; set a title from inside a screen
@@ -39,7 +42,8 @@ export default function RootLayout() {
           <Stack.Screen name="todos" options={{ title: 'To-Dos' }} />
           <Stack.Screen name="activities" options={{ title: 'Activities' }} />
           <Stack.Screen name="files" options={{ title: 'Files' }} />
-          <Stack.Screen name="settings" options={{ title: 'Settings' }} />
+          <Stack.Screen name="settings/index" options={{ title: 'Settings' }} />
+          <Stack.Screen name="settings/[section]" options={{ title: '' }} />
           <Stack.Screen name="propose" options={sheet} />
           <Stack.Screen name="new-post" options={sheet} />
           <Stack.Screen name="new-todo" options={sheet} />
@@ -53,5 +57,6 @@ export default function RootLayout() {
         </Stack.Protected>
       </Stack>
     </StoreProvider>
+    </GestureHandlerRootView>
   );
 }

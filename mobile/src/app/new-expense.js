@@ -115,7 +115,7 @@ export default function NewExpense() {
           <View style={s.unit}>
             <Text style={s.unitText}>$</Text>
             <TextInput style={s.amountInput} value={amount} onChangeText={setAmount} placeholder="0.00"
-              placeholderTextColor="#9aa3b2" keyboardType="decimal-pad" accessibilityLabel="Amount" />
+              placeholderTextColor={C.placeholder} keyboardType="decimal-pad" accessibilityLabel="Amount" />
           </View>
         </View>
       </View>
@@ -138,7 +138,7 @@ export default function NewExpense() {
       <View style={[card, s.gap]}>
         <Text style={s.label}>Description</Text>
         <TextInput style={s.input} value={desc} onChangeText={setDesc} placeholder="e.g. Soccer registration, copay…"
-          placeholderTextColor="#9aa3b2" />
+          placeholderTextColor={C.placeholder} />
         <Text style={[s.label, s.mt]}>Receipt (optional)</Text>
         {file ? (
           <View style={s.fileRow}>
@@ -204,12 +204,12 @@ const s = StyleSheet.create({
   label: { ...T.label, color: C.muted },
   muted: { ...T.meta, color: C.muted },
   b: { fontWeight: '700', color: C.ink },
-  unit: { flexDirection: 'row', alignItems: 'center', gap: 6, borderWidth: 1, borderColor: C.line, borderRadius: 10, backgroundColor: '#fff', paddingHorizontal: 12 },
+  unit: { flexDirection: 'row', alignItems: 'center', gap: 6, borderWidth: 1, borderColor: C.line, borderRadius: 10, backgroundColor: C.white, paddingHorizontal: 12 },
   unitText: { ...T.h2, color: C.muted },
   amountInput: { ...T.h2, fontWeight: '600', color: C.ink, minWidth: 90, paddingVertical: 9, textAlign: 'right' },
-  input: { ...T.input, color: C.ink, borderWidth: 1, borderColor: C.line, borderRadius: 10, padding: 12, backgroundColor: '#fff' },
+  input: { ...T.input, color: C.ink, borderWidth: 1, borderColor: C.line, borderRadius: 10, padding: 12, backgroundColor: C.white },
   fileRow: { flexDirection: 'row', alignItems: 'center', gap: 10, borderWidth: 1, borderColor: C.line, borderRadius: 10, padding: 12, backgroundColor: C.meSofter },
   fileName: { ...T.body, color: C.ink, flex: 1 },
-  pick: { flexDirection: 'row', alignItems: 'center', gap: 6, borderWidth: 1, borderColor: C.line, borderRadius: 10, paddingVertical: 9, paddingHorizontal: 12, backgroundColor: '#fff' },
+  pick: { flexDirection: 'row', alignItems: 'center', gap: 6, borderWidth: 1, borderColor: C.line, borderRadius: 10, paddingVertical: 9, paddingHorizontal: 12, backgroundColor: C.white },
   pickText: { ...T.control, color: C.slateBlue },
 });

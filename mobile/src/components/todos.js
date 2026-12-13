@@ -1,8 +1,9 @@
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { Check, MessageCircle, Trash2 } from 'lucide-react-native';
+import { Check, MessageCircle } from 'lucide-react-native';
 import { fmt } from '@shared/custody';
 import { kidName } from '@shared/arrangements';
 import { C, T } from '@/lib/theme';
+import { SwipeRow, holdToDelete } from '@/components/SwipeRow';
 
 // Who a to-do is assigned to, from the arrangement's members
 export function assigneeName(t) {
@@ -22,17 +23,21 @@ export function todoMeta(t, { tod, meId, arrLabel }) {
   return { text: parts.join(' · '), overdue };
 }
 
-// One to-do row: checkbox, title + meta (tap opens the thread), comment count, delete.
+// One to-do row: checkbox, title + meta (tap opens the thread), comment count.
+// Swipe or hold the title to delete; the checkbox stays its own control.
 export function TodoRow({ t, meta, overdue, onToggle, onOpen, onDelete }) {
   const n = t.comments?.length || 0;
   return (
-    <View style={s.row}>
+    // The card keeps its shadow outside; the swipe happens inside its corners
+    <View style={s.card}>
+    <SwipeRow onDelete={onDelete} hold={false} style={s.row} containerStyle={s.clip}>
       <Pressable onPress={onToggle} disabled={!onToggle} hitSlop={8} accessibilityRole="checkbox"
         accessibilityState={{ checked: !!t.done, disabled: !onToggle }} accessibilityLabel={t.title}
         style={[s.box, t.done && s.boxOn, !onToggle && { opacity: 0.6 }]}>
-        {t.done && <Check size={15} color="#fff" strokeWidth={3} />}
+        {t.done && <Check size={15} color={C.white} strokeWidth={3} />}
       </Pressable>
-      <Pressable onPress={onOpen} style={{ flex: 1, gap: 2 }} accessibilityHint="Opens the to-do and its comments">
+      <Pressable onPress={onOpen} style={{ flex: 1, gap: 2 }} accessibilityHint="Opens the to-do and its comments"
+        {...(onDelete ? holdToDelete(onDelete) : {})}>
         <Text style={[s.title, t.done && s.done]}>{t.title}</Text>
         {!!meta && <Text style={[s.meta, overdue && s.overdue]}>{meta}</Text>}
       </Pressable>
@@ -40,11 +45,7 @@ export function TodoRow({ t, meta, overdue, onToggle, onOpen, onDelete }) {
         <MessageCircle size={18} color={n ? C.slateBlue : C.muted} />
         {n > 0 && <Text style={s.countText}>{n}</Text>}
       </Pressable>
-      {onDelete && (
-        <Pressable onPress={onDelete} hitSlop={8} accessibilityLabel={`Delete ${t.title}`}>
-          <Trash2 size={17} color={C.red} />
-        </Pressable>
-      )}
+    </SwipeRow>
     </View>
   );
 }
@@ -65,10 +66,12 @@ export function ChoiceChips({ options, value, onChange, noneLabel = 'None' }) {
 }
 
 const s = StyleSheet.create({
-  row: {
-    flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: '#fff', borderRadius: 12, padding: 14,
+  card: {
+    backgroundColor: C.white, borderRadius: 12,
     shadowColor: C.navy, shadowOpacity: 0.06, shadowRadius: 8, shadowOffset: { width: 0, height: 2 },
   },
+  clip: { borderRadius: 12 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14 },
   box: { width: 24, height: 24, borderRadius: 7, borderWidth: 2, borderColor: C.periwinkle, alignItems: 'center', justifyContent: 'center' },
   boxOn: { backgroundColor: C.green, borderColor: C.green },
   title: { ...T.title, color: C.ink },
@@ -78,8 +81,8 @@ const s = StyleSheet.create({
   count: { flexDirection: 'row', alignItems: 'center', gap: 3 },
   countText: { ...T.label, color: C.slateBlue },
   chips: { gap: 8, paddingVertical: 2 },
-  chip: { borderRadius: 999, borderWidth: 1, borderColor: C.line, backgroundColor: '#fff', paddingHorizontal: 14, paddingVertical: 7 },
+  chip: { borderRadius: 999, borderWidth: 1, borderColor: C.line, backgroundColor: C.white, paddingHorizontal: 14, paddingVertical: 7 },
   chipOn: { backgroundColor: C.midNavy, borderColor: C.midNavy },
   chipText: { ...T.control, color: C.ink },
-  chipTextOn: { color: '#fff' },
+  chipTextOn: { color: C.white },
 });

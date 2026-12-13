@@ -5,13 +5,14 @@ import { Bell, Check, ChevronRight } from 'lucide-react-native';
 import { useStore } from '@/lib/store';
 import Moon, { phaseLabel } from '@/components/Moon';
 import { DayRow } from '@/components/days';
+import { owesLine } from '@/components/expenses';
 import { supabase } from '@/lib/supabase';
 import { C, card, page, T } from '@/lib/theme';
 import { useWide, openThreadNext } from '@/lib/layout';
 import {
   todayStr, addDays, fmt, money, balance, custodyFor, nextTransfer,
 } from '@shared/custody';
-import { sideName, arrName, mySide } from '@shared/arrangements';
+import { arrName, mySide } from '@shared/arrangements';
 
 export default function Today() {
   const { loading, error, me, arrangements, notifications, refresh } = useStore();
@@ -112,7 +113,7 @@ function ParentToday({ arrangements, me, tod, refresh }) {
     </View>
   );
   const welcome = me.name === me.email?.split('@')[0] && (
-    <Pressable onPress={() => router.push('/settings')} style={s.banner}>
+    <Pressable onPress={() => router.push('/settings/profile')} style={s.banner}>
       <Text style={s.bannerText}>
         Welcome! You appear to your family as <Text style={s.b}>{me.name}</Text>. Tap to set your display name.
       </Text>
@@ -146,9 +147,8 @@ function ParentToday({ arrangements, me, tod, refresh }) {
         <Text style={s.muted}>{nt ? (a.transfer_time || '') : 'No switch in the next 60 days'}</Text>
         <Pressable onPress={() => router.navigate('/expenses')} style={({ pressed }) => [s.balance, pressed && { opacity: 0.6 }]}>
           <Text style={s.muted}>Balance</Text>
-          <Text style={[s.amount, { color: settled ? C.ink : bal > 0 ? C.red : C.green }]}>
-            {settled ? 'All settled up'
-              : `${money(Math.abs(bal))} · ${bal > 0 ? `${sideName(a, 'h')} owes ${sideName(a, 'c')}` : `${sideName(a, 'c')} owes ${sideName(a, 'h')}`}`}
+          <Text style={s.amount}>
+            {settled ? owesLine(a, bal) : `${money(Math.abs(bal))} · ${owesLine(a, bal, mySide(a, me.id))}`}
           </Text>
         </Pressable>
       </View>
@@ -223,7 +223,7 @@ const s = StyleSheet.create({
   bell: { padding: 6 },
   badge: { position: 'absolute', top: 0, right: 0, minWidth: 17, height: 17, borderRadius: 9, backgroundColor: C.red,
     alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4 },
-  badgeText: { ...T.tiny, color: '#fff' },
+  badgeText: { ...T.tiny, color: C.white },
   screen: { flex: 1, backgroundColor: C.paper },
   content: { padding: 16, gap: 14, paddingBottom: 32 },
   row: { flexDirection: 'row', alignItems: 'center' },
@@ -233,7 +233,7 @@ const s = StyleSheet.create({
   stat: { ...T.statSm, color: C.ink },
   muted: { ...T.body, color: C.muted },
   // Same size and line height as the label beside it, so the two line up
-  amount: { ...T.body, fontWeight: '700', flexShrink: 1, textAlign: 'right' },
+  amount: { ...T.body, fontWeight: '700', color: C.ink, flexShrink: 1, textAlign: 'right' },
   small: { ...T.meta, color: C.muted },
   error: { ...T.body, color: C.red },
   b: { fontWeight: '700' },
@@ -243,7 +243,7 @@ const s = StyleSheet.create({
   linkRow: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 9 },
   todo: { gap: 12, paddingVertical: 9 },
   check: { width: 22, height: 22, borderRadius: 6, borderWidth: 1.5, borderColor: C.periwinkle, alignItems: 'center', justifyContent: 'center' },
-  banner: { backgroundColor: '#ede9fe', borderRadius: 12, padding: 12, gap: 2 },
+  banner: { backgroundColor: C.meSofter, borderColor: C.paleMoon, borderWidth: 1, borderRadius: 12, padding: 12, gap: 2 },
   bannerText: { ...T.body, color: C.ink },
   balance: { flexDirection: 'row', justifyContent: 'space-between', gap: 8, marginTop: 10, paddingTop: 10,
     borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: C.line },

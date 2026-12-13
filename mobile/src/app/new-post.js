@@ -40,10 +40,10 @@ export default function NewPost() {
       <View style={[card, { gap: 8 }]}>
         <Text style={s.label}>Title</Text>
         <TextInput style={s.input} value={title} onChangeText={setTitle} placeholder="e.g. Fall break plans"
-          placeholderTextColor="#9aa3b2" autoFocus />
+          placeholderTextColor={C.placeholder} autoFocus />
         <Text style={[s.label, { marginTop: 6 }]}>Message (optional)</Text>
         <TextInput style={[s.input, { minHeight: 110 }]} value={body} onChangeText={setBody}
-          placeholder="Start the conversation…" placeholderTextColor="#9aa3b2" multiline textAlignVertical="top" />
+          placeholder="Start the conversation…" placeholderTextColor={C.placeholder} multiline textAlignVertical="top" />
       </View>
     </Sheet>
   );
@@ -51,5 +51,5 @@ export default function NewPost() {
 
 const s = StyleSheet.create({
   label: { ...T.label, color: C.muted },
-  input: { ...T.input, color: C.ink, borderWidth: 1, borderColor: C.line, borderRadius: 10, padding: 12, backgroundColor: '#fff' },
+  input: { ...T.input, color: C.ink, borderWidth: 1, borderColor: C.line, borderRadius: 10, padding: 12, backgroundColor: C.white },
 });

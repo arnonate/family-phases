@@ -1,5 +1,6 @@
 import { useId } from 'react';
 import Svg, { Circle, ClipPath, Defs } from 'react-native-svg';
+import { C } from '@/lib/theme';
 
 // Moon glyph: `frac` = share of kids home (0 = new moon, 1 = full moon).
 // Same drawing as the web app's components/Moon.js.
@@ -11,9 +12,11 @@ export default function Moon({ frac = 1, size = 16 }) {
       <Defs>
         <ClipPath id={id}><Circle cx="10" cy="10" r="8.5" /></ClipPath>
       </Defs>
-      <Circle cx="10" cy="10" r="8.5" fill="#DCE3F0" />
-      <Circle cx={10 + 17 * (1 - f)} cy="10" r="8.5" fill="#171A23" clipPath={`url(#${id})`} />
-      <Circle cx="10" cy="10" r="8.5" fill="none" stroke="#A9B9DC" strokeWidth="1" />
+      <Circle cx="10" cy="10" r="8.5" fill={C.fullMoon} />
+      {/* The shadow slides off to the right as more kids are home, so a full
+          house is a bright full moon and a quiet night is a dark new moon. */}
+      <Circle cx={10 + 17 * f} cy="10" r="8.5" fill={C.navy} clipPath={`url(#${id})`} />
+      <Circle cx="10" cy="10" r="8.5" fill="none" stroke={C.moonlight} strokeWidth="1" />
     </Svg>
   );
 }
