@@ -361,7 +361,7 @@ function Legend({ who, from, label }) {
   );
 }
 
-const LANE_BOTTOM = 12;
+const LANE_BOTTOM = 16;
 const MOON = 26;
 
 const s = StyleSheet.create({
@@ -385,8 +385,8 @@ const s = StyleSheet.create({
   grid: { flexDirection: 'row', flexWrap: 'wrap' },
   dow: { ...T.tag, color: C.muted, width: '14.2857%', textAlign: 'center', paddingBottom: 6 },
   cellWrap: { width: '14.2857%' },
-  cell: { height: 52, alignItems: 'center', paddingTop: 3, gap: 3 },
-  cellWide: { height: 74 },
+  cell: { height: 62, alignItems: 'center', paddingTop: 6, gap: 4 },
+  cellWide: { height: 84 },
   otherMonth: { opacity: 0.35 },
   // Faded lanes don't overlap, or the overlap would show as a darker tick
   otherLane: { opacity: 0.35, left: 0, right: 0 },
@@ -398,8 +398,8 @@ const s = StyleSheet.create({
   todayMoon: { position: 'absolute', top: 0, left: 0 },
   onMoon: { fontWeight: '800', textShadowColor: C.navy, textShadowRadius: 3, textShadowOffset: { width: 0, height: 0 } },
   onBright: { color: C.navy, textShadowColor: C.fullMoon },
-  phaseCell: { height: 56 },
-  phaseCellWide: { height: 70 },
+  phaseCell: { height: 66 },
+  phaseCellWide: { height: 82 },
   dnum: { ...T.label, color: C.ink },
   // Lanes touch from cell to cell; only the week's first and last days round off
   lane: { overflow: 'hidden' },
