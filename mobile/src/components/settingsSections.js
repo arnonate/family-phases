@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Alert, AppState, Linking, Platform, Pressable, Share, StyleSheet, Switch, Text, View } from 'react-native';
 import { randomUUID } from 'expo-crypto';
 import { router } from 'expo-router';
-import { PRESETS, PATTERN_LABELS } from '@shared/custody';
+import { PRESETS, PATTERN_LABELS, addDays, fmt, pd } from '@shared/custody';
 import { EMAIL_FROM_ADDRESS, NOTIF_CATEGORIES } from '@shared/notify';
 import { sideName, identityOf, identityLabel, arrName } from '@shared/arrangements';
 import { supabase } from '@/lib/supabase';
@@ -10,7 +10,8 @@ import { registerForPush } from '@/lib/push';
 import { APP_URL } from '@/lib/api';
 import { Button, DateField, Pill, confirm } from '@/components/ui';
 import {
-  Choice, Field, IDENTITIES, Input, KIDCOLORS, SaveButton, Section, StructureHelp, UnitInput, f, sendInviteEmail,
+  Field, FieldRow, Group, HeaderSave, IDENTITIES, Input, KIDCOLORS, RowInput, Section,
+  StructureHelp, TextRow, f, optionRows, sendInviteEmail,
 } from '@/components/settings';
 import { C, KID_COLORS, T } from '@/lib/theme';
 import { SwipeRow } from '@/components/SwipeRow';
@@ -124,13 +125,12 @@ export function MyProfile({ store }) {
   }
 
   return (
-    <Section>
-      <Field label="Your display name"
-        hint={`Shown on comments, to-dos, and anywhere your name appears. Signed in as ${store.me?.email}.`}>
-        <Input value={name} onChangeText={setName} placeholder="Your name" autoCapitalize="words" />
-      </Field>
-      <SaveButton busy={busy} dirty={dirty} disabled={!name.trim()} onPress={save} />
-    </Section>
+    <Group title="Display name"
+      footer={`Shown on comments, to-dos and anywhere your name appears. Signed in as ${store.me?.email}.`}>
+      <HeaderSave busy={busy} dirty={dirty} disabled={!name.trim()} onPress={save} />
+      <TextRow value={name} onChangeText={setName} placeholder="Your name" autoCapitalize="words"
+        accessibilityLabel="Display name" />
+    </Group>
   );
 }
 
@@ -163,18 +163,16 @@ export function IdentityCard({ arr, me, store }) {
   }
 
   return (
-    <Section>
-      <Field label="The kids know me as">
-        <Choice options={IDENTITIES} value={identity} onChange={setIdentity} />
-      </Field>
-      <Field label="Custom label (optional)">
-        <Input value={label} onChangeText={setLabel} placeholder="e.g. Grandma Jo" />
-      </Field>
-      <Field label="My nickname for this arrangement (only you see it)">
-        <Input value={nickname} onChangeText={setNickname} placeholder={`Shown as “${arrName(arr)}” by default`} />
-      </Field>
-      <SaveButton busy={busy} dirty={dirty} onPress={save} />
-    </Section>
+    <>
+      <HeaderSave busy={busy} dirty={dirty} onPress={save} />
+      <Group title="The kids know me as">{optionRows(IDENTITIES, identity, setIdentity)}</Group>
+      <Group footer="Replaces the name above, e.g. Grandma Jo.">
+        <TextRow value={label} onChangeText={setLabel} placeholder="Custom label (optional)" accessibilityLabel="Custom label" />
+      </Group>
+      <Group title="My name for this arrangement" footer="Only you see it.">
+        <TextRow value={nickname} onChangeText={setNickname} placeholder={arrName(arr)} accessibilityLabel="Nickname" />
+      </Group>
+    </>
   );
 }
 
@@ -228,42 +226,36 @@ export function General({ arr, store }) {
   }
 
   return (
-    <Section right={<StructureHelp />}>
-      {!cJoined && (
-        <Field label="Co-parent’s name (until they join)">
-          <Input value={cLabel} onChangeText={setCLabel} placeholder="Their name" />
-        </Field>
-      )}
-      <View style={f.row}>
-        <View style={{ flex: 1 }}><Field label="My share">
-          <UnitInput unit="%" value={split} onChangeText={setSplit} />
-        </Field></View>
-        <View style={{ flex: 1 }}><Field label="Approval needed above">
-          <UnitInput unit="USD" value={threshold} onChangeText={setThreshold} />
-        </Field></View>
-      </View>
-      <Field label="Usual transfer time">
-        <Input value={time} onChangeText={setTime} placeholder="e.g. 6:00 PM" />
-      </Field>
-      <View style={[f.divider, { gap: 12 }]}>
-        <Field label="Support & maintenance (optional)"
-          hint="A standing amount owed on set days each month. It lands in the expense ledger automatically, adds to the payer’s balance, and is settled with “Record payment”." />
-        <Field label="Amount per due day">
-          <UnitInput unit="USD" decimal value={supAmount} onChangeText={setSupAmount} placeholder="0.00" />
-        </Field>
-        <Field label="Who pays">
-          <Choice value={supFrom} onChange={setSupFrom} options={[
-            ['', 'Not set'],
+    <>
+      <HeaderSave busy={busy} dirty={dirty} onPress={save} />
+      <Group title="Expenses" right={<StructureHelp />}>
+        {!cJoined && (
+          <FieldRow label="Co-parent’s name">
+            <RowInput accessibilityLabel="Co-parent’s name" value={cLabel} onChangeText={setCLabel} placeholder="Until they join" />
+          </FieldRow>
+        )}
+        <FieldRow label="My share"><RowInput accessibilityLabel="My share" unit="%" number value={split} onChangeText={setSplit} /></FieldRow>
+        <FieldRow label="Approval above"><RowInput accessibilityLabel="Approval above" unit="USD" number value={threshold} onChangeText={setThreshold} /></FieldRow>
+        <FieldRow label="Transfer time"><RowInput accessibilityLabel="Transfer time" value={time} onChangeText={setTime} placeholder="6:00 PM" /></FieldRow>
+      </Group>
+      <Group title="Support & maintenance"
+        footer="Optional. A standing amount owed on set days each month. It lands in the expenses automatically, adds to the payer’s balance, and is settled with Record payment.">
+        <FieldRow label="Amount per due day">
+          <RowInput accessibilityLabel="Amount per due day" unit="USD" number decimal value={supAmount} onChangeText={setSupAmount} placeholder="0.00" />
+        </FieldRow>
+        <FieldRow label="Days of the month">
+          <RowInput accessibilityLabel="Days of the month" value={supDays} onChangeText={setSupDays} placeholder="1, 15" keyboardType="numbers-and-punctuation" />
+        </FieldRow>
+      </Group>
+      {!!supAmount && (
+        <Group title="Who pays">
+          {optionRows([
             ['h', `${sideName(arr, 'h')} pays ${sideName(arr, 'c')}`],
             ['c', `${sideName(arr, 'c')} pays ${sideName(arr, 'h')}`],
-          ]} />
-        </Field>
-        <Field label="Days of the month (1–28)">
-          <Input value={supDays} onChangeText={setSupDays} placeholder="e.g. 1, 15" keyboardType="numbers-and-punctuation" />
-        </Field>
-      </View>
-      <SaveButton busy={busy} dirty={dirty} onPress={save} />
-    </Section>
+          ], supFrom, setSupFrom)}
+        </Group>
+      )}
+    </>
   );
 }
 
@@ -321,6 +313,9 @@ export function Children({ arr, store }) {
   );
 }
 
+// Pattern order for the picker: the common ones first, custom last
+const PATTERNS = ['weeks', '223', '2255', 'eow', 'custom'].map(k => [k, PATTERN_LABELS[k]]);
+
 export function Schedule({ arr, store }) {
   const sch = arr.schedule || {};
   const savedCycle = sch.cycle?.length === 14 ? sch.cycle : PRESETS.weeks;
@@ -344,31 +339,59 @@ export function Schedule({ arr, store }) {
     setBusy(false);
   }
 
+  const h = sideName(arr, 'h');
   return (
-    <Section>
-      <Field label="Pattern">
-        <Choice options={Object.entries(PATTERN_LABELS)} value={type} onChange={setType} />
-      </Field>
-      <Field label={`Cycle start date (day 1 = first day of a stretch with ${sideName(arr, 'h')})`}>
-        <DateField value={anchor} onChange={setAnchor} optional addLabel="Set start date" />
-      </Field>
+    <>
+      <HeaderSave busy={busy} dirty={dirty} onPress={save} />
+      <Group title="Pattern">{optionRows(PATTERNS, type, setType)}</Group>
+      <Group footer={`The first day of a stretch with ${h}.`}>
+        <FieldRow label="Cycle starts">
+          <DateField value={anchor} onChange={setAnchor} optional addLabel="Set date" />
+        </FieldRow>
+      </Group>
       {type === 'custom' && (
-        <Field label="Tap days to toggle who has the kids">
-          <View style={s.cycle}>
-            {cycle.map((w, i) => (
-              <Pressable key={i} accessibilityRole="button"
-                accessibilityLabel={`Day ${i + 1}: ${sideName(arr, w)}`}
-                onPress={() => setCycle(c => c.map((x, j) => (j === i ? (x === 'h' ? 'c' : 'h') : x)))}
-                style={[s.cycleDay, { backgroundColor: w === 'h' ? C.meSoft : C.cpSoft }]}>
-                <Text style={s.cycleNum}>D{i + 1}</Text>
-                <Text style={s.cycleWho} numberOfLines={1}>{sideName(arr, w)}</Text>
-              </Pressable>
-            ))}
-          </View>
-        </Field>
+        <Group title="Two weeks" footer="Tap a day to switch who has the kids.">
+          <CycleGrid arr={arr} cycle={cycle} anchor={anchor}
+            onToggle={i => setCycle(c => c.map((x, j) => (j === i ? (x === 'h' ? 'c' : 'h') : x)))} />
+        </Group>
       )}
-      <SaveButton busy={busy} dirty={dirty} onPress={save} />
-    </Section>
+    </>
+  );
+}
+
+// The custom cycle as two calendar weeks, each day filled with the home that
+// has the kids. Days are dated from the start date when there is one.
+function CycleGrid({ arr, cycle, anchor, onToggle }) {
+  const fill = w => (w === 'h' ? C.meSoft : C.cpSoft);
+  return (
+    <View style={s.grid}>
+      <View style={s.legend}>
+        {['h', 'c'].map(w => (
+          <View key={w} style={s.legendItem}>
+            <View style={[s.legendDot, { backgroundColor: fill(w) }]} />
+            <Text style={s.legendText}>{sideName(arr, w)}</Text>
+          </View>
+        ))}
+      </View>
+      {[0, 7].map(start => (
+        <View key={start} style={s.week}>
+          {cycle.slice(start, start + 7).map((w, k) => {
+            const i = start + k;
+            const date = anchor ? addDays(anchor, i) : null;
+            return (
+              <Pressable key={i} onPress={() => onToggle(i)} accessibilityRole="button"
+                accessibilityLabel={`${date ? fmt(date, { weekday: 'long', month: 'long', day: 'numeric' }) : `Day ${i + 1}`}, with ${sideName(arr, w)}`}
+                accessibilityHint="Switches who has the kids"
+                style={[s.day, { backgroundColor: fill(w) }]}>
+                {date
+                  ? <><Text style={s.dayName}>{fmt(date, { weekday: 'narrow' })}</Text><Text style={s.dayNum}>{pd(date).getDate()}</Text></>
+                  : <Text style={s.dayNum}>{i + 1}</Text>}
+              </Pressable>
+            );
+          })}
+        </View>
+      ))}
+    </View>
   );
 }
 
@@ -531,16 +554,14 @@ export function NewArrangement({ myHouse, store }) {
   }
 
   return (
-    <Section>
-      <Text style={f.hint}>e.g. your partner&apos;s kids with their co-parent (their own schedule and split).</Text>
-      <Field label="Kids’ names">
-        <Input value={name} onChangeText={setName} placeholder="e.g. Ava & Sam" autoCapitalize="words" autoFocus />
-      </Field>
-      <Field label="Your side’s share">
-        <UnitInput unit="%" value={split} onChangeText={setSplit} />
-      </Field>
+    <>
+      <Group footer="For example, your partner’s kids with their co-parent, with their own schedule and split.">
+        <TextRow value={name} onChangeText={setName} placeholder="Kids’ names, e.g. Ava & Sam" autoCapitalize="words"
+          autoFocus accessibilityLabel="Kids’ names" />
+        <FieldRow label="Your side’s share"><RowInput accessibilityLabel="Your side’s share" unit="%" number value={split} onChangeText={setSplit} /></FieldRow>
+      </Group>
       <Button title="Create" disabled={!name.trim()} onPress={create} />
-    </Section>
+    </>
   );
 }
 
@@ -560,8 +581,13 @@ const s = StyleSheet.create({
   lineRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   swipeLine: { paddingVertical: 6 },
   remove: { ...T.control, color: C.muted },
-  cycle: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
-  cycleDay: { width: '13%', minWidth: 40, borderRadius: 8, paddingVertical: 6, alignItems: 'center' },
-  cycleNum: { ...T.tiny, color: C.ink },
-  cycleWho: { ...T.tiny, fontWeight: '400', color: C.muted, maxWidth: '100%', paddingHorizontal: 2 },
+  grid: { padding: 14, gap: 6 },
+  legend: { flexDirection: 'row', gap: 16, marginBottom: 6 },
+  legendItem: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  legendDot: { width: 12, height: 12, borderRadius: 4 },
+  legendText: { ...T.meta, color: C.ink },
+  week: { flexDirection: 'row', gap: 6 },
+  day: { flex: 1, aspectRatio: 1, maxHeight: 64, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
+  dayName: { ...T.tiny, color: C.muted },
+  dayNum: { ...T.label, color: C.ink },
 });

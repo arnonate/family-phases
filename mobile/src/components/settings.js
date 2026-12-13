@@ -1,8 +1,8 @@
 import { Alert, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
-import { Info } from 'lucide-react-native';
+import { Stack } from 'expo-router';
+import { Check, ChevronRight, Info } from 'lucide-react-native';
 import { supabase } from '@/lib/supabase';
 import { APP_URL } from '@/lib/api';
-import { Button } from '@/components/ui';
 import { C, card, KID_COLORS, T } from '@/lib/theme';
 
 // Form building blocks for Settings and Setup, mirroring the web's
@@ -70,11 +70,91 @@ export function Choice({ options, value, onChange }) {
   );
 }
 
-// "Save" / "Saving…" / "Saved ✓", like the web's dirty-tracked buttons.
-export function SaveButton({ busy, dirty, disabled, onPress }) {
+/* ---------- grouped lists, as in iOS Settings ---------- */
+
+// A titled group of rows on one card, split by hairlines, with an optional
+// footnote under it. Rows hidden by a condition come through as false.
+export function Group({ title, right, footer, children }) {
+  const rows = [children].flat(2).filter(Boolean);
   return (
-    <Button title={busy ? 'Saving…' : dirty ? 'Save' : 'Saved ✓'}
-      disabled={busy || !dirty || disabled} onPress={onPress} />
+    <View style={{ gap: 6 }}>
+      {(!!title || !!right) && (
+        <View style={f.groupHead}>
+          <Text style={f.groupTitle}>{title}</Text>
+          {right}
+        </View>
+      )}
+      {rows.length > 0 && (
+        <View style={f.group}>
+          {rows.map((row, i) => <View key={i}>{i > 0 && <View style={f.rule} />}{row}</View>)}
+        </View>
+      )}
+      {!!footer && <Text style={f.footer}>{footer}</Text>}
+    </View>
+  );
+}
+
+// A row that opens another screen: title, detail on the right, chevron
+export function LinkRow({ title, detail, onPress }) {
+  return (
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={detail ? `${title}, ${detail}` : title}
+      style={({ pressed }) => [f.listRow, pressed && f.pressed]}>
+      <Text style={f.rowTitle}>{title}</Text>
+      <Text style={f.rowDetail} numberOfLines={1}>{detail}</Text>
+      <ChevronRight size={18} color={C.muted} />
+    </Pressable>
+  );
+}
+
+// A single choice as rows, the chosen one checked. Returns rows for a Group.
+export function optionRows(options, value, onChange) {
+  return options.map(([v, l]) => (
+    <Pressable key={v} onPress={() => onChange(v)} accessibilityRole="radio" accessibilityLabel={l}
+      accessibilityState={{ selected: value === v }} style={({ pressed }) => [f.listRow, pressed && f.pressed]}>
+      <Text style={[f.rowTitle, { flex: 1 }]}>{l}</Text>
+      {value === v && <Check size={18} color={C.midNavy} strokeWidth={2.5} />}
+    </Pressable>
+  ));
+}
+
+// A label on the left, its control on the right
+export function FieldRow({ label, children }) {
+  return (
+    <View style={f.listRow}>
+      <Text style={f.rowTitle}>{label}</Text>
+      <View style={f.rowControl}>{children}</View>
+    </View>
+  );
+}
+
+// Right-aligned input for a FieldRow, with an optional unit ("%", "USD")
+export function RowInput({ unit, number, decimal, style, ...props }) {
+  return (
+    <View style={f.rowInputWrap}>
+      <TextInput placeholderTextColor={C.placeholder} textAlign="right" style={[f.rowInput, style]}
+        keyboardType={number ? (decimal ? 'decimal-pad' : 'number-pad') : undefined} {...props} />
+      {!!unit && <Text style={f.rowUnit}>{unit}</Text>}
+    </View>
+  );
+}
+
+// A text input that is a whole row
+export function TextRow(props) {
+  return <TextInput placeholderTextColor={C.placeholder} style={f.textRow} {...props} />;
+}
+
+// Save in the header, shown only once there's something to save
+export function HeaderSave({ busy, dirty, disabled, onPress }) {
+  const show = dirty || busy;
+  return (
+    <Stack.Screen options={{
+      headerRight: show ? () => (
+        <Pressable onPress={onPress} disabled={busy || disabled} hitSlop={10} accessibilityRole="button"
+          accessibilityLabel="Save" accessibilityState={{ disabled: busy || disabled }}>
+          <Text style={[f.headerSave, (busy || disabled) && { opacity: 0.4 }]}>{busy ? 'Saving…' : 'Save'}</Text>
+        </Pressable>
+      ) : undefined,
+    }} />
   );
 }
 
@@ -128,4 +208,20 @@ export const f = StyleSheet.create({
   choiceTextOn: { color: C.white },
   row: { flexDirection: 'row', gap: 10 },
   divider: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: C.line, paddingTop: 12 },
+
+  groupHead: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 4 },
+  groupTitle: { ...T.eyebrow, color: C.muted, flexShrink: 1 },
+  group: { backgroundColor: C.card, borderRadius: 14, overflow: 'hidden' },
+  rule: { height: StyleSheet.hairlineWidth, backgroundColor: C.line, marginLeft: 16 },
+  footer: { ...T.meta, color: C.muted, paddingHorizontal: 4 },
+  listRow: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 48, paddingVertical: 10, paddingLeft: 16, paddingRight: 14 },
+  pressed: { backgroundColor: C.meSofter },
+  rowTitle: { ...T.body, color: C.ink },
+  rowDetail: { ...T.body, color: C.muted, flex: 1, textAlign: 'right' },
+  rowControl: { flex: 1, alignItems: 'flex-end' },
+  rowInputWrap: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  rowInput: { ...T.input, color: C.ink, minWidth: 64, paddingVertical: 4 },
+  rowUnit: { ...T.body, color: C.muted },
+  textRow: { ...T.input, color: C.ink, minHeight: 48, paddingHorizontal: 16, paddingVertical: 12 },
+  headerSave: { ...T.button, color: C.midNavy, paddingHorizontal: 6 },
 });
