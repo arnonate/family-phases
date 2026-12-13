@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Alert, Platform, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
-import { ArrowLeftRight, ChevronLeft, ChevronRight, LayoutGrid, List, MessageCircle } from 'lucide-react-native';
+import { ChevronLeft, ChevronRight, LayoutGrid, List } from 'lucide-react-native';
 import { useStore } from '@/lib/store';
 import { supabase } from '@/lib/supabase';
 import Moon from '@/components/Moon';
@@ -41,15 +41,21 @@ export default function CalendarScreen() {
   const shown = active ? [active] : arrangements;
   const tod = todayStr();
 
-  function cellInfo(d) {
+  // Who has the kids across the arrangements shown: 'h', 'c', 'mix' or null
+  function whoOn(d) {
     const parts = new Set(shown.map(a => daySummary(a.schedule, a.deviations, a.children, d)));
-    const who = parts.size === 1 ? [...parts][0] : (parts.has(null) ? null : 'mix');
+    return parts.size === 1 ? [...parts][0] : (parts.has(null) ? null : 'mix');
+  }
+  function cellInfo(d) {
+    const who = whoOn(d);
     const transfer = shown.some(a => isTransfer(a.schedule, a.deviations, a.children, d));
+    // On a switch day the bar runs from the home that had the kids to the one getting them
+    const from = transfer ? whoOn(addDays(d, -1)) : null;
     const kidsHome = shown.reduce((n, a) =>
       n + a.children.filter(k => custodyFor(a.schedule, a.deviations, d, k.id) === 'h').length, 0);
     const totalKids = shown.reduce((n, a) => n + a.children.length, 0);
     const comments = shown.reduce((n, a) => n + (a.day_comments || []).filter(c => c.date === d).length, 0);
-    return { who, transfer, kidsHome, totalKids, comments };
+    return { who, from, transfer, kidsHome, totalKids, comments };
   }
 
   const [y, m] = ym;
@@ -160,37 +166,42 @@ export default function CalendarScreen() {
             {cells.map(c => {
               const info = cellInfo(c.date);
               const isToday = c.date === tod;
+              const whoText = !info.who ? null : info.who === 'mix' ? 'split'
+                : shown.length === 1 ? `with ${sideName(shown[0], info.who)}`
+                : info.who === 'h' ? 'all kids home' : 'all kids away';
+              const spoken = [fmt(c.date, { weekday: 'long', month: 'long', day: 'numeric' }), whoText,
+                info.transfer && 'switch day',
+                info.comments > 0 && `${info.comments} comment${info.comments === 1 ? '' : 's'}`].filter(Boolean).join(', ');
               return (
-                <Pressable key={c.date} style={s.cellWrap}
+                <Pressable key={c.date} style={s.cellWrap} accessibilityRole="button" accessibilityLabel={spoken}
                   onPress={() => router.push({ pathname: '/day/[date]', params: { date: c.date, arr: sel } })}>
                   <View style={[s.cell, wide && s.cellWide, c.other && { opacity: 0.4 }]}>
                     <View style={[s.dnumWrap, isToday && s.today]}>
                       <Text style={[s.dnum, isToday && { color: C.white }]}>{c.num}</Text>
+                      {info.comments > 0 && <View style={s.commentDot} />}
                     </View>
-                    {!active && info.who && info.totalKids > 0
-                      ? <Moon size={15} frac={info.kidsHome / info.totalKids} />
-                      : <View style={{ height: 15 }} />}
+                    {/* With several arrangements the moon says how many kids are home;
+                        with one, the bar already says it all */}
+                    {shown.length > 1 && info.who && info.totalKids > 0 && (
+                      <Moon size={15} frac={info.kidsHome / info.totalKids} />
+                    )}
                     {wide && info.who && (
-                      <Text style={s.who} numberOfLines={1}>
+                      <Text style={[s.who, { color: sideTone(info.who === 'mix' ? null : info.who).text }]} numberOfLines={1}>
                         {info.who === 'mix' ? 'Split' : shown.length === 1 ? sideName(shown[0], info.who) : info.who === 'h' ? 'Home' : 'Away'}
                       </Text>
                     )}
-                    <View style={s.flags}>
-                      {info.transfer && <ArrowLeftRight size={11} strokeWidth={2.5} color={C.slateBlue} />}
-                      {info.comments > 0 && <MessageCircle size={10} strokeWidth={2.5} color={C.slateBlue} />}
-                    </View>
-                    <CustodyBar who={info.who} />
+                    <CustodyBar who={info.who} from={info.from} />
                   </View>
                 </Pressable>
               );
             })}
           </View>
           <View style={s.legend}>
-            <Legend who="h" label={active ? `With ${sideName(active, 'h')}` : 'All kids home'} />
-            <Legend who="c" label={active ? `With ${sideName(active, 'c')}` : 'All kids away'} />
-            {!active && <Legend who="mix" label="Split" />}
-            <View style={s.row}><ArrowLeftRight size={12} strokeWidth={2.5} color={C.slateBlue} /><Text style={s.small}>Switch</Text></View>
-            <View style={s.row}><MessageCircle size={11} strokeWidth={2.5} color={C.slateBlue} /><Text style={s.small}>Comments</Text></View>
+            <Legend who="h" label={shown.length === 1 ? `With ${sideName(shown[0], 'h')}` : 'All kids home'} />
+            <Legend who="c" label={shown.length === 1 ? `With ${sideName(shown[0], 'c')}` : 'All kids away'} />
+            {shown.length > 1 && <Legend who="mix" label="Split" />}
+            <Legend who="h" from="c" label="Switch" />
+            <View style={s.row}><View style={[s.commentDot, s.dotInline]} /><Text style={s.small}>Comments</Text></View>
           </View>
           </> : (
             <View>
@@ -258,24 +269,34 @@ function ToggleBtn({ on, label, onPress, Icon }) {
 }
 
 // A slim bar along the bottom of a day cell says who has the kids, so the
-// grid stays quiet; a split day is half navy, half clay.
-function CustodyBar({ who, style }) {
+// grid needs no icons. A switch day breaks the bar: the home that had the kids,
+// a gap, then the home getting them. A split day (some kids each way, across
+// arrangements) stacks the two colors instead, so it can't read as a switch.
+function CustodyBar({ who, from, style }) {
   if (!who) return <View style={[s.bar, style]} />;
   if (who === 'mix') {
     return (
-      <View style={[s.bar, s.barSplit, style]}>
-        <View style={{ flex: 1, backgroundColor: sideTone('h').bar }} />
-        <View style={{ flex: 1, backgroundColor: sideTone('c').bar }} />
+      <View style={[s.bar, s.barStack, style]}>
+        <View style={[s.line, { backgroundColor: sideTone('h').bar }]} />
+        <View style={[s.line, { backgroundColor: sideTone('c').bar }]} />
+      </View>
+    );
+  }
+  if (from && from !== who) {
+    return (
+      <View style={[s.bar, s.barSwitch, style]}>
+        <View style={[s.seg, { backgroundColor: sideTone(from).bar }]} />
+        <View style={[s.seg, { backgroundColor: sideTone(who).bar }]} />
       </View>
     );
   }
   return <View style={[s.bar, { backgroundColor: sideTone(who).bar }, style]} />;
 }
 
-function Legend({ who, label }) {
+function Legend({ who, from, label }) {
   return (
     <View style={s.row}>
-      <CustodyBar who={who} style={s.swatch} />
+      <CustodyBar who={who} from={from} style={[s.swatch, from && { width: 22 }]} />
       <Text style={s.small}>{label}</Text>
     </View>
   );
@@ -302,16 +323,21 @@ const s = StyleSheet.create({
   grid: { flexDirection: 'row', flexWrap: 'wrap' },
   dow: { ...T.tag, color: C.muted, width: '14.2857%', textAlign: 'center', paddingBottom: 6 },
   cellWrap: { width: '14.2857%', padding: 2 },
-  cell: { height: 62, borderRadius: 8, alignItems: 'center', paddingTop: 3, gap: 2, overflow: 'hidden' },
-  cellWide: { height: 84 },
+  cell: { height: 54, borderRadius: 8, alignItems: 'center', paddingTop: 3, gap: 3, overflow: 'hidden' },
+  cellWide: { height: 70 },
   who: { ...T.tiny, color: C.slateBlue, paddingHorizontal: 4 },
   // Today: the date in a filled circle, as Apple Calendar marks it
   dnumWrap: { minWidth: 22, height: 22, borderRadius: 11, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 3 },
   today: { backgroundColor: C.midNavy },
   dnum: { ...T.label, color: C.ink },
   bar: { position: 'absolute', left: 5, right: 5, bottom: 3, height: 4, borderRadius: 2 },
-  barSplit: { flexDirection: 'row', overflow: 'hidden' },
-  flags: { flexDirection: 'row', gap: 3, height: 12, alignItems: 'center' },
+  barSwitch: { flexDirection: 'row', gap: 3 },
+  seg: { flex: 1, borderRadius: 2 },
+  barStack: { height: 5, gap: 1 },
+  line: { flex: 1, borderRadius: 1 },
+  // Comments: a small dot at the date's shoulder, like an unread badge
+  commentDot: { position: 'absolute', top: 1, right: -5, width: 6, height: 6, borderRadius: 3, backgroundColor: C.slateBlue },
+  dotInline: { position: 'relative', top: 0, right: 0 },
   toggle: { flexDirection: 'row', backgroundColor: C.line, borderRadius: 8, padding: 2 },
   toggleBtn: { paddingHorizontal: 9, paddingVertical: 5, borderRadius: 6 },
   toggleOn: { backgroundColor: C.white },
