@@ -7,7 +7,8 @@ import { Button, Thread, confirm } from '@/components/ui';
 import { todoMeta } from '@/components/todos';
 import { C, card, readable, T } from '@/lib/theme';
 import { todayStr } from '@shared/custody';
-import { mySide, arrName } from '@shared/arrangements';
+import { mySide, arrName, readReceipt } from '@shared/arrangements';
+import { receiptLine, useMarkRead } from '@/lib/reads';
 
 // A to-do and its conversation (the web opens this as a modal).
 export default function TodoScreen() {
@@ -15,6 +16,7 @@ export default function TodoScreen() {
   const { arrangements, me, refresh } = useStore();
   const arr = arrangements.find(a => (a.todos || []).some(t => t.id === id));
   const raw = arr?.todos.find(t => t.id === id);
+  useMarkRead('todo', raw, arr, me?.id);
   if (!me) return null;
   if (!raw) return <Text style={[s.muted, { padding: 16 }]}>This to-do was deleted.</Text>;
 
@@ -55,6 +57,7 @@ export default function TodoScreen() {
             onPress={toggle} style={{ alignSelf: 'flex-start', marginTop: 6 }} />
         </View>
         <Thread comments={t.comments} meId={me.id} refresh={refresh}
+          status={t.done ? null : receiptLine(readReceipt(arr, t, me.id))}
           onPost={async body => (await supabase.from('todo_comments').insert({
             todo_id: t.id, arrangement_id: t.arrangement_id, author: me.id, body,
           })).error}

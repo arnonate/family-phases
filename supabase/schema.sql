@@ -1535,3 +1535,63 @@ alter table invites add constraint invites_role_check check (role in ('household
 alter table invites drop column child_id;
 alter table children drop column user_id;
 alter table arrangements drop column kid_h_label, drop column kid_c_label;
+
+-- ============ READ RECEIPTS ============
+-- When each member last opened a conversation or to-do, so whoever wrote the
+-- latest message can see whether it has been read. Rows are written only by
+-- mark_seen(), which stamps the server's clock (so seen_at compares cleanly
+-- with created_at) and skips viewers, whose reading isn't a receipt. It also
+-- marks the item's notifications read, so the bell agrees with what was opened.
+-- user_id points at auth.users, not profiles: a second posts-to-profiles path
+-- would make PostgREST's posts(profiles(...)) embed ambiguous.
+
+create table post_reads (
+  post_id uuid not null references posts on delete cascade,
+  user_id uuid not null references auth.users on delete cascade,
+  arrangement_id uuid not null references arrangements on delete cascade,
+  seen_at timestamptz not null default now(),
+  primary key (post_id, user_id)
+);
+
+create table todo_reads (
+  todo_id uuid not null references todos on delete cascade,
+  user_id uuid not null references auth.users on delete cascade,
+  arrangement_id uuid not null references arrangements on delete cascade,
+  seen_at timestamptz not null default now(),
+  primary key (todo_id, user_id)
+);
+
+alter table post_reads enable row level security;
+alter table todo_reads enable row level security;
+
+create policy "post reads read" on post_reads for select
+  using (public.can_access_arrangement(arrangement_id));
+create policy "todo reads read" on todo_reads for select
+  using (public.can_access_arrangement(arrangement_id));
+
+create or replace function public.mark_seen(kind text, item uuid)
+returns void language plpgsql security definer set search_path = public as $$
+declare aid uuid;
+begin
+  if kind = 'post' then
+    select arrangement_id into aid from posts where id = item;
+    if aid is null or not public.is_arrangement_member(aid) then return; end if;
+    insert into post_reads (post_id, user_id, arrangement_id) values (item, auth.uid(), aid)
+      on conflict (post_id, user_id) do update set seen_at = now();
+    -- Opening it reads its notifications too, so the bell stays in step.
+    -- A new conversation's notification points at the post, a reply's at the reply.
+    update notifications set read = true
+      where user_id = auth.uid() and not read
+        and (ref_id = item or ref_id in (select id from post_comments where post_id = item));
+  elsif kind = 'todo' then
+    select arrangement_id into aid from todos where id = item;
+    if aid is null or not public.is_arrangement_member(aid) then return; end if;
+    insert into todo_reads (todo_id, user_id, arrangement_id) values (item, auth.uid(), aid)
+      on conflict (todo_id, user_id) do update set seen_at = now();
+    update notifications set read = true
+      where user_id = auth.uid() and not read
+        and (ref_id = item or ref_id in (select id from todo_comments where todo_id = item));
+  end if;
+end $$;
+
+alter publication supabase_realtime add table post_reads, todo_reads;

@@ -25,7 +25,7 @@ export function todoMeta(t, { tod, meId, arrLabel }) {
 
 // One to-do row: checkbox, title + meta (tap opens the thread), comment count.
 // Swipe or hold the title to delete; the checkbox stays its own control.
-export function TodoRow({ t, meta, overdue, onToggle, onOpen, onDelete }) {
+export function TodoRow({ t, meta, overdue, receipt, onToggle, onOpen, onDelete }) {
   const n = t.comments?.length || 0;
   return (
     // The card keeps its shadow outside; the swipe happens inside its corners
@@ -40,6 +40,7 @@ export function TodoRow({ t, meta, overdue, onToggle, onOpen, onDelete }) {
         {...(onDelete ? holdToDelete(onDelete) : {})}>
         <Text style={[s.title, t.done && s.done]}>{t.title}</Text>
         {!!meta && <Text style={[s.meta, overdue && s.overdue]}>{meta}</Text>}
+        {!!receipt && <Text style={s.meta}>{receipt}</Text>}
       </Pressable>
       <Pressable onPress={onOpen} hitSlop={8} style={s.count} accessibilityLabel={`Comments, ${n}`}>
         <MessageCircle size={18} color={n ? C.slateBlue : C.muted} />

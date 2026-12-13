@@ -4,7 +4,8 @@ import { supabase } from '@/lib/supabase';
 import { emailMessage } from '@/lib/api';
 import { Thread, confirm, when } from '@/components/ui';
 import { C, card, readable, T } from '@/lib/theme';
-import { mySide, arrName } from '@shared/arrangements';
+import { mySide, arrName, readReceipt } from '@shared/arrangements';
+import { receiptLine, useMarkRead } from '@/lib/reads';
 import { EndSpacer } from '@/components/EndSpacer';
 
 // Asks, deletes the conversation, then calls done (e.g. to leave the screen)
@@ -22,6 +23,7 @@ export async function removePost(p, refresh, done) {
 // header, so `inline` puts the delete button and arrangement name in the card.
 export function PostThread({ p, arr, me, refresh, many, inline }) {
   const readOnly = !mySide(arr, me.id);
+  useMarkRead('post', p, arr, me.id);
   return (
     <ScrollView contentContainerStyle={[s.content, readable]}
       contentInsetAdjustmentBehavior={inline ? 'automatic' : undefined}
@@ -43,7 +45,7 @@ export function PostThread({ p, arr, me, refresh, many, inline }) {
         {p.body ? <Text style={s.body}>{p.body}</Text> : null}
       </View>
       <Thread comments={p.comments} meId={me.id} refresh={refresh} readOnly={readOnly}
-        emptyText="No replies yet." placeholder="Reply…"
+        emptyText="No replies yet." placeholder="Reply…" status={receiptLine(readReceipt(arr, p, me.id))}
         onPost={async body => {
           const { error } = await supabase.from('post_comments').insert({
             post_id: p.id, arrangement_id: arr.id, author: me.id, body,

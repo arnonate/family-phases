@@ -9,7 +9,7 @@ import { confirmDelete } from '@/components/Confirm';
 // Supabase error or null; `refresh` reloads the store afterwards.
 export default function CommentThread({
   comments = [], meId, onPost, onDelete, refresh,
-  emptyText = 'No comments yet.', controls = null, readOnly = false,
+  emptyText = 'No comments yet.', controls = null, readOnly = false, status = null,
 }) {
   const [body, setBody] = useState('');
   const [busy, setBusy] = useState(false);
@@ -47,6 +47,8 @@ export default function CommentThread({
           <div className="c-body">{c.body}</div>
         </div>
       ))}
+      {/* Whether my latest message has been read, under it */}
+      {status && <div className="muted" style={{ fontSize: 12, textAlign: 'right', marginTop: -2 }}>{status}</div>}
       {!comments.length && <div className="muted" style={{ fontSize: 12.5, padding: '2px 0 6px' }}>{emptyText}</div>}
       {!readOnly && <form className="c-form" onSubmit={post}>
         {controls}

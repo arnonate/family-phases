@@ -7,7 +7,7 @@ import { ArrChips, Button, Pager, clampPage, confirm } from '@/components/ui';
 import { TodoRow, todoMeta } from '@/components/todos';
 import { C, readable, T } from '@/lib/theme';
 import { todayStr } from '@shared/custody';
-import { mySide, arrName } from '@shared/arrangements';
+import { mySide, arrName, readReceipt, receiptText } from '@shared/arrangements';
 import { EndSpacer } from '@/components/EndSpacer';
 
 // Done to-dos are kept, so the list only grows
@@ -69,6 +69,7 @@ export default function Todos() {
           const { text, overdue } = todoMeta(t, { tod, meId: me.id, arrLabel: arrangements.length > 1 ? arrName(t.arr) : null });
           return (
             <TodoRow t={t} meta={text} overdue={overdue}
+              receipt={t.done ? null : receiptText(readReceipt(t.arr, t, me.id))}
               onToggle={() => toggle(t)}
               onOpen={() => router.push(`/todo/${t.id}`)}
               onDelete={mySide(t.arr, me.id) ? () => remove(t) : null} />
