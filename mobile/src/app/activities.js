@@ -9,6 +9,7 @@ import { describeActivity } from '@/components/activities';
 import { C, card, readable, T } from '@/lib/theme';
 import { todayStr } from '@shared/custody';
 import { mySide, kidName, arrName } from '@shared/arrangements';
+import { EndSpacer } from '@/components/EndSpacer';
 
 export default function Activities() {
   const { loading, arrangements, me, refresh } = useStore();
@@ -79,6 +80,7 @@ export default function Activities() {
       <Text style={s.hint}>
         Activities show up on the calendar and in day details on the days they happen, and in your calendar feed.
       </Text>
+      <EndSpacer />
     </ScrollView>
   );
 }

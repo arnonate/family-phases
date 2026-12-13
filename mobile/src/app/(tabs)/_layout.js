@@ -18,21 +18,22 @@ export default function TabsLayout() {
   if (!loading && me && !arrangements.length && !households.length) return <Redirect href="/setup" />;
 
   // Native tabs: the system tab bar on each device, which on iPad is the
-  // floating bar at the top of the screen.
-  const tab = (name, title, sf) => (
+  // floating bar at the top of the screen. iOS draws SF Symbols and Android
+  // draws Material Symbols (through expo-symbols).
+  const tab = (name, title, sf, md) => (
     <NativeTabs.Trigger name={name}>
-      <NativeTabs.Trigger.Icon sf={sf} />
+      <NativeTabs.Trigger.Icon sf={sf} md={md} />
       <NativeTabs.Trigger.Label>{title}</NativeTabs.Trigger.Label>
     </NativeTabs.Trigger>
   );
   return (
     <>
-      <NativeTabs tintColor={C.midNavy}>
-        {tab('index', 'Today', { default: 'house', selected: 'house.fill' })}
-        {tab('calendar', 'Calendar', 'calendar')}
-        {tab('messages', 'Messages', { default: 'bubble.left.and.bubble.right', selected: 'bubble.left.and.bubble.right.fill' })}
-        {tab('expenses', 'Expenses', { default: 'receipt', selected: 'receipt.fill' })}
-        {tab('more', 'More', { default: 'ellipsis.circle', selected: 'ellipsis.circle.fill' })}
+      <NativeTabs tintColor={C.midNavy} labelVisibilityMode="labeled">
+        {tab('index', 'Today', { default: 'house', selected: 'house.fill' }, 'home')}
+        {tab('calendar', 'Calendar', 'calendar', 'calendar_month')}
+        {tab('messages', 'Messages', { default: 'bubble.left.and.bubble.right', selected: 'bubble.left.and.bubble.right.fill' }, 'forum')}
+        {tab('expenses', 'Expenses', { default: 'receipt', selected: 'receipt.fill' }, 'receipt_long')}
+        {tab('more', 'More', { default: 'ellipsis.circle', selected: 'ellipsis.circle.fill' }, 'more_horiz')}
       </NativeTabs>
       <FadeCover />
     </>

@@ -5,6 +5,7 @@ import { emailMessage } from '@/lib/api';
 import { Thread, confirm, when } from '@/components/ui';
 import { C, card, readable, T } from '@/lib/theme';
 import { mySide, arrName } from '@shared/arrangements';
+import { EndSpacer } from '@/components/EndSpacer';
 
 // Asks, deletes the conversation, then calls done (e.g. to leave the screen)
 export async function removePost(p, refresh, done) {
@@ -51,6 +52,7 @@ export function PostThread({ p, arr, me, refresh, many, inline }) {
           return error;
         }}
         onDelete={async c => (await supabase.from('post_comments').delete().eq('id', c.id)).error} />
+      <EndSpacer />
     </ScrollView>
   );
 }

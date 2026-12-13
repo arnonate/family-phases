@@ -8,6 +8,7 @@ import { ArrChips, Button, Pill, Thread } from '@/components/ui';
 import { C, card, readable, T } from '@/lib/theme';
 import { fmt, fmtTime, custodyFor, activityOn } from '@shared/custody';
 import { sideName, mySide, kidName, arrName } from '@shared/arrangements';
+import { EndSpacer } from '@/components/EndSpacer';
 
 // One day: who has which kids, that day's activities, and its comment thread.
 export default function Day() {
@@ -105,6 +106,7 @@ export default function Day() {
           <Button title="Propose a change for this day"
             onPress={() => router.push({ pathname: '/propose', params: { date, arr: active?.id || '' } })} />
         )}
+        <EndSpacer />
       </ScrollView>
     </>
   );
