@@ -193,7 +193,7 @@ export default function CalendarScreen() {
             <View>
               {[...Array(new Date(y, m + 1, 0).getDate())].map((_, i) => {
                 const d = ds(new Date(y, m, i + 1));
-                return <DayRow key={d} date={d} arrangements={shown} today={d === tod} rule={i > 0}
+                return <DayRow key={d} date={d} arrangements={shown} today={d === tod} rule={i > 0} lead={i === 0} places
                   onPress={() => router.push({ pathname: '/day/[date]', params: { date: d, arr: sel } })} />;
               })}
             </View>
