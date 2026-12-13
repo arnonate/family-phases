@@ -8,6 +8,7 @@ import { TodoRow, todoMeta } from '@/components/todos';
 import { C, readable, T } from '@/lib/theme';
 import { todayStr } from '@shared/custody';
 import { mySide, arrName } from '@shared/arrangements';
+import { EndSpacer } from '@/components/EndSpacer';
 
 // Done to-dos are kept, so the list only grows
 const PAGE = 15;
@@ -60,7 +61,7 @@ export default function Todos() {
         contentContainerStyle={[s.list, readable]}
         refreshing={loading}
         onRefresh={refresh}
-        ListFooterComponent={<Pager page={pg} setPage={turn} total={todos.length} size={PAGE} />}
+        ListFooterComponent={<><Pager page={pg} setPage={turn} total={todos.length} size={PAGE} /><EndSpacer /></>}
         ListEmptyComponent={<Text style={s.muted}>
           Nothing here. Add reminders for forms, payments, gear to pack, pickups…
         </Text>}

@@ -1,7 +1,9 @@
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button } from '@/components/ui';
 import { C, readable, T } from '@/lib/theme';
+import { EndSpacer } from '@/components/EndSpacer';
 
 // A form sheet: Cancel, the title and the submit button in a row lined up
 // with the form below it, then the form. It replaces the native header, whose
@@ -12,12 +14,16 @@ import { C, readable, T } from '@/lib/theme';
 // which would cover a sibling. Pinned, it stays clear of the keyboard too.
 export function Sheet({ title, submit, children }) {
   const { title: label, onPress, busy, disabled } = submit;
+  // Android opens a "modal" as a full-screen page, so the row has to clear
+  // the status bar itself; an iOS sheet starts below it.
+  const { top } = useSafeAreaInsets();
+  const clear = Platform.OS === 'android' && { paddingTop: top + 12 };
   return (
     <ScrollView style={s.sheet} contentContainerStyle={readable} stickyHeaderIndices={[0]}
       automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled">
       {/* The sticky wrapper, so the row inside keeps its own layout */}
       <View style={s.pin}>
-        <View style={s.head}>
+        <View style={[s.head, clear]}>
           <View style={s.side}>
             <Pressable onPress={() => router.back()} hitSlop={12} accessibilityRole="button">
               <Text style={s.cancel}>Cancel</Text>
@@ -30,6 +36,7 @@ export function Sheet({ title, submit, children }) {
         </View>
       </View>
       <View style={s.body}>{children}</View>
+      <EndSpacer />
     </ScrollView>
   );
 }

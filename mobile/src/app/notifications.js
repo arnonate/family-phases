@@ -6,6 +6,7 @@ import { useStore } from '@/lib/store';
 import { notifRoute as route } from '@/lib/push';
 import { when } from '@/components/ui';
 import { C, readable, T } from '@/lib/theme';
+import { EndSpacer } from '@/components/EndSpacer';
 
 export default function Notifications() {
   const { notifications, refresh } = useStore();
@@ -23,6 +24,7 @@ export default function Notifications() {
       data={notifications}
       keyExtractor={n => n.id}
       contentContainerStyle={[s.content, readable]}
+      ListFooterComponent={<EndSpacer />}
       ListEmptyComponent={<Text style={s.muted}>No notifications yet.</Text>}
       renderItem={({ item: n }) => (
         <Pressable onPress={() => router.navigate(route(n.type))}

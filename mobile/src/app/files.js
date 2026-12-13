@@ -8,6 +8,7 @@ import { ArrChips, Button, confirm } from '@/components/ui';
 import { CATS, isImage, fmtSize, fileWhen, openFile, deleteFile } from '@/components/files';
 import { C, card, readable, T } from '@/lib/theme';
 import { mySide, kidName, arrName } from '@shared/arrangements';
+import { EndSpacer } from '@/components/EndSpacer';
 
 export default function Files() {
   const { loading, arrangements, me, refresh } = useStore();
@@ -95,6 +96,7 @@ export default function Files() {
       <Text style={s.hint}>
         Everyone in both homes can open these files. Only whoever uploaded a file can delete it.
       </Text>
+      <EndSpacer />
     </ScrollView>
   );
 }

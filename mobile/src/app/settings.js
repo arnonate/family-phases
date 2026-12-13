@@ -14,6 +14,7 @@ import {
   Choice, Field, IDENTITIES, Input, KIDCOLORS, SaveButton, Section, StructureHelp, UnitInput, f, sendInviteEmail,
 } from '@/components/settings';
 import { C, readable, T } from '@/lib/theme';
+import { EndSpacer } from '@/components/EndSpacer';
 
 const fail = (what, error) => Alert.alert(what, error.message);
 
@@ -67,6 +68,7 @@ export default function SettingsScreen() {
         <NotificationSettings store={store} />
         <PhoneNotifications />
         <Button title="Sign out" tone="red" onPress={signOut} />
+        <EndSpacer />
       </ScrollView>
     </KeyboardAvoidingView>
   );
