@@ -58,3 +58,8 @@ it('leads switches with the time and never truncates them, however long the name
   expect(line.props.numberOfLines).toBeUndefined();
   expect(line).toHaveTextContent(/^6:00 PM Jude & Molly: Switch to Christin Alexandra Montgomery-Whitfield$/);
 });
+
+it('gives each day of the week its moon', async () => {
+  await renderScreen(<Today />);
+  expect(screen.getByLabelText(/^Today, full house, /)).toBeTruthy();
+});

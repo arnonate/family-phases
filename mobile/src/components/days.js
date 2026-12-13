@@ -3,12 +3,14 @@ import { ArrowLeftRight, ChevronRight, MessageCircle } from 'lucide-react-native
 import { C, sideTone as tone, T } from '@/lib/theme';
 import { pd, fmtTime, daySummary, isTransfer, activityOn } from '@shared/custody';
 import { sideName, kidName, arrName } from '@shared/arrangements';
+import Moon, { phaseLabel, phaseOn } from '@/components/Moon';
 
 // One day as a list row: Today's week at a glance and the calendar's list
 // view both use it (web .wl-row). A stripe down the left edge shows who has
 // the kids in each arrangement, so the name is written only on the first row
-// (lead) and on switch days, when it changes. Lines wrap rather than
-// truncate; places shows activities' locations too.
+// (lead) and on switch days, when it changes. A small moon beside the date
+// is that night's phase. Lines wrap rather than truncate; places shows
+// activities' locations too.
 export function DayRow({ date, arrangements, label, today, rule, lead, places, onPress }) {
   const many = arrangements.length > 1;
   const days = arrangements.map(a => ({
@@ -19,10 +21,12 @@ export function DayRow({ date, arrangements, label, today, rule, lead, places, o
     comments: (a.day_comments || []).filter(c => c.date === date).length,
   }));
   const day = pd(date);
+  const phase = phaseOn(arrangements, date);
   // The stripe says who has the kids only by color, so a screen reader
   // hears it spelled out for every day.
   const spoken = [
     label || day.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' }),
+    phase.total > 0 && phaseLabel(phase.home, phase.total).toLowerCase(),
     ...days.flatMap(({ a, w, switch: sw, acts, comments }) => {
       const who = w ? (w === 'mix' ? 'split' : sideName(a, w)) : null;
       return [
@@ -40,6 +44,7 @@ export function DayRow({ date, arrangements, label, today, rule, lead, places, o
           ? <View key={a.id} style={s.bar}><View style={[s.half, { backgroundColor: tone('h').bar }]} /><View style={[s.half, { backgroundColor: tone('c').bar }]} /></View>
           : <View key={a.id} style={[s.bar, { backgroundColor: tone(w).bar }]} />)}
       </View>
+      {phase.total > 0 && <View style={s.moon}><Moon size={15} frac={phase.home / phase.total} /></View>}
       <Text style={s.date}>
         <Text style={[s.day, (today || label) && { color: C.midNavy }]}>
           {label || day.toLocaleDateString(undefined, { weekday: 'short' })}
@@ -104,7 +109,9 @@ const s = StyleSheet.create({
   bars: { flexDirection: 'row', gap: 2 },
   bar: { width: 4, borderRadius: 2, overflow: 'hidden' },
   half: { flex: 1 },
-  date: { width: 62 },
+  // Centered on the date's first line (body line height 21)
+  moon: { paddingTop: 3 },
+  date: { width: 56 },
   day: { ...T.body, fontWeight: '700', color: C.ink },
   num: { ...T.body, color: C.muted },
   body: { flex: 1, gap: 3, paddingTop: 1.5 },

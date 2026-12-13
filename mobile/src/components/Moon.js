@@ -1,6 +1,7 @@
 import { useId } from 'react';
 import Svg, { Circle, ClipPath, Defs } from 'react-native-svg';
 import { C } from '@/lib/theme';
+import { custodyFor } from '@shared/custody';
 
 // Moon glyph: `frac` = share of kids home (0 = new moon, 1 = full moon).
 // Same drawing as the web app's components/Moon.js.
@@ -26,4 +27,10 @@ export function phaseLabel(home, total) {
   if (home === total) return 'Full house';
   if (home === 0) return 'Quiet night';
   return `${home} of ${total} home`;
+}
+
+// How many of the kids across these arrangements are home on a night
+export function phaseOn(arrangements, date) {
+  const kids = arrangements.flatMap(a => a.children.map(k => custodyFor(a.schedule, a.deviations, date, k.id)));
+  return { home: kids.filter(w => w === 'h').length, total: kids.length };
 }

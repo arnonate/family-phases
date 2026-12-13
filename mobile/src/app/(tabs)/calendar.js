@@ -2,23 +2,24 @@ import { useState } from 'react';
 import { Alert, Platform, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
-import { ChevronLeft, ChevronRight, LayoutGrid, List } from 'lucide-react-native';
+import { ChevronLeft, ChevronRight, LayoutGrid, List, Moon as MoonIcon } from 'lucide-react-native';
 import { useStore } from '@/lib/store';
 import { supabase } from '@/lib/supabase';
-import Moon from '@/components/Moon';
 import { ArrChips, Button, Pill, confirm } from '@/components/ui';
 import { DayRow } from '@/components/days';
+import Moon, { phaseLabel, phaseOn } from '@/components/Moon';
 import { C, card, page, sideTone, T } from '@/lib/theme';
 import { useWide } from '@/lib/layout';
-import { ds, todayStr, addDays, fmt, custodyFor, daySummary, isTransfer } from '@shared/custody';
-import { sideName, mySide, kidName } from '@shared/arrangements';
+import { ds, todayStr, addDays, fmt, daySummary, isTransfer } from '@shared/custody';
+import { sideName, mySide, kidName, arrName } from '@shared/arrangements';
 
 const DOW = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
 
-// Grid or list, remembered like the web's fp_calview
+// Grid, phases or list, remembered like the web's fp_calview
 const VIEW_KEY = 'fp_calview';
+const VIEWS = ['grid', 'phases', 'list'];
 function savedView() {
-  try { return localStorage.getItem(VIEW_KEY) === 'list' ? 'list' : 'grid'; } catch { return 'grid'; }
+  try { const v = localStorage.getItem(VIEW_KEY); return VIEWS.includes(v) ? v : 'grid'; } catch { return 'grid'; }
 }
 
 export default function CalendarScreen() {
@@ -40,22 +41,25 @@ export default function CalendarScreen() {
   const active = sel === 'all' ? null : arrangements.find(a => a.id === sel);
   const shown = active ? [active] : arrangements;
   const tod = todayStr();
+  const tonight = phaseOn(shown, tod);
 
-  // Who has the kids across the arrangements shown: 'h', 'c', 'mix' or null
-  function whoOn(d) {
-    const parts = new Set(shown.map(a => daySummary(a.schedule, a.deviations, a.children, d)));
-    return parts.size === 1 ? [...parts][0] : (parts.has(null) ? null : 'mix');
+  // One lane per arrangement shown: who has its kids that day and, on a
+  // switch day, who had them the day before.
+  function lanesFor(d) {
+    return shown.map(a => {
+      const who = daySummary(a.schedule, a.deviations, a.children, d);
+      const from = isTransfer(a.schedule, a.deviations, a.children, d)
+        ? daySummary(a.schedule, a.deviations, a.children, addDays(d, -1)) : null;
+      return { arr: a, who, from: from !== who ? from : null };
+    });
   }
-  function cellInfo(d) {
-    const who = whoOn(d);
-    const transfer = shown.some(a => isTransfer(a.schedule, a.deviations, a.children, d));
-    // On a switch day the bar runs from the home that had the kids to the one getting them
-    const from = transfer ? whoOn(addDays(d, -1)) : null;
-    const kidsHome = shown.reduce((n, a) =>
-      n + a.children.filter(k => custodyFor(a.schedule, a.deviations, d, k.id) === 'h').length, 0);
-    const totalKids = shown.reduce((n, a) => n + a.children.length, 0);
-    const comments = shown.reduce((n, a) => n + (a.day_comments || []).filter(c => c.date === d).length, 0);
-    return { who, from, transfer, kidsHome, totalKids, comments };
+  function spokenLane({ arr, who, from }) {
+    const text = !who ? null
+      : who === 'mix' ? (from ? 'some kids switch homes' : 'kids split between homes')
+      : !from ? `with ${sideName(arr, who)}`
+      : from === 'mix' ? `switch to ${sideName(arr, who)}`
+      : `switch from ${sideName(arr, from)} to ${sideName(arr, who)}`;
+    return text && (shown.length > 1 ? `${arrName(arr)} ${text}` : text);
   }
 
   const [y, m] = ym;
@@ -103,6 +107,7 @@ export default function CalendarScreen() {
           <View style={s.row}>
             <View style={s.toggle}>
               <ToggleBtn on={view === 'grid'} label="Month grid" onPress={() => switchView('grid')} Icon={LayoutGrid} />
+              <ToggleBtn on={view === 'phases'} label="Moon phases" onPress={() => switchView('phases')} Icon={MoonIcon} />
               <ToggleBtn on={view === 'list'} label="List view" onPress={() => switchView('list')} Icon={List} />
             </View>
             {!readOnly && <Button small title="+ Propose change"
@@ -163,46 +168,68 @@ export default function CalendarScreen() {
           {view === 'grid' ? <>
           <View style={s.grid}>
             {DOW.map((d, i) => <Text key={i} style={s.dow}>{d}</Text>)}
-            {cells.map(c => {
-              const info = cellInfo(c.date);
+            {cells.map((c, i) => {
+              const lanes = lanesFor(c.date);
+              const comments = shown.reduce((n, a) => n + (a.day_comments || []).filter(x => x.date === c.date).length, 0);
               const isToday = c.date === tod;
-              const whoText = !info.who ? null : info.who === 'mix' ? 'split'
-                : shown.length === 1 ? `with ${sideName(shown[0], info.who)}`
-                : info.who === 'h' ? 'all kids home' : 'all kids away';
-              const spoken = [fmt(c.date, { weekday: 'long', month: 'long', day: 'numeric' }), whoText,
-                info.transfer && 'switch day',
-                info.comments > 0 && `${info.comments} comment${info.comments === 1 ? '' : 's'}`].filter(Boolean).join(', ');
+              const spoken = [fmt(c.date, { weekday: 'long', month: 'long', day: 'numeric' }), ...lanes.map(spokenLane),
+                comments > 0 && `${comments} comment${comments === 1 ? '' : 's'}`].filter(Boolean).join(', ');
+              const solo = shown.length === 1 && lanes[0].who && lanes[0].who !== 'mix' ? lanes[0].who : null;
               return (
                 <Pressable key={c.date} style={s.cellWrap} accessibilityRole="button" accessibilityLabel={spoken}
                   onPress={() => router.push({ pathname: '/day/[date]', params: { date: c.date, arr: sel } })}>
-                  <View style={[s.cell, wide && s.cellWide, c.other && { opacity: 0.4 }]}>
-                    <View style={[s.dnumWrap, isToday && s.today]}>
-                      <Text style={[s.dnum, isToday && { color: C.white }]}>{c.num}</Text>
-                      {info.comments > 0 && <View style={s.commentDot} />}
-                    </View>
-                    {/* With several arrangements the moon says how many kids are home;
-                        with one, the bar already says it all */}
-                    {shown.length > 1 && info.who && info.totalKids > 0 && (
-                      <Moon size={15} frac={info.kidsHome / info.totalKids} />
+                  <View style={[s.cell, wide && shown.length === 1 && s.cellWide, c.other && s.otherMonth]}>
+                    <DateMark num={c.num} today={isToday} phase={tonight} comments={comments} />
+                    {wide && solo && (
+                      <Text style={[s.who, { color: sideTone(solo).text }]} numberOfLines={1}>{sideName(shown[0], solo)}</Text>
                     )}
-                    {wide && info.who && (
-                      <Text style={[s.who, { color: sideTone(info.who === 'mix' ? null : info.who).text }]} numberOfLines={1}>
-                        {info.who === 'mix' ? 'Split' : shown.length === 1 ? sideName(shown[0], info.who) : info.who === 'h' ? 'Home' : 'Away'}
-                      </Text>
-                    )}
-                    <CustodyBar who={info.who} from={info.from} />
                   </View>
+                  {lanes.map((l, j) => <Lane key={l.arr.id} {...l} count={lanes.length} index={j}
+                    first={i % 7 === 0} last={i % 7 === 6} style={c.other && s.otherLane} />)}
                 </Pressable>
               );
             })}
           </View>
           <View style={s.legend}>
-            <Legend who="h" label={shown.length === 1 ? `With ${sideName(shown[0], 'h')}` : 'All kids home'} />
-            <Legend who="c" label={shown.length === 1 ? `With ${sideName(shown[0], 'c')}` : 'All kids away'} />
-            {shown.length > 1 && <Legend who="mix" label="Split" />}
-            <Legend who="h" from="c" label="Switch" />
+            <Legend who="h" label={shown.length === 1 ? `With ${sideName(shown[0], 'h')}` : 'Home'} />
+            <Legend who="c" label={shown.length === 1 ? `With ${sideName(shown[0], 'c')}` : 'Away'} />
+            <Legend who="c" from="h" label="Switch day" />
             <View style={s.row}><View style={[s.commentDot, s.dotInline]} /><Text style={s.small}>Comments</Text></View>
           </View>
+          {shown.length > 1 && (
+            <Text style={[s.small, { marginTop: 6 }]}>
+              {shown.length === 2 ? `Top line ${arrName(shown[0])}, bottom line ${arrName(shown[1])}`
+                : `Lines from the top: ${shown.map(arrName).join(', ')}`}
+            </Text>
+          )}
+          </> : view === 'phases' ? <>
+          <View style={s.grid}>
+            {DOW.map((d, i) => <Text key={i} style={s.dow}>{d}</Text>)}
+            {cells.map(c => {
+              const ph = phaseOn(shown, c.date);
+              const comments = shown.reduce((n, a) => n + (a.day_comments || []).filter(x => x.date === c.date).length, 0);
+              const spoken = [fmt(c.date, { weekday: 'long', month: 'long', day: 'numeric' }),
+                ph.total > 0 && phaseLabel(ph.home, ph.total).toLowerCase(),
+                comments > 0 && `${comments} comment${comments === 1 ? '' : 's'}`].filter(Boolean).join(', ');
+              return (
+                <Pressable key={c.date} style={s.cellWrap} accessibilityRole="button" accessibilityLabel={spoken}
+                  onPress={() => router.push({ pathname: '/day/[date]', params: { date: c.date, arr: sel } })}>
+                  <View style={[s.cell, s.phaseCell, wide && s.phaseCellWide, c.other && s.otherMonth]}>
+                    <DateMark num={c.num} today={c.date === tod} comments={comments} />
+                    {ph.total > 0 && <Moon size={wide ? 28 : 22} frac={ph.home / ph.total} />}
+                  </View>
+                </Pressable>
+              );
+            })}
+          </View>
+          {tonight.total > 0 ? (
+            <View style={s.legend}>
+              <PhaseKey frac={1} label="Full house" />
+              <PhaseKey frac={0.5} label="Some kids home" />
+              <PhaseKey frac={0} label="Quiet night" />
+              <View style={s.row}><View style={[s.commentDot, s.dotInline]} /><Text style={s.small}>Comments</Text></View>
+            </View>
+          ) : <Text style={[s.small, { marginTop: 12 }]}>Add kids in Settings to see each night’s phase.</Text>}
           </> : (
             <View>
               {[...Array(new Date(y, m + 1, 0).getDate())].map((_, i) => {
@@ -268,39 +295,74 @@ function ToggleBtn({ on, label, onPress, Icon }) {
   );
 }
 
-// A slim bar along the bottom of a day cell says who has the kids, so the
-// grid needs no icons. A switch day breaks the bar: the home that had the kids,
-// a gap, then the home getting them. A split day (some kids each way, across
-// arrangements) stacks the two colors instead, so it can't read as a switch.
-function CustodyBar({ who, from, style }) {
-  if (!who) return <View style={[s.bar, style]} />;
+// The date at the top of a grid cell. Today sits on a moon at tonight's
+// phase, the one moon the lanes view shows. The number is navy on a mostly
+// bright moon and white on a mostly dark one, with a halo of the other color
+// so it still reads where it crosses the shadow's edge.
+function DateMark({ num, today, phase, comments }) {
+  const moon = today && phase?.total > 0;
+  const bright = moon && phase.home / phase.total >= 0.5;
+  return (
+    <View style={[s.dnumWrap, today && !moon && s.today, moon && s.moonWrap]}>
+      {moon && <View style={s.todayMoon}><Moon size={MOON} frac={phase.home / phase.total} /></View>}
+      <Text style={[s.dnum, today && { color: C.white }, moon && s.onMoon, bright && s.onBright]}>{num}</Text>
+      {comments > 0 && <View style={s.commentDot} />}
+    </View>
+  );
+}
+
+function PhaseKey({ frac, label }) {
+  return (
+    <View style={s.row}>
+      <Moon size={14} frac={frac} />
+      <Text style={s.small}>{label}</Text>
+    </View>
+  );
+}
+
+// Each arrangement is a lane along the bottom of the grid that runs unbroken
+// through the week, colored by the home that has the kids. On a switch day
+// the lane changes color halfway across, so a hand-off reads like a timeline.
+function Fill({ who, style }) {
   if (who === 'mix') {
     return (
-      <View style={[s.bar, s.barStack, style]}>
-        <View style={[s.line, { backgroundColor: sideTone('h').bar }]} />
-        <View style={[s.line, { backgroundColor: sideTone('c').bar }]} />
+      <View style={[style, { gap: 1 }]}>
+        <View style={[s.fill, { backgroundColor: sideTone('h').bar }]} />
+        <View style={[s.fill, { backgroundColor: sideTone('c').bar }]} />
       </View>
     );
   }
-  if (from && from !== who) {
-    return (
-      <View style={[s.bar, s.barSwitch, style]}>
-        <View style={[s.seg, { backgroundColor: sideTone(from).bar }]} />
-        <View style={[s.seg, { backgroundColor: sideTone(who).bar }]} />
-      </View>
-    );
-  }
-  return <View style={[s.bar, { backgroundColor: sideTone(who).bar }, style]} />;
+  return <View style={[style, { backgroundColor: who ? sideTone(who).bar : 'transparent' }]} />;
+}
+
+// Lanes are placed by absolute offsets rather than a flex gap, so every cell
+// rounds them to the same pixels and a lane never steps between days.
+function Lane({ who, from, count, index = 0, first, last, inline, style }) {
+  const height = count === 1 ? 6 : count === 2 ? 5 : 4;
+  const place = inline ? { height } : { height, bottom: LANE_BOTTOM + (count - 1 - index) * (height + 2) };
+  const box = [s.lane, !inline && s.laneAbs, place, first && s.laneStart, last && s.laneEnd, style];
+  if (!from) return <Fill who={who} style={box} />;
+  return (
+    <View style={[...box, s.laneSplit]} needsOffscreenAlphaCompositing={!!style}>
+      <Fill who={from} style={s.fill} />
+      <Fill who={who} style={[s.fill, s.overlap]} />
+    </View>
+  );
 }
 
 function Legend({ who, from, label }) {
   return (
     <View style={s.row}>
-      <CustodyBar who={who} from={from} style={[s.swatch, from && { width: 22 }]} />
+      <View style={[s.swatch, from && { width: 30 }]}>
+        <Lane who={who} from={from} count={1} first last inline />
+      </View>
       <Text style={s.small}>{label}</Text>
     </View>
   );
 }
+
+const LANE_BOTTOM = 12;
+const MOON = 26;
 
 const s = StyleSheet.create({
   screen: { flex: 1, backgroundColor: C.paper },
@@ -322,19 +384,32 @@ const s = StyleSheet.create({
   navText: { ...T.control, color: C.slateBlue },
   grid: { flexDirection: 'row', flexWrap: 'wrap' },
   dow: { ...T.tag, color: C.muted, width: '14.2857%', textAlign: 'center', paddingBottom: 6 },
-  cellWrap: { width: '14.2857%', padding: 2 },
-  cell: { height: 54, borderRadius: 8, alignItems: 'center', paddingTop: 3, gap: 3, overflow: 'hidden' },
-  cellWide: { height: 70 },
+  cellWrap: { width: '14.2857%' },
+  cell: { height: 52, alignItems: 'center', paddingTop: 3, gap: 3 },
+  cellWide: { height: 74 },
+  otherMonth: { opacity: 0.35 },
+  // Faded lanes don't overlap, or the overlap would show as a darker tick
+  otherLane: { opacity: 0.35, left: 0, right: 0 },
   who: { ...T.tiny, color: C.slateBlue, paddingHorizontal: 4 },
   // Today: the date in a filled circle, as Apple Calendar marks it
   dnumWrap: { minWidth: 22, height: 22, borderRadius: 11, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 3 },
   today: { backgroundColor: C.midNavy },
+  moonWrap: { width: MOON, height: MOON, borderRadius: MOON / 2, marginTop: -2, marginBottom: -2 },
+  todayMoon: { position: 'absolute', top: 0, left: 0 },
+  onMoon: { fontWeight: '800', textShadowColor: C.navy, textShadowRadius: 3, textShadowOffset: { width: 0, height: 0 } },
+  onBright: { color: C.navy, textShadowColor: C.fullMoon },
+  phaseCell: { height: 56 },
+  phaseCellWide: { height: 70 },
   dnum: { ...T.label, color: C.ink },
-  bar: { position: 'absolute', left: 5, right: 5, bottom: 3, height: 4, borderRadius: 2 },
-  barSwitch: { flexDirection: 'row', gap: 3 },
-  seg: { flex: 1, borderRadius: 2 },
-  barStack: { height: 5, gap: 1 },
-  line: { flex: 1, borderRadius: 1 },
+  // Lanes touch from cell to cell; only the week's first and last days round off
+  lane: { overflow: 'hidden' },
+  // A half-point overlap hides the hairline seams that fractional cell widths leave
+  laneAbs: { position: 'absolute', left: -0.5, right: -0.5 },
+  laneSplit: { flexDirection: 'row' },
+  laneStart: { marginLeft: 3, borderTopLeftRadius: 3, borderBottomLeftRadius: 3 },
+  laneEnd: { marginRight: 3, borderTopRightRadius: 3, borderBottomRightRadius: 3 },
+  fill: { flex: 1 },
+  overlap: { marginLeft: -0.5 },
   // Comments: a small dot at the date's shoulder, like an unread badge
   commentDot: { position: 'absolute', top: 1, right: -5, width: 6, height: 6, borderRadius: 3, backgroundColor: C.slateBlue },
   dotInline: { position: 'relative', top: 0, right: 0 },
@@ -342,7 +417,7 @@ const s = StyleSheet.create({
   toggleBtn: { paddingHorizontal: 9, paddingVertical: 5, borderRadius: 6 },
   toggleOn: { backgroundColor: C.white },
   legend: { flexDirection: 'row', flexWrap: 'wrap', gap: 12, marginTop: 12 },
-  swatch: { position: 'relative', left: 0, right: 0, bottom: 0, width: 14 },
+  swatch: { width: 20 },
   devRow: { paddingVertical: 10, gap: 5 },
   rule: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: C.line },
 });
