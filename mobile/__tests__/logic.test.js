@@ -1,4 +1,4 @@
-import { ledgerCsv, payLabel } from '@/components/expenses';
+import { ledgerCsv, owesLine, payLabel } from '@/components/expenses';
 import { todoMeta } from '@/components/todos';
 import { describeActivity } from '@/components/activities';
 import { clampPage } from '@/components/ui';
@@ -10,6 +10,19 @@ import { normalizeArrangement } from '@shared/arrangements';
 import { makeFixture } from './support/fixture';
 
 const arrangement = (patch = {}) => normalizeArrangement({ ...makeFixture().arrangements[0], ...patch });
+
+describe('owesLine', () => {
+  const arr = arrangement();
+  it('speaks to the reader when they are in the balance', () => {
+    expect(owesLine(arr, 75, 'h')).toBe('You owe Christin');
+    expect(owesLine(arr, 75, 'c')).toBe('Nate owes you');
+    expect(owesLine(arr, -20, 'h')).toBe('Christin owes you');
+  });
+  it('names both homes for a viewer, and settles small remainders', () => {
+    expect(owesLine(arr, -20, null)).toBe('Christin owes Nate');
+    expect(owesLine(arr, 0.004, 'h')).toBe('All settled up');
+  });
+});
 
 describe('ledger CSV', () => {
   const arr = arrangement({

@@ -32,7 +32,7 @@ export function PostThread({ p, arr, me, refresh, many, inline }) {
           <Text style={s.title}>{p.title}</Text>
           {inline && p.author === me.id && (
             <Pressable onPress={() => removePost(p, refresh)} hitSlop={10} accessibilityLabel="Delete conversation">
-              <Trash2 size={18} color={C.red} />
+              <Trash2 size={18} color={C.muted} />
             </Pressable>
           )}
         </View>

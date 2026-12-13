@@ -8,7 +8,7 @@ import { Banknote } from 'lucide-react-native';
 import { useStore } from '@/lib/store';
 import { supabase } from '@/lib/supabase';
 import { ArrChips, Button, Pager, clampPage, confirm } from '@/components/ui';
-import { Chip, ExpenseRow, PaymentRow, ledgerCsv, ledgerTitle } from '@/components/expenses';
+import { Chip, ExpenseRow, PaymentRow, ledgerCsv, ledgerTitle, owesLine } from '@/components/expenses';
 import { C, card, page, T } from '@/lib/theme';
 import { useWide } from '@/lib/layout';
 import { todayStr, money, balance, expenseSplit } from '@shared/custody';
@@ -69,7 +69,6 @@ export default function Expenses() {
   const mTot = mExp.reduce((sum, e) => sum + Number(e.amount), 0);
   const pending = arr.expenses.filter(e => e.status === 'pending');
   const covered = p => arr.expenses.filter(e => e.settlement_id === p.id).length;
-  const settled = Math.abs(bal) < 0.005;
   const monthName = m => new Date(m + '-15').toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
 
   async function decide(e, status) {
@@ -149,10 +148,8 @@ export default function Expenses() {
       <View style={wide ? s.statRow : s.stack}>
       <View style={[card, wide && s.half]}>
         <Text style={s.h2}>Balance</Text>
-        <Text style={[s.stat, !settled && { color: bal > 0 ? C.red : C.green }]}>{money(Math.abs(bal))}</Text>
-        <Text style={s.small}>{settled ? 'All settled up'
-          : bal > 0 ? `${sideName(arr, 'h')} owes ${sideName(arr, 'c')}`
-          : `${sideName(arr, 'c')} owes ${sideName(arr, 'h')}`}</Text>
+        <Text style={s.stat}>{money(Math.abs(bal))}</Text>
+        <Text style={s.small}>{owesLine(arr, bal, side)}</Text>
       </View>
       <View style={[s.statRow, wide && { flex: 2 }]}>
         <View style={[card, s.half]}>
@@ -224,7 +221,7 @@ const s = StyleSheet.create({
   muted: { ...T.body, color: C.muted },
   months: { gap: 6, paddingVertical: 4, marginBottom: 4 },
   more: { marginTop: 10 },
-  banner: { backgroundColor: '#fef3c7', borderRadius: 14, padding: 14, gap: 14 },
+  banner: { backgroundColor: C.meSofter, borderColor: C.paleMoon, borderWidth: 1, borderRadius: 14, padding: 14, gap: 14 },
   bannerRow: { flexDirection: 'row', gap: 8 },
   bannerText: { ...T.body, color: C.ink, flex: 1 },
 });

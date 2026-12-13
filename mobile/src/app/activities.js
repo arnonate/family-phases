@@ -1,7 +1,6 @@
 import { useState } from 'react';
-import { Alert, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
-import { Trash2 } from 'lucide-react-native';
 import { useStore } from '@/lib/store';
 import { supabase } from '@/lib/supabase';
 import { ArrChips, Button, confirm } from '@/components/ui';
@@ -10,6 +9,7 @@ import { C, card, readable, T } from '@/lib/theme';
 import { todayStr } from '@shared/custody';
 import { mySide, kidName, arrName } from '@shared/arrangements';
 import { EndSpacer } from '@/components/EndSpacer';
+import { SwipeRow } from '@/components/SwipeRow';
 
 export default function Activities() {
   const { loading, arrangements, me, refresh } = useStore();
@@ -60,7 +60,8 @@ export default function Activities() {
           </Text>
         )}
         {sorted.map((act, i) => (
-          <View key={act.id} style={[s.row, i > 0 && s.divider, act.past && { opacity: 0.55 }]}>
+          <SwipeRow key={act.id} onDelete={editable.includes(act.arr) ? () => remove(act) : null}
+            style={[s.row, i > 0 && s.divider, act.past && { opacity: 0.55 }]}>
             <View style={{ flex: 1, gap: 2 }}>
               <Text style={s.title}>{act.name}</Text>
               <Text style={s.meta}>
@@ -69,16 +70,11 @@ export default function Activities() {
                 {labelArr && ` · ${arrName(act.arr)}`}
               </Text>
             </View>
-            {editable.includes(act.arr) && (
-              <Pressable onPress={() => remove(act)} hitSlop={10} accessibilityLabel={`Delete ${act.name}`}>
-                <Trash2 size={17} color={C.red} />
-              </Pressable>
-            )}
-          </View>
+          </SwipeRow>
         ))}
       </View>
       <Text style={s.hint}>
-        Activities show up on the calendar and in day details on the days they happen, and in your calendar feed.
+        Activities show up on the calendar and in day details on the days they happen, and in your calendar feed. Swipe one left to delete it.
       </Text>
       <EndSpacer />
     </ScrollView>

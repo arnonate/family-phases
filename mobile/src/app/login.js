@@ -92,9 +92,9 @@ const s = StyleSheet.create({
   p: { ...T.body, color: C.ink, marginBottom: 14 },
   b: { fontWeight: '700' },
   label: { ...T.label, color: C.muted, marginBottom: 6 },
-  input: { ...T.input, color: C.ink, borderWidth: 1, borderColor: C.line, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 11, backgroundColor: '#fff', marginBottom: 14 },
+  input: { ...T.input, color: C.ink, borderWidth: 1, borderColor: C.line, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 11, backgroundColor: C.white, marginBottom: 14 },
   btn: { backgroundColor: C.midNavy, borderRadius: 10, paddingVertical: 13, alignItems: 'center' },
-  btnText: { ...T.button, color: '#fff' },
+  btnText: { ...T.button, color: C.white },
   link: { ...T.control, color: C.slateBlue, textAlign: 'center', marginTop: 14 },
   error: { ...T.meta, color: C.red, marginTop: 12 },
 });

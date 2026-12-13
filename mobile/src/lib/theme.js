@@ -4,9 +4,26 @@ export const C = {
   periwinkle: '#6E84BD', moonlight: '#A9B9DC', paleMoon: '#C6D0E8', fullMoon: '#DCE3F0',
   paper: '#F9F9F1', card: '#FFFFFF', ink: '#171A23', muted: '#5A6475', line: '#E3E7F0',
   me: '#26386F', meSoft: '#C6D0E8', meSofter: '#EDF1F9',
-  cp: '#ea8c1f', cpSoft: '#fef3c7',
-  green: '#16a34a', red: '#dc2626',
+  // The co-parent's home: a muted clay that sits beside the navy rather than
+  // fighting it. cp marks bars and swatches, cpInk is text, cpSoft is a fill.
+  cp: '#C4805A', cpInk: '#8A4D2E', cpSoft: '#F5E8DE',
+  // Red and green only where they carry meaning: done, overdue, disputed, errors.
+  green: '#2F7D57', greenSoft: '#E2F0E8', red: '#C2352B', redInk: '#9B2A22', redSoft: '#F8E4E1',
+  white: '#FFFFFF', placeholder: '#9AA3B2',
 };
+
+// Who has the kids on a day ('h', 'c', 'mix' or none), as a bar color and a
+// text color. The calendar grid, the week at a glance and the legend share it.
+// Preset kid colors, with names for VoiceOver. Saved on each child, so the
+// values match the web app's. Kids are told apart by these dots only.
+export const KID_COLORS = [
+  ['#2563eb', 'Blue'], ['#16a34a', 'Green'], ['#9333ea', 'Purple'],
+  ['#e11d48', 'Red'], ['#0891b2', 'Teal'], ['#ca8a04', 'Gold'],
+];
+
+export const sideTone = w => w === 'h' ? { bar: C.periwinkle, text: C.midNavy }
+  : w === 'c' ? { bar: C.cp, text: C.cpInk }
+  : { bar: C.line, text: C.muted };
 
 export const card = {
   backgroundColor: C.card, borderRadius: 14, padding: 16,
@@ -22,7 +39,7 @@ export const readable = { width: '100%', maxWidth: 720, alignSelf: 'center' };
 export const page = { width: '100%', maxWidth: 1200, alignSelf: 'center' };
 
 // Type scale. Every text style in the app is one of these, plus a color from
-// C (ink, muted, slateBlue for actions, red/green for money and errors).
+// C (ink, muted, slateBlue for actions, red/green only where they carry meaning).
 export const T = {
   stat: { fontSize: 28, fontWeight: '800', letterSpacing: -0.5 }, // the balance
   statSm: { fontSize: 22, fontWeight: '800', letterSpacing: -0.3 }, // other figures

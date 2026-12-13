@@ -14,7 +14,7 @@ it('greets by first name and says who is home tonight', async () => {
 
 it('shows the balance and what is waiting on me', async () => {
   await renderScreen(<Today />);
-  expect(screen.getByText('$75.00 · Nate owes Christin')).toBeTruthy();
+  expect(screen.getByText('$75.00 · You owe Christin')).toBeTruthy();
   await fireEvent.press(screen.getByText('A $40.00 expense'));
   expect(router.navigate).toHaveBeenCalledWith('/expenses');
 });

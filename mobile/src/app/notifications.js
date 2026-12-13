@@ -43,7 +43,7 @@ export default function Notifications() {
 const s = StyleSheet.create({
   content: { padding: 16, gap: 8 },
   muted: { ...T.body, color: C.muted },
-  row: { flexDirection: 'row', gap: 10, backgroundColor: '#fff', borderRadius: 12, padding: 12, borderWidth: 1, borderColor: C.line },
+  row: { flexDirection: 'row', gap: 10, backgroundColor: C.white, borderRadius: 12, padding: 12, borderWidth: 1, borderColor: C.line },
   unread: { backgroundColor: C.meSofter, borderColor: C.paleMoon },
   dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: C.midNavy, marginTop: 6 },
   msg: { ...T.body, color: C.ink },

@@ -1,0 +1,53 @@
+import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text } from 'react-native';
+import { Stack, useLocalSearchParams } from 'expo-router';
+import { useStore } from '@/lib/store';
+import { EndSpacer } from '@/components/EndSpacer';
+import {
+  CalendarFeeds, Children, General, IdentityCard, MyProfile, NewArrangement, NotificationSettings, People,
+  PhoneNotifications, Schedule,
+} from '@/components/settingsSections';
+import { C, readable, T } from '@/lib/theme';
+import { arrName, mySide } from '@shared/arrangements';
+
+// One Settings screen, opened from the list in ./index.js. Sections about an
+// arrangement take its id as ?arr=.
+export default function SettingsSection() {
+  const { section, arr: arrId } = useLocalSearchParams();
+  const store = useStore();
+  const { arrangements, households, me } = store;
+  if (!me) return null;
+
+  const myHouse = households.find(h => (h.household_members || []).some(m => m.user_id === me.id));
+  const arr = arrangements.find(a => a.id === arrId);
+  const side = arr ? mySide(arr, me.id) : null;
+
+  // A missing body means this person can't see that section
+  const sections = {
+    profile: { title: 'Profile', body: <MyProfile store={store} /> },
+    notifications: { title: 'Notifications', body: <><NotificationSettings store={store} /><PhoneNotifications /></> },
+    feeds: { title: 'Calendar feeds', body: <CalendarFeeds store={store} /> },
+    new: { title: 'New arrangement', body: myHouse && <NewArrangement myHouse={myHouse} store={store} /> },
+    me: { title: arr && `Me & ${arrName(arr)}`, body: arr && <IdentityCard arr={arr} me={me} store={store} /> },
+    arrangement: { title: 'Split and support', body: side === 'h' && <General arr={arr} store={store} /> },
+    kids: { title: 'Kids', body: side === 'h' && <Children arr={arr} store={store} /> },
+    schedule: { title: 'Schedule', body: side === 'h' && <Schedule arr={arr} store={store} /> },
+    people: { title: 'People & invites', body: side && <People arr={arr} side={side} myHouse={myHouse} me={me} store={store} /> },
+  };
+  const { title, body } = sections[section] || {};
+
+  return (
+    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      keyboardVerticalOffset={Platform.OS === 'ios' ? 100 : 0}>
+      <Stack.Screen options={{ title: title || 'Settings' }} />
+      <ScrollView contentContainerStyle={[s.content, readable]} keyboardShouldPersistTaps="handled">
+        {body || <Text style={s.muted}>This setting isn&apos;t available.</Text>}
+        <EndSpacer />
+      </ScrollView>
+    </KeyboardAvoidingView>
+  );
+}
+
+const s = StyleSheet.create({
+  content: { padding: 16, gap: 14, paddingBottom: 48 },
+  muted: { ...T.body, color: C.muted },
+});

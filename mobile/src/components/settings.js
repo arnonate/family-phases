@@ -3,7 +3,7 @@ import { Info } from 'lucide-react-native';
 import { supabase } from '@/lib/supabase';
 import { APP_URL } from '@/lib/api';
 import { Button } from '@/components/ui';
-import { C, card, T } from '@/lib/theme';
+import { C, card, KID_COLORS, T } from '@/lib/theme';
 
 // Form building blocks for Settings and Setup, mirroring the web's
 // .card / .field / UnitInput / <select> patterns.
@@ -13,15 +13,17 @@ export const IDENTITIES = [
   ['grandparent', 'Grandparent'], ['other', 'Other'],
 ];
 
-export const KIDCOLORS = ['#2563eb', '#16a34a', '#9333ea', '#e11d48', '#0891b2', '#ca8a04'];
+export const KIDCOLORS = KID_COLORS.map(([c]) => c);
 
 export function Section({ title, right, children }) {
   return (
     <View style={card}>
-      <View style={f.sectionHead}>
-        <Text style={f.h2}>{title}</Text>
-        {right}
-      </View>
+      {(title || right) && (
+        <View style={f.sectionHead}>
+          <Text style={f.h2}>{title}</Text>
+          {right}
+        </View>
+      )}
       <View style={{ gap: 12 }}>{children}</View>
     </View>
   );
@@ -38,7 +40,7 @@ export function Field({ label, hint, children }) {
 }
 
 export function Input({ style, ...props }) {
-  return <TextInput placeholderTextColor="#9aa3b2" style={[f.input, style]} {...props} />;
+  return <TextInput placeholderTextColor={C.placeholder} style={[f.input, style]} {...props} />;
 }
 
 // Number input with a unit badge ("%", "USD"), like the web's UnitInput.
@@ -46,7 +48,7 @@ export function UnitInput({ unit, value, onChangeText, placeholder, decimal }) {
   return (
     <View style={f.unitWrap}>
       <TextInput style={f.unitInput} value={value === null || value === undefined ? '' : String(value)}
-        onChangeText={onChangeText} placeholder={placeholder} placeholderTextColor="#9aa3b2"
+        onChangeText={onChangeText} placeholder={placeholder} placeholderTextColor={C.placeholder}
         keyboardType={decimal ? 'decimal-pad' : 'number-pad'} />
       <Text style={f.unit}>{unit}</Text>
     </View>
@@ -115,15 +117,15 @@ export const f = StyleSheet.create({
   muted: { ...T.body, color: C.muted },
   body: { ...T.body, color: C.ink },
   bold: { fontWeight: '700', color: C.ink },
-  input: { ...T.input, color: C.ink, borderWidth: 1, borderColor: C.line, borderRadius: 10, backgroundColor: '#fff', paddingHorizontal: 12, paddingVertical: 11 },
-  unitWrap: { flexDirection: 'row', alignItems: 'center', borderWidth: 1, borderColor: C.line, borderRadius: 10, backgroundColor: '#fff' },
+  input: { ...T.input, color: C.ink, borderWidth: 1, borderColor: C.line, borderRadius: 10, backgroundColor: C.white, paddingHorizontal: 12, paddingVertical: 11 },
+  unitWrap: { flexDirection: 'row', alignItems: 'center', borderWidth: 1, borderColor: C.line, borderRadius: 10, backgroundColor: C.white },
   unitInput: { ...T.input, color: C.ink, flex: 1, paddingHorizontal: 12, paddingVertical: 11 },
   unit: { ...T.label, color: C.muted, paddingHorizontal: 12 },
   choices: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  choice: { borderWidth: 1, borderColor: C.line, borderRadius: 999, paddingHorizontal: 14, paddingVertical: 8, backgroundColor: '#fff' },
+  choice: { borderWidth: 1, borderColor: C.line, borderRadius: 999, paddingHorizontal: 14, paddingVertical: 8, backgroundColor: C.white },
   choiceOn: { backgroundColor: C.midNavy, borderColor: C.midNavy },
   choiceText: { ...T.control, color: C.ink },
-  choiceTextOn: { color: '#fff' },
+  choiceTextOn: { color: C.white },
   row: { flexDirection: 'row', gap: 10 },
   divider: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: C.line, paddingTop: 12 },
 });

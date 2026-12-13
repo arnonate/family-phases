@@ -42,7 +42,7 @@ export default function TodoScreen() {
         title: 'To-do',
         headerRight: canDelete ? () => (
           <Pressable onPress={remove} hitSlop={10} accessibilityLabel="Delete to-do">
-            <Trash2 size={19} color={C.red} />
+            <Trash2 size={19} color={C.midNavy} />
           </Pressable>
         ) : undefined,
       }} />

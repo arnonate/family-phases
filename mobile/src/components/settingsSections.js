@@ -1,82 +1,28 @@
 import { useEffect, useState } from 'react';
-import { Alert, AppState, KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, Share, StyleSheet, Switch, Text, View } from 'react-native';
+import { Alert, AppState, Linking, Platform, Pressable, Share, StyleSheet, Switch, Text, View } from 'react-native';
 import { randomUUID } from 'expo-crypto';
-import { Trash2 } from 'lucide-react-native';
+import { router } from 'expo-router';
 import { PRESETS, PATTERN_LABELS } from '@shared/custody';
 import { EMAIL_FROM_ADDRESS, NOTIF_CATEGORIES } from '@shared/notify';
-import { sideName, mySide, identityOf, identityLabel, arrName } from '@shared/arrangements';
+import { sideName, identityOf, identityLabel, arrName } from '@shared/arrangements';
 import { supabase } from '@/lib/supabase';
-import { useStore } from '@/lib/store';
-import { registerForPush, signOut } from '@/lib/push';
+import { registerForPush } from '@/lib/push';
 import { APP_URL } from '@/lib/api';
-import { ArrChips, Button, DateField, Pill, confirm } from '@/components/ui';
+import { Button, DateField, Pill, confirm } from '@/components/ui';
 import {
   Choice, Field, IDENTITIES, Input, KIDCOLORS, SaveButton, Section, StructureHelp, UnitInput, f, sendInviteEmail,
 } from '@/components/settings';
-import { C, readable, T } from '@/lib/theme';
-import { EndSpacer } from '@/components/EndSpacer';
+import { C, KID_COLORS, T } from '@/lib/theme';
+import { SwipeRow } from '@/components/SwipeRow';
 
 const fail = (what, error) => Alert.alert(what, error.message);
 
-export default function SettingsScreen() {
-  const store = useStore();
-  const { arrangements, households, me } = store;
-  const [sel, setSel] = useState(null);
-  if (!me) return null;
-
-  const myHouse = households.find(h => (h.household_members || []).some(m => m.user_id === me.id));
-  const arr = arrangements.find(a => a.id === sel) || arrangements[0];
-  const side = arr ? mySide(arr, me.id) : null;   // 'h' | 'c' | null (viewer)
-
-  let sections;
-  if (!arr) {
-    sections = (
-      <>
-        <MyProfile store={store} />
-        {myHouse && <NewArrangement myHouse={myHouse} store={store} />}
-      </>
-    );
-  } else if (!side) {
-    // Read-only viewer: their profile and how the kids know them.
-    sections = (
-      <>
-        <ArrChips arrangements={arrangements} value={arr.id} onChange={setSel} />
-        <MyProfile store={store} />
-        <IdentityCard key={'i' + arr.id} arr={arr} me={me} store={store} />
-      </>
-    );
-  } else {
-    sections = (
-      <>
-        <ArrChips arrangements={arrangements} value={arr.id} onChange={setSel} />
-        <MyProfile store={store} />
-        <IdentityCard key={'i' + arr.id} arr={arr} me={me} store={store} />
-        {side === 'h' && <General key={'g' + arr.id} arr={arr} store={store} />}
-        {side === 'h' && <Children key={'k' + arr.id} arr={arr} store={store} />}
-        {side === 'h' && <Schedule key={'s' + arr.id} arr={arr} store={store} />}
-        <People key={'p' + arr.id} arr={arr} side={side} myHouse={myHouse} me={me} store={store} />
-        <HomeTools myHouse={myHouse} side={side} store={store} />
-      </>
-    );
-  }
-
-  return (
-    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-      keyboardVerticalOffset={Platform.OS === 'ios' ? 100 : 0}>
-      <ScrollView contentContainerStyle={[s.content, readable]} keyboardShouldPersistTaps="handled">
-        {sections}
-        <NotificationSettings store={store} />
-        <PhoneNotifications />
-        <Button title="Sign out" tone="red" onPress={signOut} />
-        <EndSpacer />
-      </ScrollView>
-    </KeyboardAvoidingView>
-  );
-}
+// The pieces of Settings. Each is the body of one short screen
+// (app/settings/[section].js), reached from the list in app/settings/index.js.
 
 // Which categories reach this person by push and by email. Account-wide:
 // the same settings show on the web and on every phone.
-function NotificationSettings({ store }) {
+export function NotificationSettings({ store }) {
   const prefs = store.notify;
   async function set(ch, key, on) {
     const next = { ...prefs, [ch]: key ? { ...prefs[ch], [key]: on } : on };
@@ -86,7 +32,7 @@ function NotificationSettings({ store }) {
   const sw = { trackColor: { true: C.midNavy }, ios_backgroundColor: C.line };
 
   return (
-    <Section title="Notifications">
+    <Section title="Push and email">
       <View>
         <View style={s.nRow}>
           <View style={{ flex: 1 }} />
@@ -140,7 +86,7 @@ const PUSH_HINTS = {
   unsupported: 'Pushes need the installed app; Expo Go can\'t receive them.',
   error: "Couldn't turn on notifications. Check your connection and try again.",
 };
-function PhoneNotifications() {
+export function PhoneNotifications() {
   const [status, setStatus] = useState(null);
   // Check again on return from the system Settings app
   useEffect(() => {
@@ -154,7 +100,7 @@ function PhoneNotifications() {
   const hint = status === 'denied' && Platform.OS === 'android'
     ? 'Notifications are turned off for Family Phases in Android settings.' : PUSH_HINTS[status];
   return (
-    <Section title="Notifications on this phone" right={status === 'on' ? <Pill side="accepted">On</Pill> : null}>
+    <Section title="This phone" right={status === 'on' ? <Pill side="accepted">On</Pill> : null}>
       <Text style={f.hint}>{hint}</Text>
       {(status === 'off' || status === 'error') && (
         <Button small title="Turn on" onPress={() => registerForPush({ ask: true }).then(setStatus)} />
@@ -164,7 +110,7 @@ function PhoneNotifications() {
   );
 }
 
-function MyProfile({ store }) {
+export function MyProfile({ store }) {
   const [name, setName] = useState(store.me?.name || '');
   const [busy, setBusy] = useState(false);
   const dirty = name.trim() !== (store.me?.name || '');
@@ -178,7 +124,7 @@ function MyProfile({ store }) {
   }
 
   return (
-    <Section title="My profile">
+    <Section>
       <Field label="Your display name"
         hint={`Shown on comments, to-dos, and anywhere your name appears. Signed in as ${store.me?.email}.`}>
         <Input value={name} onChangeText={setName} placeholder="Your name" autoCapitalize="words" />
@@ -190,7 +136,7 @@ function MyProfile({ store }) {
 
 // Who am I to these kids, and what do I personally call this arrangement.
 // Both are per-person: nobody else's labels move when these change.
-function IdentityCard({ arr, me, store }) {
+export function IdentityCard({ arr, me, store }) {
   const mine = identityOf(arr, me.id);
   const savedNick = (arr.arrangement_prefs || [])[0]?.nickname || '';
   const [identity, setIdentity] = useState(mine?.identity || 'other');
@@ -217,7 +163,7 @@ function IdentityCard({ arr, me, store }) {
   }
 
   return (
-    <Section title={`Me & ${arrName(arr)}`}>
+    <Section>
       <Field label="The kids know me as">
         <Choice options={IDENTITIES} value={identity} onChange={setIdentity} />
       </Field>
@@ -232,7 +178,7 @@ function IdentityCard({ arr, me, store }) {
   );
 }
 
-function General({ arr, store }) {
+export function General({ arr, store }) {
   const cJoined = (arr.members || []).some(m => m.side === 'c');
   const [cLabel, setCLabel] = useState(arr.c_label || '');
   const [split, setSplit] = useState(String(arr.split_pct));
@@ -282,7 +228,7 @@ function General({ arr, store }) {
   }
 
   return (
-    <Section title="Arrangement" right={<StructureHelp />}>
+    <Section right={<StructureHelp />}>
       {!cJoined && (
         <Field label="Co-parent’s name (until they join)">
           <Input value={cLabel} onChangeText={setCLabel} placeholder="Their name" />
@@ -321,7 +267,7 @@ function General({ arr, store }) {
   );
 }
 
-function Children({ arr, store }) {
+export function Children({ arr, store }) {
   const [newName, setNewName] = useState('');
 
   async function add() {
@@ -347,14 +293,14 @@ function Children({ arr, store }) {
   }
 
   return (
-    <Section title="Children">
+    <Section>
       {arr.children.map(k => (
         <View key={k.id} style={s.kid}>
           <View style={s.kidRow}>
             <Input style={{ flex: 1 }} defaultValue={k.name}
               onEndEditing={e => { const v = e.nativeEvent.text.trim(); if (v && v !== k.name) update(k, { name: v }); }} />
-            <Pressable onPress={() => remove(k)} hitSlop={8} accessibilityLabel={`Remove ${k.name}`}>
-              <Trash2 size={18} color={C.red} />
+            <Pressable onPress={() => remove(k)} hitSlop={8} accessibilityRole="button" accessibilityLabel={`Remove ${k.name}`}>
+              <Text style={s.remove}>Remove</Text>
             </Pressable>
           </View>
           <View style={s.swatches}>
@@ -375,7 +321,7 @@ function Children({ arr, store }) {
   );
 }
 
-function Schedule({ arr, store }) {
+export function Schedule({ arr, store }) {
   const sch = arr.schedule || {};
   const savedCycle = sch.cycle?.length === 14 ? sch.cycle : PRESETS.weeks;
   const [type, setType] = useState(sch.type || 'weeks');
@@ -399,7 +345,7 @@ function Schedule({ arr, store }) {
   }
 
   return (
-    <Section title="Custody schedule">
+    <Section>
       <Field label="Pattern">
         <Choice options={Object.entries(PATTERN_LABELS)} value={type} onChange={setType} />
       </Field>
@@ -426,7 +372,7 @@ function Schedule({ arr, store }) {
   );
 }
 
-function People({ arr, side, myHouse, me, store }) {
+export function People({ arr, side, myHouse, me, store }) {
   const [emails, setEmails] = useState({ coparent: '', partner: '', viewer: '' });
   const setEmail = kind => v => setEmails(e => ({ ...e, [kind]: v }));
 
@@ -503,7 +449,7 @@ function People({ arr, side, myHouse, me, store }) {
   );
 
   return (
-    <Section title="People & invites">
+    <Section>
       <Text style={f.body}>
         <Text style={f.bold}>{sideName(arr, 'h')}&apos;s home: </Text>
         {sideMembers('h').map(personLine).join(', ') || '—'}
@@ -519,13 +465,9 @@ function People({ arr, side, myHouse, me, store }) {
         <View style={{ gap: 6 }}>
           <Text style={f.label}>Read-only</Text>
           {arr.arrangement_viewers.map(v => (
-            <View key={v.user_id} style={s.lineRow}>
-              <Text style={[f.body, { flex: 1 }]}>{v.profiles?.name || v.profiles?.email}</Text>
-              <Pressable onPress={() => removeViewer(v)} hitSlop={8}
-                accessibilityLabel={`Remove ${v.profiles?.name || v.profiles?.email}`}>
-                <Trash2 size={17} color={C.red} />
-              </Pressable>
-            </View>
+            <SwipeRow key={v.user_id} label="Remove" onDelete={() => removeViewer(v)} style={s.swipeLine}>
+              <Text style={f.body}>{v.profiles?.name || v.profiles?.email}</Text>
+            </SwipeRow>
           ))}
         </View>
       )}
@@ -536,12 +478,9 @@ function People({ arr, side, myHouse, me, store }) {
         <View style={{ gap: 6 }}>
           <Text style={f.label}>Pending invites</Text>
           {pending.map(i => (
-            <View key={i.id} style={s.lineRow}>
-              <Text style={[f.body, { flex: 1 }]}>{i.email} <Text style={f.muted}>· {inviteDesc(i)}</Text></Text>
-              <Pressable onPress={() => revokeInvite(i)} hitSlop={8} accessibilityLabel={`Revoke invite for ${i.email}`}>
-                <Trash2 size={17} color={C.red} />
-              </Pressable>
-            </View>
+            <SwipeRow key={i.id} label="Revoke" onDelete={() => revokeInvite(i)} style={s.swipeLine}>
+              <Text style={f.body}>{i.email} <Text style={f.muted}>· {inviteDesc(i)}</Text></Text>
+            </SwipeRow>
           ))}
         </View>
       )}
@@ -549,7 +488,7 @@ function People({ arr, side, myHouse, me, store }) {
   );
 }
 
-function HomeTools({ myHouse, side, store }) {
+export function CalendarFeeds({ store }) {
   const icalBase = store.me ? `${APP_URL}/api/ical/${store.me.ical_token}` : '';
   const feeds = store.arrangements.length > 1
     ? [{ label: 'Everything (all arrangements)', url: icalBase },
@@ -557,25 +496,21 @@ function HomeTools({ myHouse, side, store }) {
     : [{ label: 'Custody calendar', url: icalBase }];
 
   return (
-    <>
-      <Section title="Calendar feeds (iCal)">
-        <Text style={f.hint}>
-          Subscribe in Google or Apple Calendar to see custody days everywhere. Treat the links as private.
-        </Text>
-        {feeds.map(fd => (
-          <View key={fd.label} style={s.lineRow}>
-            <Text style={[f.body, { flex: 1 }]}>{fd.label}</Text>
-            <Button small tone="subtle" title="Share link" onPress={() => Share.share({ message: fd.url })} />
-          </View>
-        ))}
-      </Section>
-      {myHouse && side === 'h' && <NewArrangement myHouse={myHouse} store={store} />}
-    </>
+    <Section>
+      <Text style={f.hint}>
+        Subscribe in Google or Apple Calendar to see custody days everywhere. Treat the links as private.
+      </Text>
+      {feeds.map(fd => (
+        <View key={fd.label} style={s.lineRow}>
+          <Text style={[f.body, { flex: 1 }]}>{fd.label}</Text>
+          <Button small tone="subtle" title="Share link" onPress={() => Share.share({ message: fd.url })} />
+        </View>
+      ))}
+    </Section>
   );
 }
 
-function NewArrangement({ myHouse, store }) {
-  const [open, setOpen] = useState(false);
+export function NewArrangement({ myHouse, store }) {
   const [name, setName] = useState('');
   const [split, setSplit] = useState('50');
 
@@ -591,41 +526,27 @@ function NewArrangement({ myHouse, store }) {
     if (error) { fail("Couldn't create arrangement", error); return; }
     await supabase.from('schedules').insert({ arrangement_id: arrId, type: 'weeks' });
     Alert.alert(`Arrangement “${name.trim()}” created`);
-    setOpen(false); setName('');
     store.refresh();
+    router.back();
   }
 
   return (
-    <Section title="Add another arrangement">
+    <Section>
       <Text style={f.hint}>e.g. your partner&apos;s kids with their co-parent (their own schedule and split).</Text>
-      {open ? (
-        <>
-          <Field label="Kids’ names">
-            <Input value={name} onChangeText={setName} placeholder="e.g. Ava & Sam" autoCapitalize="words" autoFocus />
-          </Field>
-          <Field label="Your side’s share">
-            <UnitInput unit="%" value={split} onChangeText={setSplit} />
-          </Field>
-          <View style={f.row}>
-            <Button title="Cancel" tone="subtle" style={{ flex: 1 }} onPress={() => setOpen(false)} />
-            <Button title="Create" style={{ flex: 1 }} disabled={!name.trim()} onPress={create} />
-          </View>
-        </>
-      ) : (
-        <Button tone="subtle" title="+ New arrangement" onPress={() => setOpen(true)} />
-      )}
+      <Field label="Kids’ names">
+        <Input value={name} onChangeText={setName} placeholder="e.g. Ava & Sam" autoCapitalize="words" autoFocus />
+      </Field>
+      <Field label="Your side’s share">
+        <UnitInput unit="%" value={split} onChangeText={setSplit} />
+      </Field>
+      <Button title="Create" disabled={!name.trim()} onPress={create} />
     </Section>
   );
 }
 
-// VoiceOver names for the preset kid colors (components/settings.js KIDCOLORS)
-const COLOR_NAMES = {
-  '#2563eb': 'Blue', '#16a34a': 'Green', '#9333ea': 'Purple',
-  '#e11d48': 'Red', '#0891b2': 'Teal', '#ca8a04': 'Gold',
-};
+const COLOR_NAMES = Object.fromEntries(KID_COLORS);
 
 const s = StyleSheet.create({
-  content: { padding: 16, gap: 14, paddingBottom: 48 },
   nRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   nLine: { paddingVertical: 8, borderTopWidth: 1, borderTopColor: C.line },
   nHead: { ...T.eyebrow, color: C.muted, width: 60, textAlign: 'center' },
@@ -635,8 +556,10 @@ const s = StyleSheet.create({
   kidRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   swatches: { flexDirection: 'row', gap: 10, paddingLeft: 2 },
   swatch: { width: 26, height: 26, borderRadius: 13 },
-  swatchOn: { borderWidth: 3, borderColor: '#fff', shadowColor: C.navy, shadowOpacity: 0.35, shadowRadius: 3, shadowOffset: { width: 0, height: 1 } },
+  swatchOn: { borderWidth: 3, borderColor: C.white, shadowColor: C.navy, shadowOpacity: 0.35, shadowRadius: 3, shadowOffset: { width: 0, height: 1 } },
   lineRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  swipeLine: { paddingVertical: 6 },
+  remove: { ...T.control, color: C.muted },
   cycle: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   cycleDay: { width: '13%', minWidth: 40, borderRadius: 8, paddingVertical: 6, alignItems: 'center' },
   cycleNum: { ...T.tiny, color: C.ink },

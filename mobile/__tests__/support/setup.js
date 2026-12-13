@@ -25,6 +25,16 @@ jest.mock('expo-router', () => {
   };
 });
 
+// Swipe-to-delete rows (components/SwipeRow.js): the swipe itself is native,
+// so tests get the row without it. Press-and-hold and the screen-reader
+// Delete action still run.
+jest.mock('react-native-gesture-handler/ReanimatedSwipeable', () => ({ children }) => children);
+jest.mock('react-native-reanimated', () => ({
+  __esModule: true,
+  default: { View: require('react-native').View },
+  useAnimatedStyle: () => ({}),
+}));
+
 // Emails go through the web app's API; tests only check they were asked for
 jest.mock('@/lib/api', () => ({ APP_URL: 'https://example.com', emailMessage: jest.fn() }));
 

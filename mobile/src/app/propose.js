@@ -84,7 +84,7 @@ export default function Propose() {
       <View style={[card, { gap: 8 }]}>
         <Text style={s.label}>Note</Text>
         <TextInput style={s.input} value={note} onChangeText={setNote} placeholder="e.g. Spring break swap"
-          placeholderTextColor="#9aa3b2" multiline />
+          placeholderTextColor={C.placeholder} multiline />
       </View>
     </Sheet>
   );
@@ -93,7 +93,7 @@ export default function Propose() {
 function Toggle({ on, onPress, label }) {
   return (
     <Pressable onPress={onPress} style={[s.toggle, on && s.toggleOn]}>
-      <Text style={[s.toggleText, on && { color: '#fff' }]}>{label}</Text>
+      <Text style={[s.toggleText, on && { color: C.white }]}>{label}</Text>
     </Pressable>
   );
 }
@@ -103,8 +103,8 @@ const s = StyleSheet.create({
   label: { ...T.label, color: C.muted },
   muted: { ...T.body, color: C.muted },
   stepRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  toggle: { borderWidth: 1, borderColor: C.line, borderRadius: 999, paddingHorizontal: 14, paddingVertical: 8, backgroundColor: '#fff' },
+  toggle: { borderWidth: 1, borderColor: C.line, borderRadius: 999, paddingHorizontal: 14, paddingVertical: 8, backgroundColor: C.white },
   toggleOn: { backgroundColor: C.midNavy, borderColor: C.midNavy },
   toggleText: { ...T.control, color: C.ink },
-  input: { ...T.input, color: C.ink, borderWidth: 1, borderColor: C.line, borderRadius: 10, padding: 12, minHeight: 70, backgroundColor: '#fff' },
+  input: { ...T.input, color: C.ink, borderWidth: 1, borderColor: C.line, borderRadius: 10, padding: 12, minHeight: 70, backgroundColor: C.white },
 });

@@ -1,13 +1,8 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { ArrowLeftRight, ChevronRight, MessageCircle } from 'lucide-react-native';
-import { C, T } from '@/lib/theme';
+import { C, sideTone as tone, T } from '@/lib/theme';
 import { pd, fmtTime, daySummary, isTransfer, activityOn } from '@shared/custody';
 import { sideName, kidName, arrName } from '@shared/arrangements';
-
-// Who has the kids, as a stripe color and a text color
-const tone = w => w === 'h' ? { bar: C.periwinkle, text: C.midNavy }
-  : w === 'c' ? { bar: C.cp, text: '#9a5a0c' }
-  : { bar: C.line, text: C.muted };
 
 // One day as a list row: Today's week at a glance and the calendar's list
 // view both use it (web .wl-row). A stripe down the left edge shows who has

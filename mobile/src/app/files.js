@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Image, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
-import { FileText, Trash2 } from 'lucide-react-native';
+import { FileText } from 'lucide-react-native';
 import { useStore } from '@/lib/store';
 import { supabase } from '@/lib/supabase';
 import { ArrChips, Button, confirm } from '@/components/ui';
@@ -9,6 +9,7 @@ import { CATS, isImage, fmtSize, fileWhen, openFile, deleteFile } from '@/compon
 import { C, card, readable, T } from '@/lib/theme';
 import { mySide, kidName, arrName } from '@shared/arrangements';
 import { EndSpacer } from '@/components/EndSpacer';
+import { SwipeRow, holdToDelete } from '@/components/SwipeRow';
 
 export default function Files() {
   const { loading, arrangements, me, refresh } = useStore();
@@ -68,7 +69,9 @@ export default function Files() {
             <View key={cat} style={{ marginTop: 8 }}>
               <Text style={s.group}>{cat.toUpperCase()}</Text>
               {group.map(f => (
-                <Pressable key={f.id} onPress={() => open(f)} accessibilityRole="button"
+                <SwipeRow key={f.id} hold={false} onDelete={f.uploaded_by === me.id ? () => remove(f) : null}>
+                <Pressable onPress={() => open(f)} accessibilityRole="button"
+                  {...(f.uploaded_by === me.id ? holdToDelete(() => remove(f)) : {})}
                   style={({ pressed }) => [s.row, pressed && { opacity: 0.7 }]}>
                   {isImage(f) && urls[f.path]
                     ? <Image source={{ uri: urls[f.path] }} style={s.thumb} accessibilityIgnoresInvertColors />
@@ -82,19 +85,15 @@ export default function Files() {
                       {arrangements.length > 1 && !active ? ` · ${arrName(f.arr)}` : ''}
                     </Text>
                   </View>
-                  {f.uploaded_by === me.id && (
-                    <Pressable onPress={() => remove(f)} hitSlop={10} accessibilityLabel={`Delete ${f.name}`}>
-                      <Trash2 size={17} color={C.red} />
-                    </Pressable>
-                  )}
                 </Pressable>
+                </SwipeRow>
               ))}
             </View>
           );
         })}
       </View>
       <Text style={s.hint}>
-        Everyone in both homes can open these files. Only whoever uploaded a file can delete it.
+        Everyone in both homes can open these files. Only whoever uploaded a file can delete it: swipe it left or press and hold.
       </Text>
       <EndSpacer />
     </ScrollView>
