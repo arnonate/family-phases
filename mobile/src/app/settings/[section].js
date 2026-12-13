@@ -7,7 +7,7 @@ import {
   PhoneNotifications, Schedule,
 } from '@/components/settingsSections';
 import { C, readable, T } from '@/lib/theme';
-import { arrName, mySide } from '@shared/arrangements';
+import { mySide } from '@shared/arrangements';
 
 // One Settings screen, opened from the list in ./index.js. Sections about an
 // arrangement take its id as ?arr=.
@@ -27,7 +27,7 @@ export default function SettingsSection() {
     notifications: { title: 'Notifications', body: <><NotificationSettings store={store} /><PhoneNotifications /></> },
     feeds: { title: 'Calendar feeds', body: <CalendarFeeds store={store} /> },
     new: { title: 'New arrangement', body: myHouse && <NewArrangement myHouse={myHouse} store={store} /> },
-    me: { title: arr && `Me & ${arrName(arr)}`, body: arr && <IdentityCard arr={arr} me={me} store={store} /> },
+    me: { title: 'How the kids know me', body: arr && <IdentityCard arr={arr} me={me} store={store} /> },
     arrangement: { title: 'Split and support', body: side === 'h' && <General arr={arr} store={store} /> },
     kids: { title: 'Kids', body: side === 'h' && <Children arr={arr} store={store} /> },
     schedule: { title: 'Schedule', body: side === 'h' && <Schedule arr={arr} store={store} /> },
@@ -48,6 +48,6 @@ export default function SettingsSection() {
 }
 
 const s = StyleSheet.create({
-  content: { padding: 16, gap: 14, paddingBottom: 48 },
+  content: { padding: 16, gap: 22, paddingBottom: 48 },
   muted: { ...T.body, color: C.muted },
 });
