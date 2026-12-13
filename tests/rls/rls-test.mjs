@@ -216,6 +216,27 @@ async function main() {
     .insert({ post_id: postId, arrangement_id: arrId, author: coparent.id, body: 'hi from the other home' });
   check('the other home can reply', !cpReply, cpReply?.message);
 
+  // Read receipts: members' opens are recorded, viewers' and outsiders' aren't,
+  // and nobody writes a read directly
+  await coparent.client.rpc('mark_seen', { kind: 'post', item: postId });
+  await viewer.client.rpc('mark_seen', { kind: 'post', item: postId });
+  await outsider.client.rpc('mark_seen', { kind: 'post', item: postId });
+  const { data: reads } = await parent.client.from('post_reads').select('user_id').eq('post_id', postId);
+  check("the author sees the other home's read", reads?.length === 1 && reads[0].user_id === coparent.id,
+    JSON.stringify(reads));
+  const { error: fakeRead } = await coparent.client.from('post_reads')
+    .insert({ post_id: postId, user_id: parent.id, arrangement_id: arrId });
+  check('reads cannot be written directly', !!fakeRead);
+  const { data: outReads } = await outsider.client.from('post_reads').select('user_id').eq('post_id', postId);
+  check('outsider cannot see reads', (outReads || []).length === 0);
+  // Opening the conversation also reads its notifications (the co-parent's reply)
+  const unreadFor = async () => (await parent.client.from('notifications').select('id')
+    .eq('user_id', parent.id).eq('type', 'post_comment').eq('read', false)).data || [];
+  const before = await unreadFor();
+  await parent.client.rpc('mark_seen', { kind: 'post', item: postId });
+  check('opening a conversation reads its notifications', before.length > 0 && (await unreadFor()).length === 0,
+    `${before.length} unread before`);
+
   // Files: both homes upload and read, viewers read only, and only the
   // uploader deletes (row and object)
   const filePath = `${arrId}/${randomUUID()}-card.txt`;

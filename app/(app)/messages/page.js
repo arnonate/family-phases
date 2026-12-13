@@ -1,6 +1,7 @@
 'use client';
 import { useState } from 'react';
-import { useStore, mySide, arrName } from '@/lib/store';
+import { useStore, mySide, arrName, readReceipt, receiptText } from '@/lib/store';
+import { MarkRead, receiptLine } from '@/components/reads';
 import { supa } from '@/lib/supabase/client';
 import { Modal, ArrTabs, useArrSelection, GrowText, Explainer, Pager, clampPage } from '@/components/ui';
 import { toast } from '@/components/Toast';
@@ -66,6 +67,7 @@ export default function MessagesPage() {
         {pagePosts.map(p => {
           const n = p.comments?.length || 0;
           const last = n ? p.comments[n - 1] : null;
+          const receipt = receiptText(readReceipt(p.arr, p, me.id));
           return (
             <div key={p.id} className="todo" style={{ cursor: 'pointer' }} onClick={() => setOpenPost(p.id)}>
               <div style={{ flex: 1 }}>
@@ -74,6 +76,7 @@ export default function MessagesPage() {
                   {p.profiles?.name || p.profiles?.email} · {when(p.created_at)}
                   {arrangements.length > 1 && <> · {arrName(p.arr)}</>}
                   {last && <> · last reply {when(last.created_at)}</>}
+                  {receipt && <> · {receipt}</>}
                 </div>
               </div>
               <button className={`thread-btn ${n ? 'has' : ''}`} title="Replies"
@@ -95,6 +98,7 @@ export default function MessagesPage() {
         const readOnly = !mySide(p.arr, me.id);
         return (
           <Modal title={p.title} onClose={() => setOpenPost(null)}>
+            <MarkRead kind="post" item={p} arr={p.arr} meId={me.id} />
             <div className="comment" style={{ marginBottom: 4 }}>
               <div className="c-head"><b>{p.profiles?.name || p.profiles?.email}</b><span>{when(p.created_at)}</span></div>
               {p.body && <div className="c-body">{p.body}</div>}
@@ -105,6 +109,7 @@ export default function MessagesPage() {
               refresh={store.refresh}
               readOnly={readOnly}
               emptyText="No replies yet."
+              status={receiptLine(readReceipt(p.arr, p, me.id))}
               onPost={async body => {
                 const { error } = await supa().from('post_comments').insert({
                   post_id: p.id, arrangement_id: p.arr.id, author: me.id, body,

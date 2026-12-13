@@ -20,6 +20,13 @@ describe('on a phone', () => {
     expect(router.push).toHaveBeenCalledWith('/thread/p2');
   });
 
+  it('says whether my latest message has been seen', async () => {
+    await renderScreen(<Messages />);
+    // Christin opened Spring break plans after my reply; nobody has opened mine
+    expect(screen.getByText('Seen by Christin')).toBeTruthy();
+    expect(screen.getByText('Not seen yet')).toBeTruthy();
+  });
+
   it('filters by arrangement', async () => {
     await renderScreen(<Messages />, { fixture: makeFixture({ two: true }) });
     expect(screen.getByText('Kai’s recital')).toBeTruthy();
@@ -53,6 +60,23 @@ describe('on a wide screen', () => {
     await renderScreen(<Messages />, { wide: true });
     expect(screen.queryByText('Beach or mountains?')).toBe(null);
     expect(screen.getAllByText('Dentist reminder')).toHaveLength(2);
+  });
+
+  it('records that I read a conversation whose latest message is theirs', async () => {
+    const fixture = makeFixture();
+    const p1 = fixture.arrangements[0].posts[0];
+    p1.post_comments.push({ id: 'c2', body: 'Mountains', author: 'chris', created_at: new Date().toISOString(), profiles: p1.profiles });
+    const { fake } = await renderScreen(<Messages />, { wide: true, fixture });
+    expect(fake.rpcs).toContainEqual({ fn: 'mark_seen', args: { kind: 'post', item: 'p1' } });
+    // The latest message is theirs, so only my own conversation shows a receipt
+    expect(screen.queryByText(/Seen by/)).toBe(null);
+    expect(screen.getAllByText('Not seen yet')).toHaveLength(1);
+  });
+
+  it("doesn't record a read when the latest message is mine", async () => {
+    const { fake } = await renderScreen(<Messages />, { wide: true });
+    expect(fake.rpcs.filter(r => r.fn === 'mark_seen')).toEqual([]);
+    expect(screen.getByText(/^Seen by Christin · /)).toBeTruthy();
   });
 
   it('posts a reply and emails the other home', async () => {

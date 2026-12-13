@@ -8,7 +8,7 @@ import { ArrChips, Button, Pager, clampPage, when } from '@/components/ui';
 import { PostThread } from '@/components/thread';
 import { C, T } from '@/lib/theme';
 import { useWide, takeOpenThread } from '@/lib/layout';
-import { mySide, arrName } from '@shared/arrangements';
+import { mySide, arrName, readReceipt, receiptText } from '@shared/arrangements';
 
 // Latest reply, else the post itself
 const latest = p => (p.comments?.length ? p.comments[p.comments.length - 1] : p);
@@ -84,6 +84,7 @@ export default function Messages() {
       renderItem={({ item: p }) => {
         const n = p.comments?.length || 0;
         const on = shown?.id === p.id;
+        const receipt = receiptText(readReceipt(p.arr, p, me.id));
         return (
           <Pressable onPress={() => (wide ? setOpen(p.id) : router.push(`/thread/${p.id}`))}
             accessibilityState={wide ? { selected: on } : undefined}
@@ -94,6 +95,7 @@ export default function Messages() {
                 {n ? `${nameOf(latest(p))} replied` : nameOf(p)} · {when(lastActivity(p))}
                 {arrangements.length > 1 && !active ? ` · ${arrName(p.arr)}` : ''}
               </Text>
+              {!!receipt && <Text style={s.meta} numberOfLines={1}>{receipt}</Text>}
             </View>
             {n > 0 && (
               <View style={s.count}>

@@ -1,6 +1,7 @@
 'use client';
 import { useState } from 'react';
-import { useStore, kidName, mySide, arrName } from '@/lib/store';
+import { useStore, kidName, mySide, arrName, readReceipt, receiptText } from '@/lib/store';
+import { MarkRead, receiptLine } from '@/components/reads';
 import { supa } from '@/lib/supabase/client';
 import { Modal, ArrTabs, useArrSelection, GrowText } from '@/components/ui';
 import { todayStr, fmt } from '@/lib/custody';
@@ -59,6 +60,8 @@ export default function TodosPage() {
             <span key="who"><User size={11} style={{ verticalAlign: '-1px' }} /> {assignee}{t.assigned_to === me.id && ' (you)'}</span>
           );
           if (arrangements.length > 1) meta.push(<span key="arr">{arrName(t.arr)}</span>);
+          const receipt = !t.done && receiptText(readReceipt(t.arr, t, me.id));
+          if (receipt) meta.push(<span key="seen">{receipt}</span>);
           return (
             <div key={t.id} className={`todo ${t.done ? 'done' : ''}`}>
               <input type="checkbox" checked={t.done} onChange={() => toggle(t)} />
@@ -97,15 +100,19 @@ export default function TodosPage() {
 
 function Thread({ todo, me, store }) {
   return (
+    <>
+    <MarkRead kind="todo" item={todo} arr={todo.arr} meId={me.id} />
     <CommentThread
       comments={todo.comments || []}
       meId={me.id}
       refresh={store.refresh}
+      status={todo.done ? null : receiptLine(readReceipt(todo.arr, todo, me.id))}
       onPost={async body => (await supa().from('todo_comments').insert({
         todo_id: todo.id, arrangement_id: todo.arrangement_id, author: me.id, body,
       })).error}
       onDelete={async c => (await supa().from('todo_comments').delete().eq('id', c.id)).error}
     />
+    </>
   );
 }
 

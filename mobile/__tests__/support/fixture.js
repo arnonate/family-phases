@@ -45,7 +45,8 @@ export function makeFixture({ two = false } = {}) {
     files: [],
     posts: [
       { id: 'p1', title: 'Spring break plans', body: 'Beach or mountains?', author: 'chris', created_at: at(-3),
-        profiles: chris, post_comments: [{ id: 'c1', body: 'Beach!', author: 'nate', created_at: at(-1), profiles: nate }] },
+        profiles: chris, post_comments: [{ id: 'c1', body: 'Beach!', author: 'nate', created_at: at(-1), profiles: nate }],
+        post_reads: [{ user_id: 'chris', seen_at: at(0) }] },
       { id: 'p2', title: 'Dentist reminder', body: '', author: 'nate', created_at: at(-2), profiles: nate, post_comments: [] },
     ],
   };

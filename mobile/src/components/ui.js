@@ -90,7 +90,7 @@ export const when = ts => new Date(ts).toLocaleString(undefined,
 
 // Flat comment thread, like the web's CommentThread. `onPost(body)` and
 // `onDelete(comment)` return a Supabase error or null.
-export function Thread({ comments = [], meId, onPost, onDelete, refresh, emptyText = 'No comments yet.', readOnly, placeholder = 'Write a comment…' }) {
+export function Thread({ comments = [], meId, onPost, onDelete, refresh, emptyText = 'No comments yet.', readOnly, placeholder = 'Write a comment…', status }) {
   const [body, setBody] = useState('');
   const [busy, setBusy] = useState(false);
 
@@ -122,6 +122,8 @@ export function Thread({ comments = [], meId, onPost, onDelete, refresh, emptyTe
           <Text style={s.cBody}>{c.body}</Text>
         </SwipeRow>
       ))}
+      {/* Whether my latest message has been read, under it */}
+      {!!status && <Text style={s.status}>{status}</Text>}
       {!comments.length && <Text style={s.empty}>{emptyText}</Text>}
       {!readOnly && (
         <View style={s.form}>
@@ -205,6 +207,7 @@ const s = StyleSheet.create({
   cWhen: { ...T.meta, color: C.muted },
   cBody: { ...T.body, color: C.ink },
   empty: { ...T.meta, color: C.muted },
+  status: { ...T.meta, color: C.muted, textAlign: 'right', marginTop: -4 },
   form: { flexDirection: 'row', alignItems: 'flex-end', gap: 8 },
   input: { ...T.input, color: C.ink, flex: 1, borderWidth: 1, borderColor: C.line, borderRadius: 10, backgroundColor: C.white, paddingHorizontal: 12, paddingTop: 10, paddingBottom: 10, maxHeight: 140 },
   send: { backgroundColor: C.midNavy, borderRadius: 10, width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
