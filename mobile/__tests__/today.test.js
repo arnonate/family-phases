@@ -3,6 +3,7 @@ import { router } from 'expo-router';
 import Today from '@/app/(tabs)/index';
 import { takeOpenThread } from '@/lib/layout';
 import { fmt, todayStr, addDays } from '@shared/custody';
+import { makeFixture } from './support/fixture';
 import { renderScreen, screen } from './support/render';
 
 it('greets by first name and says who is home tonight', async () => {
@@ -45,4 +46,15 @@ it('opens a conversation in Messages on a wide screen', async () => {
   await fireEvent.press(screen.getByText('Dentist reminder'));
   expect(router.navigate).toHaveBeenCalledWith('/messages');
   expect(takeOpenThread()).toBe('p2');
+});
+
+it('leads switches with the time and never truncates them, however long the name', async () => {
+  const fixture = makeFixture({ two: true });
+  fixture.arrangements[0].c_household.household_members[0].profiles.name = 'Christin Alexandra Montgomery-Whitfield';
+  // 2-2-3 switches to Christin's home two days from now
+  fixture.arrangements[0].schedules = [{ type: '223', anchor_date: todayStr(), cycle: [] }];
+  await renderScreen(<Today />, { fixture });
+  const line = screen.getAllByText(/Switch to Christin Alexandra Montgomery-Whitfield/)[0];
+  expect(line.props.numberOfLines).toBeUndefined();
+  expect(line).toHaveTextContent(/^6:00 PM Jude & Molly: Switch to Christin Alexandra Montgomery-Whitfield$/);
 });

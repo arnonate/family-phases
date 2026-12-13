@@ -7,8 +7,8 @@ import { sideName, kidName, arrName } from '@shared/arrangements';
 // One day as a list row: Today's week at a glance and the calendar's list
 // view both use it (web .wl-row). A stripe down the left edge shows who has
 // the kids in each arrangement, so the name is written only on the first row
-// (lead) and on switch days, when it changes. Activities stay on one line;
-// places shows their location too.
+// (lead) and on switch days, when it changes. Lines wrap rather than
+// truncate; places shows activities' locations too.
 export function DayRow({ date, arrangements, label, today, rule, lead, places, onPress }) {
   const many = arrangements.length > 1;
   const days = arrangements.map(a => ({
@@ -54,23 +54,25 @@ export function DayRow({ date, arrangements, label, today, rule, lead, places, o
             <View key={a.id} style={{ gap: 2 }}>
               {(named || comments > 0) && (
                 <View style={s.line}>
-                  {named && sw && <ArrowLeftRight size={12} strokeWidth={2.5} color={tone(w).text} />}
+                  {named && sw && <ArrowLeftRight size={12} strokeWidth={2.5} color={tone(w).text} style={s.icon} />}
                   {named && (
-                    <Text style={[s.who, { color: tone(w).text }]} numberOfLines={1}>
+                    // Wraps rather than truncating, and leads with the time
+                    // like an activity, so long names never push it out
+                    <Text style={[s.who, { color: tone(w).text }]}>
+                      {sw && w !== 'mix' && a.transfer_time ? <Text style={s.time}>{a.transfer_time} </Text> : null}
                       {many ? `${arrName(a)}: ` : ''}{sw ? `Switch to ${who}` : `With ${who}`}
-                      {sw && w !== 'mix' && a.transfer_time ? <Text style={s.muted}> · {a.transfer_time}</Text> : null}
                     </Text>
                   )}
                   {comments > 0 && (
-                    <View style={s.line} accessibilityLabel={`${comments} comment${comments === 1 ? '' : 's'}`}>
+                    <View style={[s.line, s.count]} accessibilityLabel={`${comments} comment${comments === 1 ? '' : 's'}`}>
                       <MessageCircle size={11} strokeWidth={2.5} color={C.slateBlue} />
-                      <Text style={s.count}>{comments}</Text>
+                      <Text style={s.countText}>{comments}</Text>
                     </View>
                   )}
                 </View>
               )}
               {acts.map(act => (
-                <Text key={act.id} style={s.act} numberOfLines={1}>
+                <Text key={act.id} style={s.act}>
                   {act.time ? <Text style={s.b}>{fmtTime(act.time)} </Text> : null}
                   {act.name}
                   {act.child_ids?.length > 0 && (
@@ -106,9 +108,13 @@ const s = StyleSheet.create({
   day: { ...T.body, fontWeight: '700', color: C.ink },
   num: { ...T.body, color: C.muted },
   body: { flex: 1, gap: 3, paddingTop: 1.5 },
-  line: { flexDirection: 'row', alignItems: 'center', gap: 5 },
+  line: { flexDirection: 'row', alignItems: 'flex-start', gap: 5 },
+  // Centered on the first line of text (meta line height 18)
+  icon: { marginTop: 3 },
   who: { ...T.meta, fontWeight: '600', flexShrink: 1 },
-  count: { ...T.tag, color: C.slateBlue, marginLeft: -2 },
+  time: { color: C.ink, fontWeight: '700' },
+  count: { alignItems: 'center', minHeight: 18 },
+  countText: { ...T.tag, color: C.slateBlue, marginLeft: -2 },
   act: { ...T.meta, color: C.ink },
   b: { fontWeight: '700' },
   muted: { color: C.muted, fontWeight: '400' },
