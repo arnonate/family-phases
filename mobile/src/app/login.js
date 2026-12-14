@@ -15,9 +15,13 @@ export default function Login() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
   const addr = email.trim().toLowerCase();
+  // App Review can't read a sign-in email, so one review account signs in
+  // with a password instead (README, "App Review account").
+  const review = !!addr && addr === (process.env.EXPO_PUBLIC_REVIEW_EMAIL || '').trim().toLowerCase();
 
   async function send() {
     if (busy || !addr) return;
+    if (review) { setError(null); setSent(true); return; }
     setBusy(true); setError(null);
     const { error } = await supabase.auth.signInWithOtp({ email: addr });
     setBusy(false);
@@ -25,6 +29,7 @@ export default function Login() {
   }
 
   async function verify() {
+    if (review) return signInWithPassword();
     const token = code.replace(/\D/g, '');
     if (busy || token.length < 6) return;
     setBusy(true); setError(null);
@@ -32,6 +37,14 @@ export default function Login() {
     setBusy(false);
     if (error) setError(error.message);
     // on success the root layout's auth listener swaps in the tabs
+  }
+
+  async function signInWithPassword() {
+    if (busy || !code) return;
+    setBusy(true); setError(null);
+    const { error } = await supabase.auth.signInWithPassword({ email: addr, password: code });
+    setBusy(false);
+    if (error) setError(error.message);
   }
 
   return (
@@ -46,7 +59,18 @@ export default function Login() {
         </View>
 
         <View style={card}>
-          {sent ? (
+          {sent && review ? (
+            <>
+              <Text style={s.label}>Password</Text>
+              <TextInput style={s.input} value={code} onChangeText={setCode} secureTextEntry accessibilityLabel="Password"
+                autoCapitalize="none" autoCorrect={false} textContentType="password" autoFocus
+                onSubmitEditing={verify} />
+              <Button title={busy ? 'Signing in…' : 'Sign in'} disabled={busy || !code} onPress={verify} />
+              <Pressable onPress={() => { setSent(false); setCode(''); setError(null); }} hitSlop={8}>
+                <Text style={s.link}>Use a different email</Text>
+              </Pressable>
+            </>
+          ) : sent ? (
             <>
               <Text style={s.p}>We emailed <Text style={s.b}>{addr}</Text>. Enter the 6-digit code from that email.</Text>
               <Text style={s.label}>Sign-in code</Text>

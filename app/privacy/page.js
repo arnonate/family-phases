@@ -6,7 +6,7 @@ export default function PrivacyPage() {
   return (
     <main className="wrap policy">
       <h1>Privacy Policy</h1>
-      <p className="muted">Last updated: December 10, 2026</p>
+      <p className="muted">Last updated: December 14, 2026</p>
 
       <h2>What we collect</h2>
       <p>
@@ -47,8 +47,14 @@ export default function PrivacyPage() {
 
       <h2>Your choices</h2>
       <p>
-        You can edit or delete the content you&apos;ve added at any time in the app. To delete
-        your account and its data entirely, email us and we&apos;ll take care of it.
+        You can edit or delete the content you&apos;ve added at any time in the app.
+      </p>
+      <p>
+        To delete your account, open Settings in the app and choose Delete account, or email us
+        and we&apos;ll do it for you. Deleting removes your name, email, settings and sign-in,
+        and any arrangement nobody else has joined, with everything in it. In an arrangement
+        another home still uses, what you added (messages, expenses, payments, to-dos and files)
+        stays with them, marked as from a former member, so their records stay complete.
       </p>
 
       <h2>Changes &amp; contact</h2>
