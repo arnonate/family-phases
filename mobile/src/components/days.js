@@ -5,11 +5,10 @@ import { pd, fmtTime, daySummary, isTransfer, activityOn } from '@shared/custody
 import { sideName, kidName, arrName } from '@shared/arrangements';
 
 // One day as a list row: Today's week at a glance and the calendar's list
-// view both use it (web .wl-row). A stripe down the left edge shows who has
-// the kids in each arrangement, so the name is written only on the first row
-// (lead) and on switch days, when it changes. Lines wrap rather than
-// truncate; places shows activities' locations too.
-export function DayRow({ date, arrangements, label, today, rule, lead, places, onPress }) {
+// view both use it (web .wl-row). Every row says who has the kids in quiet
+// text; switch days take the home's color and an arrow so they stand out.
+// Lines wrap rather than truncate; places shows activities' locations too.
+export function DayRow({ date, arrangements, label, today, rule, places, onPress }) {
   const many = arrangements.length > 1;
   const days = arrangements.map(a => ({
     a,
@@ -19,8 +18,6 @@ export function DayRow({ date, arrangements, label, today, rule, lead, places, o
     comments: (a.day_comments || []).filter(c => c.date === date).length,
   }));
   const day = pd(date);
-  // The stripe says who has the kids only by color, so a screen reader
-  // hears it spelled out for every day.
   const spoken = [
     label || day.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' }),
     ...days.flatMap(({ a, w, switch: sw, acts, comments }) => {
@@ -35,11 +32,6 @@ export function DayRow({ date, arrangements, label, today, rule, lead, places, o
   const body = (
     <View style={[s.row, rule && s.rule, today && s.today]}
       accessible={!onPress} accessibilityLabel={onPress ? undefined : spoken}>
-      <View style={s.bars}>
-        {days.map(({ a, w }) => w === 'mix'
-          ? <View key={a.id} style={s.bar}><View style={[s.half, { backgroundColor: tone('h').bar }]} /><View style={[s.half, { backgroundColor: tone('c').bar }]} /></View>
-          : <View key={a.id} style={[s.bar, { backgroundColor: tone(w).bar }]} />)}
-      </View>
       <Text style={s.date}>
         <Text style={[s.day, (today || label) && { color: C.midNavy }]}>
           {label || day.toLocaleDateString(undefined, { weekday: 'short' })}
@@ -49,7 +41,7 @@ export function DayRow({ date, arrangements, label, today, rule, lead, places, o
       <View style={s.body}>
         {days.map(({ a, w, switch: sw, acts, comments }) => {
           const who = w ? (w === 'mix' ? 'Split' : sideName(a, w)) : null;
-          const named = who && (lead || sw);
+          const named = !!who;
           return (
             <View key={a.id} style={{ gap: 2 }}>
               {(named || comments > 0) && (
@@ -58,9 +50,9 @@ export function DayRow({ date, arrangements, label, today, rule, lead, places, o
                   {named && (
                     // Wraps rather than truncating, and leads with the time
                     // like an activity, so long names never push it out
-                    <Text style={[s.who, { color: tone(w).text }]}>
+                    <Text style={[s.who, sw ? { color: tone(w).text } : s.quiet]}>
                       {sw && w !== 'mix' && a.transfer_time ? <Text style={s.time}>{a.transfer_time} </Text> : null}
-                      {many ? `${arrName(a)}: ` : ''}{sw ? `Switch to ${who}` : `With ${who}`}
+                      {many ? `${arrName(a)}: ` : ''}{w === 'mix' ? 'Split between homes' : sw ? `Switch to ${who}` : `With ${who}`}
                     </Text>
                   )}
                   {comments > 0 && (
@@ -101,9 +93,6 @@ const s = StyleSheet.create({
   row: { flexDirection: 'row', paddingVertical: 10, gap: 10 },
   rule: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: C.line },
   today: { backgroundColor: C.meSofter, marginHorizontal: -8, paddingHorizontal: 8, borderRadius: 8 },
-  bars: { flexDirection: 'row', gap: 2 },
-  bar: { width: 4, borderRadius: 2, overflow: 'hidden' },
-  half: { flex: 1 },
   date: { width: 62 },
   day: { ...T.body, fontWeight: '700', color: C.ink },
   num: { ...T.body, color: C.muted },
@@ -112,6 +101,7 @@ const s = StyleSheet.create({
   // Centered on the first line of text (meta line height 18)
   icon: { marginTop: 3 },
   who: { ...T.meta, fontWeight: '600', flexShrink: 1 },
+  quiet: { color: C.muted, fontWeight: '400' },
   time: { color: C.ink, fontWeight: '700' },
   count: { alignItems: 'center', minHeight: 18 },
   countText: { ...T.tag, color: C.slateBlue, marginLeft: -2 },

@@ -158,7 +158,7 @@ function ParentToday({ arrangements, me, tod, refresh }) {
     <Text style={s.h2}>Week at a glance</Text>
     {[...Array(7)].map((_, i) => {
       const d = addDays(tod, i);
-      return <DayRow key={d} date={d} arrangements={arrangements} label={i === 0 ? 'Today' : null} rule={i > 0} lead={i === 0} />;
+      return <DayRow key={d} date={d} arrangements={arrangements} label={i === 0 ? 'Today' : null} rule={i > 0} />;
     })}
   </View>;
   // Wide screens show conversations beside the Messages list, so open it there
