@@ -64,9 +64,11 @@ function schedule(arr, from, to, who) {
     ? `${esc(PATTERN_LABELS[sch.type] || sch.type)}, with the cycle starting ${day(sch.anchor_date)}${arr.transfer_time ? `. Handoffs at ${esc(arr.transfer_time)}` : ''}.`
     : 'No regular schedule set.';
 
-  // Nights with each home per month, from the regular schedule plus accepted changes
+  // Nights with each home per month, from the regular schedule plus accepted
+  // changes. Counting starts when the cycle did: nights before it would be made up.
+  const start = sch?.anchor_date && sch.anchor_date > from ? sch.anchor_date : from;
   const months = new Map();
-  for (let d = from; d <= to; d = addDays(d, 1)) {
+  for (let d = start; sch?.anchor_date && d <= to; d = addDays(d, 1)) {
     const w = daySummary(sch, arr.deviations, arr.children, d);
     const key = d.slice(0, 7);
     const m = months.get(key) || { h: 0, c: 0, mix: 0 };
@@ -95,6 +97,7 @@ function schedule(arr, from, to, who) {
   return `<h2>Schedule</h2>
     <p>${regular}</p>
     <h3>Nights with each home</h3>
+    ${start > from ? `<p class="meta">Counted from ${day(start)}, when the cycle started.</p>` : ''}
     ${table(['Month', `With ${h}`, `With ${c}`, 'Split'], nightRows, 'No nights in this period.')}
     <h3>Schedule changes</h3>
     ${table(['Dates', 'With', 'Kids', 'Status', 'Proposed by', 'Decided by', 'Note'], changes, 'No schedule changes in this period.')}
@@ -174,6 +177,7 @@ export function recordsHtml({ arr, me, from, to, include, now = new Date() }) {
   h1 { font-size: 20px; margin: 0 0 2px; }
   h2 { font-size: 15px; margin: 26px 0 8px; padding-bottom: 4px; border-bottom: 1px solid #c9cfdc; }
   h3 { font-size: 12px; margin: 16px 0 6px; }
+  h2, h3 { page-break-after: avoid; break-after: avoid; }
   p { margin: 4px 0; }
   .sub { font-size: 12.5px; color: #48506a; }
   .meta { color: #6b7389; font-size: 9.5px; }

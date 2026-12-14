@@ -1,11 +1,11 @@
 import { useState } from 'react';
-import { Alert, ScrollView, StyleSheet, Switch, Text } from 'react-native';
+import { Alert, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 import * as Print from 'expo-print';
 import * as Sharing from 'expo-sharing';
 import { File, Paths } from 'expo-file-system';
 import { useStore } from '@/lib/store';
 import { Button } from '@/components/ui';
-import { FieldRow, Group, f, optionRows } from '@/components/settings';
+import { Group, f, optionRows } from '@/components/settings';
 import { EndSpacer } from '@/components/EndSpacer';
 import { SECTIONS, periodRange, recordsHtml, recordsTitle } from '@/lib/records';
 import { C, readable } from '@/lib/theme';
@@ -32,7 +32,10 @@ export default function ExportRecords() {
     setBusy(true);
     try {
       const [from, to] = periodRange(period, arr);
-      const { uri } = await Print.printToFileAsync({ html: recordsHtml({ arr, me, from, to, include }) });
+      const { uri } = await Print.printToFileAsync({
+        html: recordsHtml({ arr, me, from, to, include }),
+        margins: { left: 40, right: 40, top: 44, bottom: 44 },   // iOS ignores @page margins
+      });
       // A readable file name in the share sheet, instead of the print UUID
       const out = new File(Paths.cache, `${recordsTitle(arrName(arr), to)}.pdf`);
       if (out.exists) out.delete();
@@ -55,9 +58,10 @@ export default function ExportRecords() {
       <Group title="Period">{optionRows(PERIODS, period, setPeriod)}</Group>
       <Group title="Include">
         {SECTIONS.map(([k, label]) => (
-          <FieldRow key={k} label={label}>
+          <View key={k} style={f.listRow}>
+            <Text style={[f.rowTitle, { flex: 1 }]}>{label}</Text>
             <Switch {...sw} accessibilityLabel={label} value={include.includes(k)} onValueChange={() => toggle(k)} />
-          </FieldRow>
+          </View>
         ))}
       </Group>
       <Button title={busy ? 'Creating…' : 'Create PDF'} disabled={busy || !include.length} onPress={create} />

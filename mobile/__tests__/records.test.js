@@ -67,6 +67,15 @@ describe('records export', () => {
     expect(cells.reduce((n, m) => n + Number(m[2]), 0)).toBe(0);
   });
 
+  it('does not count nights from before the cycle started', () => {
+    const arr = fixtureArr();
+    arr.schedule = { ...arr.schedule, anchor_date: addDays(tod, -3) };
+    const html = recordsHtml({ arr, me, from: addDays(tod, -60), to: tod, include: ['schedule'] });
+    const cells = [...html.matchAll(/<tr><td>[^<]+<\/td><td>(\d+)<\/td><td>(\d+)<\/td><td>(\d+)<\/td><\/tr>/g)];
+    expect(cells.reduce((n, m) => n + Number(m[1]) + Number(m[2]) + Number(m[3]), 0)).toBe(4);
+    expect(html).toContain('when the cycle started');
+  });
+
   it('picks the period', () => {
     expect(periodRange('3m', fixtureArr(), '2026-12-14')).toEqual(['2026-09-14', '2026-12-14']);
     expect(periodRange('year', fixtureArr(), '2026-12-14')).toEqual(['2026-01-01', '2026-12-14']);
