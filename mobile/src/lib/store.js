@@ -8,7 +8,7 @@ import { notifyDiff, notifyPrefs } from '@shared/notify';
 const Ctx = createContext(null);
 export const useStore = () => useContext(Ctx);
 
-const EMPTY = { loading: true, me: null, households: [], arrangements: [], notifications: [], invites: [], notify: notifyPrefs() };
+const EMPTY = { loading: true, me: null, households: [], arrangements: [], notifications: [], invites: [], dismissed: [], notify: notifyPrefs() };
 const SIGNED_OUT = { ...EMPTY, loading: false };
 
 export function StoreProvider({ session, children }) {
@@ -29,7 +29,7 @@ export function StoreProvider({ session, children }) {
       supabase.from('notifications').select('*').order('created_at', { ascending: false }).limit(50),
       // RLS returns only invites I sent (or ones addressed to me)
       supabase.from('invites').select('*').eq('claimed', false).order('created_at'),
-      supabase.from('user_prefs').select('notify').eq('user_id', userId).maybeSingle(),
+      supabase.from('user_prefs').select('dismissed, notify').eq('user_id', userId).maybeSingle(),
     ]);
     setState({
       for: userId,
@@ -40,6 +40,7 @@ export function StoreProvider({ session, children }) {
       arrangements: (arrQ.data || []).map(normalizeArrangement),
       notifications: notifQ.data || [],
       invites: inviteQ.data || [],
+      dismissed: prefsQ.data?.dismissed || [],
       notify: notifyPrefs(prefsQ.data?.notify),
     });
   }, [userId]);
@@ -53,6 +54,15 @@ export function StoreProvider({ session, children }) {
     if (error) refresh();
     return error;
   }, [userId, refresh]);
+
+  // Hide a card for good on this account, every device (optimistic). Merges
+  // with what's stored so another phone's dismissals aren't lost.
+  const dismiss = useCallback(async key => {
+    if (!userId) return;
+    setState(v => ({ ...v, dismissed: [...new Set([...v.dismissed, key])] }));
+    const { data } = await supabase.from('user_prefs').select('dismissed').eq('user_id', userId).maybeSingle();
+    await supabase.from('user_prefs').upsert({ user_id: userId, dismissed: [...new Set([...(data?.dismissed || []), key])] });
+  }, [userId]);
 
   // refresh only sets state once its queries return, which the rule can't see
   // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -72,5 +82,5 @@ export function StoreProvider({ session, children }) {
   // Signed out there's nothing to load. Data loaded for someone else counts
   // as still loading, so a new sign-in never sees an empty family.
   const current = !userId ? SIGNED_OUT : state.for === userId ? state : EMPTY;
-  return <Ctx.Provider value={{ ...current, refresh, setNotify }}>{children}</Ctx.Provider>;
+  return <Ctx.Provider value={{ ...current, refresh, dismiss, setNotify }}>{children}</Ctx.Provider>;
 }

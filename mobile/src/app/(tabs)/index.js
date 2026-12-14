@@ -5,6 +5,7 @@ import { Bell, Check, ChevronRight } from 'lucide-react-native';
 import { useStore } from '@/lib/store';
 import Moon, { phaseLabel } from '@/components/Moon';
 import { DayRow } from '@/components/days';
+import { GettingStarted, JoinWelcome } from '@/components/onboarding';
 import { owesLine } from '@/components/expenses';
 import { supabase } from '@/lib/supabase';
 import { C, card, page, T } from '@/lib/theme';
@@ -15,7 +16,7 @@ import {
 import { arrName, mySide } from '@shared/arrangements';
 
 export default function Today() {
-  const { loading, error, me, arrangements, notifications, refresh } = useStore();
+  const { loading, error, me, arrangements, notifications, refresh, invites, dismissed, dismiss } = useStore();
   const unread = notifications.filter(n => !n.read).length;
   const tod = todayStr();
   const refreshing = loading && !!me;
@@ -31,7 +32,8 @@ export default function Today() {
       </View>
     );
   } else {
-    body = <ParentToday arrangements={arrangements} me={me} tod={tod} refresh={refresh} />;
+    const onboarding = { arrangements, me, invites, dismissed, dismiss, refresh };
+    body = <ParentToday arrangements={arrangements} me={me} tod={tod} refresh={refresh} onboarding={onboarding} />;
   }
 
   const first = (me?.name || '').split(' ')[0];
@@ -72,7 +74,7 @@ function CardHead({ title, href, label }) {
   );
 }
 
-function ParentToday({ arrangements, me, tod, refresh }) {
+function ParentToday({ arrangements, me, tod, refresh, onboarding }) {
   const wide = useWide();
   // Items needing my decision: created by the other home (same rule as the web)
   const needsMe = [];
@@ -112,6 +114,8 @@ function ParentToday({ arrangements, me, tod, refresh }) {
       </View>
     </View>
   );
+  // A new arrangement's next steps, or a newly joined parent's welcome
+  const start = <><JoinWelcome {...onboarding} /><GettingStarted {...onboarding} /></>;
   const welcome = me.name === me.email?.split('@')[0] && (
     <Pressable onPress={() => router.push('/settings/profile')} style={s.banner}>
       <Text style={s.bannerText}>
@@ -207,12 +211,12 @@ function ParentToday({ arrangements, me, tod, refresh }) {
   if (wide) {
     return (
       <View style={s.cols}>
-        <View style={s.colMain}>{tonight}{switches}{week}</View>
+        <View style={s.colMain}>{start}{tonight}{switches}{week}</View>
         <View style={s.colSide}>{welcome}{waiting}{messages}{todos}</View>
       </View>
     );
   }
-  return <>{tonight}{welcome}{waiting}{switches}{week}{messages}{todos}</>;
+  return <>{start}{tonight}{welcome}{waiting}{switches}{week}{messages}{todos}</>;
 }
 
 const s = StyleSheet.create({
