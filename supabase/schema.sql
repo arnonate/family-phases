@@ -1595,3 +1595,91 @@ begin
 end $$;
 
 alter publication supabase_realtime add table post_reads, todo_reads;
+
+-- ============ ACCOUNT DELETION ============
+-- People delete their own account from Settings, as the App Store and Google
+-- Play require. /api/delete-account checks who is asking, runs
+-- delete_account() with the service role, removes the storage objects it
+-- returns, then deletes the sign-in itself.
+--
+-- What goes: their name and email, home memberships, viewer access, prefs,
+-- identities, notifications, phone tokens and read receipts, plus any
+-- arrangement nobody else has joined, with its files and receipts.
+-- What stays: what they added to an arrangement the other home still uses
+-- (messages, expenses, to-dos, files), so one parent can't erase the other's
+-- records. Their profile row stays behind with no name or email, as
+-- "Former member", so those rows still have an author. It is no longer tied
+-- to a sign-in, which is why profiles stops following auth.users.
+
+alter table profiles add column if not exists deleted_at timestamptz;
+alter table profiles drop constraint if exists profiles_id_fkey;
+
+-- A former member's row holds nothing personal, and the people who shared an
+-- arrangement with them need it to show "Former member" on old messages.
+drop policy "read own or shared profiles" on profiles;
+create policy "read own or shared profiles" on profiles for select
+  using (id = auth.uid() or deleted_at is not null or public.shares_context(id));
+
+create or replace function public.delete_account(uid uuid)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare
+  homes uuid[];      -- homes this person is the last member of
+  gone uuid[];       -- arrangements nobody else has joined
+  file_paths text[];
+  receipt_paths text[];
+begin
+  if uid is null or not exists (select 1 from profiles where id = uid) then
+    raise exception 'no such account';
+  end if;
+
+  select coalesce(array_agg(hm.household_id), '{}') into homes
+    from household_members hm
+    where hm.user_id = uid
+      and not exists (select 1 from household_members o
+                      where o.household_id = hm.household_id and o.user_id <> uid);
+
+  -- Arrangements their home runs that no other home has joined. Viewers lose
+  -- them too: nobody is left to keep them up to date.
+  select coalesce(array_agg(id), '{}') into gone
+    from arrangements where h_household_id = any(homes) and c_household_id is null;
+
+  select coalesce(array_agg(path), '{}') into file_paths
+    from files where arrangement_id = any(gone);
+  select coalesce(array_agg(receipt_path), '{}') into receipt_paths
+    from expenses where arrangement_id = any(gone) and receipt_path is not null;
+
+  delete from arrangements where id = any(gone);
+
+  -- An arrangement the other home still uses keeps its empty side, under a
+  -- placeholder name when it had none.
+  update arrangements set h_label = coalesce(h_label, 'Former member')
+    where h_household_id = any(homes);
+  update households set name = 'Former member'
+    where id = any(homes) and exists (select 1 from arrangements where h_household_id = households.id);
+  -- Any other home of theirs goes. On the co-parent side that returns the
+  -- arrangement to "not joined" (c_household_id is set null).
+  delete from households
+    where id = any(homes) and not exists (select 1 from arrangements where h_household_id = households.id);
+
+  delete from household_members where user_id = uid;
+  delete from arrangement_viewers where user_id = uid;
+  delete from member_identities where user_id = uid;
+  delete from arrangement_prefs where user_id = uid;
+  delete from user_prefs where user_id = uid;
+  delete from push_tokens where user_id = uid;
+  delete from notifications where user_id = uid;
+  delete from post_reads where user_id = uid;
+  delete from todo_reads where user_id = uid;
+  delete from invites where not claimed
+    and (invited_by = uid or lower(email) = (select lower(email) from profiles where id = uid));
+  update todos set assigned_to = null where assigned_to = uid;
+
+  update profiles
+    set name = 'Former member', email = '', ical_token = gen_random_uuid(),
+        deleted_at = coalesce(deleted_at, now())
+    where id = uid;
+
+  return jsonb_build_object('files', to_jsonb(file_paths), 'receipts', to_jsonb(receipt_paths));
+end $$;
+revoke execute on function public.delete_account(uuid) from public, anon, authenticated;
+grant execute on function public.delete_account(uuid) to service_role;

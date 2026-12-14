@@ -6,7 +6,7 @@ import { PRESETS, PATTERN_LABELS, addDays, fmt, pd } from '@shared/custody';
 import { EMAIL_FROM_ADDRESS, NOTIF_CATEGORIES } from '@shared/notify';
 import { sideName, identityOf, identityLabel, arrName } from '@shared/arrangements';
 import { supabase } from '@/lib/supabase';
-import { registerForPush } from '@/lib/push';
+import { registerForPush, signOut } from '@/lib/push';
 import { APP_URL } from '@/lib/api';
 import { Button, DateField, Pill, confirm } from '@/components/ui';
 import {
@@ -131,6 +131,49 @@ export function MyProfile({ store }) {
       <TextRow value={name} onChangeText={setName} placeholder="Your name" autoCapitalize="words"
         accessibilityLabel="Display name" />
     </Group>
+  );
+}
+
+// Deleting your account, which the App Store and Google Play require apps to
+// offer. The server does the work (app/api/delete-account), then this phone
+// signs out. What stays behind is spelled out first, since it's not obvious.
+export function DeleteAccount() {
+  const [busy, setBusy] = useState(false);
+
+  async function remove() {
+    const ok = await confirm('Delete your account?', "This can't be undone.", 'Delete account');
+    if (!ok) return;
+    setBusy(true);
+    try {
+      const { data } = await supabase.auth.getSession();
+      const res = await fetch(`${APP_URL}/api/delete-account`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${data.session?.access_token}` },
+      });
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok || !body.ok) throw new Error(body.error || "Couldn't delete the account. Please try again.");
+      await signOut();
+    } catch (e) {
+      setBusy(false);
+      fail("Couldn't delete your account", e);
+    }
+  }
+
+  return (
+    <>
+      <Section>
+        <Text style={f.body}>
+          Deleting your account removes your name, email, settings and sign-in. Any arrangement
+          nobody else has joined is deleted too, with everything in it.
+        </Text>
+        <Text style={f.body}>
+          In an arrangement the other home still uses, what you added stays with them, marked
+          as from a former member: messages, expenses, payments, to-dos and files. That keeps
+          their records complete.
+        </Text>
+      </Section>
+      <Button title={busy ? 'Deleting…' : 'Delete account'} tone="red" disabled={busy} onPress={remove} />
+    </>
   );
 }
 

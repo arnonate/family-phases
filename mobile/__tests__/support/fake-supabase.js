@@ -41,7 +41,13 @@ export function makeFakeSupabase(fx) {
     rpc: async (fn, args) => { rpcs.push({ fn, args }); return { data: null, error: null }; },
     channel: () => ({ on() { return this; }, subscribe() { return this; } }),
     removeChannel() {},
-    auth: { signOut: async () => ({}) },
+    auth: {
+      signOut: jest.fn(async () => ({})),
+      getSession: async () => ({ data: { session: { access_token: 'test-token' } } }),
+      signInWithOtp: jest.fn(async () => ({ error: null })),
+      verifyOtp: jest.fn(async () => ({ error: null })),
+      signInWithPassword: jest.fn(async () => ({ error: null })),
+    },
     storage: { from: () => ({ createSignedUrl: async () => ({ data: { signedUrl: 'https://example.com/f' }, error: null }) }) },
   };
 }

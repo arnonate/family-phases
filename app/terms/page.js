@@ -52,7 +52,8 @@ export default function TermsPage() {
 
       <h2>Ending things</h2>
       <p>
-        You can stop using the service and request deletion of your data at any time. We may
+        You can stop using the service and delete your account at any time from Settings in the
+        app. The <Link href="/privacy">privacy policy</Link> explains what deleting removes. We may
         suspend accounts that violate these terms.
       </p>
 

@@ -50,6 +50,9 @@ export default function SettingsScreen() {
       )}
 
       <Button title="Sign out" tone="red" onPress={signOut} />
+      <Group>
+        <LinkRow title="Delete account" onPress={() => open('delete')} />
+      </Group>
       <EndSpacer />
     </ScrollView>
   );

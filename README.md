@@ -61,6 +61,22 @@ npx eas-cli@latest submit --platform ios --latest              # uploads it to A
 
 Both need the paid Apple Developer account. EAS stores the build number and bumps it on every build; bump `version` in `app.json` yourself for a new release.
 
+### App Review account
+
+App Review and Google Play reviewers can't read a sign-in email, so one account signs in with a password. When someone types the address in `EXPO_PUBLIC_REVIEW_EMAIL`, the login screen asks for a password instead of emailing a code. Create the account, with a small made-up family on it, from the repo root:
+
+```bash
+set -a; source .env.local; set +a
+REVIEW_EMAIL=… REVIEW_PASSWORD=… node scripts/create-review-account.mjs
+npx eas-cli@latest env:set production --name EXPO_PUBLIC_REVIEW_EMAIL --value … --visibility plaintext
+```
+
+Put the same email and password in the sign-in notes in App Store Connect and the Play Console. Running the script again resets the password.
+
+## Deleting accounts
+
+People delete their own account in Settings → Delete account, which calls `/api/delete-account`. The `ACCOUNT DELETION` section of `supabase/schema.sql` says what goes and what stays. Profiles no longer follow `auth.users`, so deleting a user from the Supabase dashboard leaves their data behind. Use the app, or run `select delete_account('<user id>')` first.
+
 ## How invites work
 
 Settings → People & invites. Enter the person's email; when they sign in with that address they're connected automatically — a co-parent to their arrangement, a partner to the whole household. There's no invite email yet, so send them the app link yourself.

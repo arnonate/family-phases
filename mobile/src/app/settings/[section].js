@@ -3,7 +3,7 @@ import { Stack, useLocalSearchParams } from 'expo-router';
 import { useStore } from '@/lib/store';
 import { EndSpacer } from '@/components/EndSpacer';
 import {
-  CalendarFeeds, Children, General, IdentityCard, MyProfile, NewArrangement, NotificationSettings, People,
+  CalendarFeeds, Children, DeleteAccount, General, IdentityCard, MyProfile, NewArrangement, NotificationSettings, People,
   PhoneNotifications, Schedule,
 } from '@/components/settingsSections';
 import { C, readable, T } from '@/lib/theme';
@@ -26,6 +26,7 @@ export default function SettingsSection() {
     profile: { title: 'Profile', body: <MyProfile store={store} /> },
     notifications: { title: 'Notifications', body: <><NotificationSettings store={store} /><PhoneNotifications /></> },
     feeds: { title: 'Calendar feeds', body: <CalendarFeeds store={store} /> },
+    delete: { title: 'Delete account', body: <DeleteAccount /> },
     new: { title: 'New arrangement', body: myHouse && <NewArrangement myHouse={myHouse} store={store} /> },
     me: { title: 'How the kids know me', body: arr && <IdentityCard arr={arr} me={me} store={store} /> },
     arrangement: { title: 'Split and support', body: side === 'h' && <General arr={arr} store={store} /> },

@@ -46,7 +46,7 @@ jest.mock('expo-notifications', () => ({
   requestPermissionsAsync: jest.fn(async () => ({ status: 'denied' })),
   getExpoPushTokenAsync: jest.fn(),
   addNotificationResponseReceivedListener: jest.fn(() => ({ remove() {} })),
-  setBadgeCountAsync: jest.fn(),
+  setBadgeCountAsync: jest.fn(async () => {}),
 }));
 
 afterEach(() => {

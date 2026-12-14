@@ -19,7 +19,7 @@ const admin = createClient(URL_, SERVICE, { auth: { persistSession: false } });
 const run = randomUUID().slice(0, 8);
 const PASS = `Rls-test-${randomUUID()}`;
 let failures = 0;
-const created = { users: [], householdId: null, filePaths: [] };
+const created = { users: [], householdId: null, households: [], filePaths: [] };
 
 function check(name, cond, detail = '') {
   if (cond) console.log(`ok   ${name}`);
@@ -309,7 +309,62 @@ async function main() {
   const { data: gone } = await admin.from('push_tokens').select('token').eq('token', tok);
   check('owner can remove own push token', (gone || []).length === 0);
 
+  await accountDeletion();
+
   console.log(failures ? `\n${failures} FAILURE(S)` : '\nALL RLS CHECKS PASSED');
+}
+
+// Deleting an account (schema.sql, ACCOUNT DELETION): an arrangement only
+// they used goes, one the other home uses stays with their posts and files,
+// shown as from a former member.
+async function accountDeletion() {
+  const leaver = await makeUser('leaver');
+  const stayer = await makeUser('stayer');
+  const home = randomUUID();
+  created.households.push(home);
+  await leaver.client.rpc('create_household_with_membership', { hid: home, hname: `rls-leaver-${run}` });
+  const shared = randomUUID();
+  const solo = randomUUID();
+  await leaver.client.from('arrangements').insert([
+    { id: shared, h_household_id: home, name: `rls-shared-${run}` },
+    { id: solo, h_household_id: home, name: `rls-solo-${run}` },
+  ]);
+  await leaver.client.from('invites').insert({ email: stayer.email, arrangement_id: shared, role: 'coparent', invited_by: leaver.id });
+  await stayer.client.rpc('claim_invites');
+
+  const post = randomUUID();
+  await leaver.client.from('posts').insert({ id: post, arrangement_id: shared, title: `rls-post-${run}`, author: leaver.id });
+  const sharedPath = `${shared}/${randomUUID()}-kept.txt`;
+  const soloPath = `${solo}/${randomUUID()}-gone.txt`;
+  created.filePaths.push(sharedPath, soloPath);
+  for (const [aid, path] of [[shared, sharedPath], [solo, soloPath]]) {
+    await leaver.client.storage.from('files').upload(path, new Blob(['x']), { contentType: 'text/plain' });
+    await leaver.client.from('files').insert({ arrangement_id: aid, name: 'f', path, uploaded_by: leaver.id });
+  }
+
+  const { error: selfCall } = await leaver.client.rpc('delete_account', { uid: stayer.id });
+  check('only the server can run delete_account', !!selfCall);
+
+  const { data: paths, error: delErr } = await admin.rpc('delete_account', { uid: leaver.id });
+  check('delete_account runs', !delErr, delErr?.message);
+  check('it returns the solo arrangement\'s files to remove',
+    paths?.files?.length === 1 && paths.files[0] === soloPath, JSON.stringify(paths));
+  await admin.storage.from('files').remove(paths?.files || []);
+  const { error: authDel } = await admin.auth.admin.deleteUser(leaver.id);
+  check('the sign-in can then be deleted', !authDel, authDel?.message);
+
+  const { data: soloLeft } = await admin.from('arrangements').select('id').eq('id', solo);
+  check('an arrangement nobody else joined is deleted', (soloLeft || []).length === 0);
+  const { data: sharedArr } = await stayer.client.from('arrangements').select('id, h_label').eq('id', shared);
+  check('the other home keeps the shared arrangement', sharedArr?.length === 1);
+  check('the empty side gets a placeholder name', sharedArr?.[0]?.h_label === 'Former member', sharedArr?.[0]?.h_label);
+  const { data: kept } = await stayer.client.from('posts').select('id, profiles(name, email)').eq('id', post);
+  check('their messages stay, as from a former member',
+    kept?.[0]?.profiles?.name === 'Former member' && kept[0].profiles.email === '', JSON.stringify(kept));
+  const { data: keptFile } = await stayer.client.storage.from('files').download(sharedPath);
+  check('their files in the shared arrangement stay', !!keptFile);
+  const { data: members } = await admin.from('household_members').select('user_id').eq('user_id', leaver.id);
+  check('their memberships are gone', (members || []).length === 0);
 }
 
 async function cleanup() {
@@ -319,8 +374,11 @@ async function cleanup() {
       .select('id').in('created_by', created.users);
     if (created.filePaths.length) await admin.storage.from('files').remove(created.filePaths);
     if (created.householdId) await admin.from('households').delete().eq('id', created.householdId);
+    for (const id of created.households) await admin.from('households').delete().eq('id', id);
     for (const h of extraHouses || []) await admin.from('households').delete().eq('id', h.id);
     for (const id of created.users) await admin.auth.admin.deleteUser(id);
+    // Profiles outlive sign-ins since account deletion (schema.sql)
+    await admin.from('profiles').delete().in('id', created.users);
     console.log('cleanup complete');
   } catch (e) {
     console.error('cleanup issue (remove rls-* rows/users manually):', e.message);
