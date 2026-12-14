@@ -42,6 +42,7 @@ export default function RootLayout() {
           <Stack.Screen name="todos" options={{ title: 'To-Dos' }} />
           <Stack.Screen name="activities" options={{ title: 'Activities' }} />
           <Stack.Screen name="files" options={{ title: 'Files' }} />
+          <Stack.Screen name="export" options={{ title: 'Export records' }} />
           <Stack.Screen name="settings/index" options={{ title: 'Settings' }} />
           <Stack.Screen name="settings/[section]" options={{ title: '' }} />
           <Stack.Screen name="propose" options={sheet} />
