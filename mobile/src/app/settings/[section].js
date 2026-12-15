@@ -6,13 +6,15 @@ import {
   CalendarFeeds, Children, DeleteAccount, General, IdentityCard, MyProfile, NewArrangement, NotificationSettings, People,
   PhoneNotifications, Schedule,
 } from '@/components/settingsSections';
+import { Holidays, HolidayEditor } from '@/components/holidays';
 import { C, readable, T } from '@/lib/theme';
 import { mySide } from '@shared/arrangements';
+import { HOLIDAYS, holidayName } from '@shared/holidays';
 
 // One Settings screen, opened from the list in ./index.js. Sections about an
 // arrangement take its id as ?arr=.
 export default function SettingsSection() {
-  const { section, arr: arrId } = useLocalSearchParams();
+  const { section, arr: arrId, holiday, key } = useLocalSearchParams();
   const store = useStore();
   const { arrangements, households, me } = store;
   if (!me) return null;
@@ -32,6 +34,14 @@ export default function SettingsSection() {
     arrangement: { title: 'Split and support', body: side === 'h' && <General arr={arr} store={store} /> },
     kids: { title: 'Kids', body: side === 'h' && <Children arr={arr} store={store} /> },
     schedule: { title: 'Schedule', body: side === 'h' && <Schedule arr={arr} store={store} /> },
+    holidays: { title: 'Holidays', body: side === 'h' && <Holidays arr={arr} /> },
+    holiday: {
+      title: (() => {
+        const h = arr?.schedule?.holidays?.find(x => x.id === holiday);
+        return h ? holidayName(h) : HOLIDAYS[key]?.name || 'New holiday';
+      })(),
+      body: side === 'h' && <HolidayEditor key={holiday || key} arr={arr} store={store} id={holiday} keyName={key} />,
+    },
     people: { title: 'People & invites', body: side && <People arr={arr} side={side} myHouse={myHouse} me={me} store={store} /> },
   };
   const { title, body } = sections[section] || {};
