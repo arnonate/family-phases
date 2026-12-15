@@ -61,6 +61,13 @@ npx eas-cli@latest submit --platform ios --latest              # uploads it to A
 
 Both need the paid Apple Developer account. EAS stores the build number and bumps it on every build; bump `version` in `app.json` yourself for a new release.
 
+To put a build on your own phone without TestFlight or a cable, use the `preview` profile. It builds in the cloud and gives a link that installs the app. On iOS each phone has to be registered first (`npx eas-cli@latest device:create`, which gives a link to open on the phone), and it also needs the paid account. On Android it builds an .apk anyone can install.
+
+```bash
+npx eas-cli@latest build --platform ios --profile preview
+npx eas-cli@latest build --platform android --profile preview
+```
+
 ### Android release
 
 The same code builds for Android. What it needs is mostly accounts and credentials:
