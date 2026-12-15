@@ -104,17 +104,17 @@ export default function CalendarScreen() {
         refreshControl={<RefreshControl refreshing={loading} onRefresh={refresh} />}>
         <View style={s.titleRow}>
           <Text style={s.h1}>Calendar</Text>
-          <View style={s.row}>
-            <View style={s.toggle}>
-              <ToggleBtn on={view === 'grid'} label="Month grid" onPress={() => switchView('grid')} Icon={LayoutGrid} />
-              <ToggleBtn on={view === 'phases'} label="Moon phases" onPress={() => switchView('phases')} Icon={MoonIcon} />
-              <ToggleBtn on={view === 'list'} label="List view" onPress={() => switchView('list')} Icon={List} />
-            </View>
-            {!readOnly && <Button small title="+ Propose change"
-              onPress={() => router.push({ pathname: '/propose', params: { date: tod, arr: active?.id || '' } })} />}
+          {!readOnly && <Button small title="+ Propose change"
+            onPress={() => router.push({ pathname: '/propose', params: { date: tod, arr: active?.id || '' } })} />}
+        </View>
+        <View style={s.filterRow}>
+          <View style={s.chipsBox}><ArrChips arrangements={arrangements} value={sel} onChange={setSel} withAll /></View>
+          <View style={s.toggle}>
+            <ToggleBtn on={view === 'grid'} label="Month grid" onPress={() => switchView('grid')} Icon={LayoutGrid} />
+            <ToggleBtn on={view === 'phases'} label="Moon phases" onPress={() => switchView('phases')} Icon={MoonIcon} />
+            <ToggleBtn on={view === 'list'} label="List view" onPress={() => switchView('list')} Icon={List} />
           </View>
         </View>
-        <ArrChips arrangements={arrangements} value={sel} onChange={setSel} withAll />
 
         {pending.length > 0 && (
           <View style={[card, s.banner]}>
@@ -371,6 +371,9 @@ const s = StyleSheet.create({
   h1: { ...T.h1, color: C.ink },
   h2: { ...T.eyebrow, color: C.muted },
   row: { flexDirection: 'row', alignItems: 'center', gap: 6, flexWrap: 'wrap' },
+  // Kids chips scroll sideways; the view picker stays pinned on the right
+  filterRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  chipsBox: { flex: 1, minWidth: 0 },
   banner: { backgroundColor: C.meSofter, borderColor: C.paleMoon, borderWidth: 1, gap: 14 },
   body: { ...T.body, color: C.ink },
   b: { fontWeight: '700', color: C.ink },
