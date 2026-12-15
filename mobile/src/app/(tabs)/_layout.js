@@ -5,10 +5,11 @@ import * as Notifications from 'expo-notifications';
 import { useStore } from '@/lib/store';
 import { supabase } from '@/lib/supabase';
 import { notifRoute, registerForPush } from '@/lib/push';
-import { C } from '@/lib/theme';
+import { C, useTheme } from '@/lib/theme';
 import Loading, { FadeCover } from '@/components/Loading';
 
 export default function TabsLayout() {
+  useTheme();
   const { loading, me, arrangements, households, notifications, refresh } = useStore();
   usePush(me, arrangements.length > 0, notifications, refresh);
 
@@ -28,7 +29,7 @@ export default function TabsLayout() {
   );
   return (
     <>
-      <NativeTabs tintColor={C.midNavy} labelVisibilityMode="labeled">
+      <NativeTabs tintColor={C.accentInk} labelVisibilityMode="labeled">
         {tab('index', 'Today', { default: 'house', selected: 'house.fill' }, 'home')}
         {tab('calendar', 'Calendar', 'calendar', 'calendar_month')}
         {tab('messages', 'Messages', { default: 'bubble.left.and.bubble.right', selected: 'bubble.left.and.bubble.right.fill' }, 'forum')}

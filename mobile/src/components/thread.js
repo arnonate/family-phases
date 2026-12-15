@@ -1,9 +1,9 @@
-import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, Pressable, ScrollView, Text, View } from 'react-native';
 import { Trash2 } from 'lucide-react-native';
 import { supabase } from '@/lib/supabase';
 import { emailMessage } from '@/lib/api';
 import { Thread, confirm, when } from '@/components/ui';
-import { C, card, readable, T } from '@/lib/theme';
+import { C, ui, readable, T, themed } from '@/lib/theme';
 import { mySide, arrName, readReceipt } from '@shared/arrangements';
 import { receiptLine, useMarkRead } from '@/lib/reads';
 import { EndSpacer } from '@/components/EndSpacer';
@@ -29,7 +29,7 @@ export function PostThread({ p, arr, me, refresh, many, inline }) {
       contentInsetAdjustmentBehavior={inline ? 'automatic' : undefined}
       automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled">
       {/* Beside the list, padded like its rows so the two titles line up */}
-      <View style={[card, { gap: 6 }, inline && { paddingTop: 14 }]}>
+      <View style={[ui.card, { gap: 6 }, inline && { paddingTop: 14 }]}>
         <View style={s.titleRow}>
           <Text style={s.title}>{p.title}</Text>
           {inline && p.author === me.id && (
@@ -59,10 +59,10 @@ export function PostThread({ p, arr, me, refresh, many, inline }) {
   );
 }
 
-const s = StyleSheet.create({
+const s = themed(() => ({
   content: { padding: 16, gap: 14, paddingBottom: 40 },
   titleRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 12 },
   title: { ...T.h2, color: C.ink, flex: 1 },
   meta: { ...T.meta, color: C.muted },
   body: { ...T.body, color: C.ink, marginTop: 4 },
-});
+}));

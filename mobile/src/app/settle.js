@@ -7,13 +7,14 @@ import { supabase } from '@/lib/supabase';
 import { DateField } from '@/components/ui';
 import { Chip, catLabel } from '@/components/expenses';
 import { Sheet } from '@/components/sheet';
-import { C, card, T } from '@/lib/theme';
+import { C, ui, T, themed, useTheme } from '@/lib/theme';
 import { todayStr, fmt, money, balance } from '@shared/custody';
 import { sideName, mySide } from '@shared/arrangements';
 
 // Record a payment between homes, optionally marking open expenses as paid
 // (the record_payment RPC, same as the web Settle modal).
 export default function Settle() {
+  useTheme();
   const params = useLocalSearchParams();
   const { arrangements, me, refresh } = useStore();
   const arr = arrangements.find(a => a.id === params.arr && mySide(a, me?.id));
@@ -53,7 +54,7 @@ export default function Settle() {
         {Math.abs(bal) < 0.005 ? '(settled)' : bal > 0 ? `— ${h} owes ${c}` : `— ${c} owes ${h}`}
       </Text>
 
-      <View style={[card, s.gap]}>
+      <View style={[ui.card, s.gap]}>
         <View style={s.fieldRow}>
           <Text style={s.label}>Date</Text>
           <DateField value={date} onChange={setDate} />
@@ -77,7 +78,7 @@ export default function Settle() {
       </View>
 
       {open.length > 0 && (
-        <View style={card}>
+        <View style={ui.card}>
           <Text style={s.label}>Covers these expenses</Text>
           <CheckRow on={allOn} onPress={() => setCovers(allOn ? [] : open.map(e => e.id))}>
             <Text style={[s.coverDesc, s.b]}>Select all ({open.length})</Text>
@@ -105,7 +106,7 @@ function CheckRow({ on, onPress, children }) {
   );
 }
 
-const s = StyleSheet.create({
+const s = themed(() => ({
   gap: { gap: 10 },
   mt: { marginTop: 6 },
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
@@ -114,13 +115,13 @@ const s = StyleSheet.create({
   muted: { ...T.meta, color: C.muted },
   b: { fontWeight: '700', color: C.ink },
   amount: { ...T.title, color: C.ink },
-  unit: { flexDirection: 'row', alignItems: 'center', gap: 6, borderWidth: 1, borderColor: C.line, borderRadius: 10, backgroundColor: C.white, paddingHorizontal: 12 },
+  unit: { flexDirection: 'row', alignItems: 'center', gap: 6, borderWidth: 1, borderColor: C.line, borderRadius: 10, backgroundColor: C.card, paddingHorizontal: 12 },
   unitText: { ...T.h2, color: C.muted },
   amountInput: { ...T.h2, fontWeight: '600', color: C.ink, minWidth: 90, paddingVertical: 9, textAlign: 'right' },
-  input: { ...T.input, color: C.ink, borderWidth: 1, borderColor: C.line, borderRadius: 10, padding: 12, backgroundColor: C.white },
+  input: { ...T.input, color: C.ink, borderWidth: 1, borderColor: C.line, borderRadius: 10, padding: 12, backgroundColor: C.card },
   check: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 10, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: C.line },
-  box: { width: 22, height: 22, borderRadius: 6, borderWidth: 1.5, borderColor: C.line, alignItems: 'center', justifyContent: 'center', backgroundColor: C.white },
+  box: { width: 22, height: 22, borderRadius: 6, borderWidth: 1.5, borderColor: C.line, alignItems: 'center', justifyContent: 'center', backgroundColor: C.card },
   boxOn: { backgroundColor: C.midNavy, borderColor: C.midNavy },
   coverDate: { ...T.meta, color: C.muted, width: 52 },
   coverDesc: { ...T.body, color: C.ink, flex: 1 },
-});
+}));

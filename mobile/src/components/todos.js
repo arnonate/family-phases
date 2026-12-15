@@ -1,8 +1,8 @@
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, Text, View } from 'react-native';
 import { Check, MessageCircle } from 'lucide-react-native';
 import { fmt } from '@shared/custody';
 import { kidName } from '@shared/arrangements';
-import { C, T } from '@/lib/theme';
+import { C, T, themed } from '@/lib/theme';
 import { SwipeRow, holdToDelete } from '@/components/SwipeRow';
 
 // Who a to-do is assigned to, from the arrangement's members
@@ -66,9 +66,9 @@ export function ChoiceChips({ options, value, onChange, noneLabel = 'None' }) {
   );
 }
 
-const s = StyleSheet.create({
+const s = themed(() => ({
   card: {
-    backgroundColor: C.white, borderRadius: 12,
+    backgroundColor: C.card, borderRadius: 12,
     shadowColor: C.navy, shadowOpacity: 0.06, shadowRadius: 8, shadowOffset: { width: 0, height: 2 },
   },
   clip: { borderRadius: 12 },
@@ -82,8 +82,8 @@ const s = StyleSheet.create({
   count: { flexDirection: 'row', alignItems: 'center', gap: 3 },
   countText: { ...T.label, color: C.slateBlue },
   chips: { gap: 8, paddingVertical: 2 },
-  chip: { borderRadius: 999, borderWidth: 1, borderColor: C.line, backgroundColor: C.white, paddingHorizontal: 14, paddingVertical: 7 },
+  chip: { borderRadius: 999, borderWidth: 1, borderColor: C.line, backgroundColor: C.card, paddingHorizontal: 14, paddingVertical: 7 },
   chipOn: { backgroundColor: C.midNavy, borderColor: C.midNavy },
   chipText: { ...T.control, color: C.ink },
   chipTextOn: { color: C.white },
-});
+}));

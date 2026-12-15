@@ -1,14 +1,15 @@
 import { useEffect, useState } from 'react';
-import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
+import { FlatList, Pressable, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { supabase } from '@/lib/supabase';
 import { useStore } from '@/lib/store';
 import { notifRoute as route } from '@/lib/push';
 import { when } from '@/components/ui';
-import { C, readable, T } from '@/lib/theme';
+import { C, readable, T, themed, useTheme } from '@/lib/theme';
 import { EndSpacer } from '@/components/EndSpacer';
 
 export default function Notifications() {
+  useTheme();
   const { notifications, refresh } = useStore();
   // Like the web bell: opening the list marks everything read, but the rows
   // that were unread stay highlighted while you're looking at them.
@@ -40,12 +41,12 @@ export default function Notifications() {
   );
 }
 
-const s = StyleSheet.create({
+const s = themed(() => ({
   content: { padding: 16, gap: 8 },
   muted: { ...T.body, color: C.muted },
-  row: { flexDirection: 'row', gap: 10, backgroundColor: C.white, borderRadius: 12, padding: 12, borderWidth: 1, borderColor: C.line },
+  row: { flexDirection: 'row', gap: 10, backgroundColor: C.card, borderRadius: 12, padding: 12, borderWidth: 1, borderColor: C.line },
   unread: { backgroundColor: C.meSofter, borderColor: C.paleMoon },
   dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: C.midNavy, marginTop: 6 },
   msg: { ...T.body, color: C.ink },
   when: { ...T.meta, color: C.muted, marginTop: 3 },
-});
+}));

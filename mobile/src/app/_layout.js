@@ -5,9 +5,12 @@ import { StatusBar } from 'expo-status-bar';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { supabase } from '@/lib/supabase';
 import { StoreProvider } from '@/lib/store';
-import { C } from '@/lib/theme';
+import { applyThemePref, C, ThemeProvider, useAppTheme } from '@/lib/theme';
+
+applyThemePref(); // before the first render, so a dark app doesn't flash light
 
 export default function RootLayout() {
+  const theme = useAppTheme();
   const [session, setSession] = useState(undefined); // undefined = still loading
 
   useEffect(() => {
@@ -18,7 +21,7 @@ export default function RootLayout() {
 
   if (session === undefined) return null; // keep the splash until we know
 
-  const detail = { headerShown: true, headerTintColor: C.midNavy, headerBackButtonDisplayMode: 'minimal',
+  const detail = { headerShown: true, headerTintColor: C.accentInk, headerBackButtonDisplayMode: 'minimal',
     headerStyle: { backgroundColor: C.paper }, headerShadowVisible: false };
   // Sheets draw their own Cancel / title / submit row (components/sheet.js).
   // iPad gets a form-sized sheet; a full page sheet leaves forms adrift in it.
@@ -27,9 +30,10 @@ export default function RootLayout() {
 
   // The gesture root lets list rows swipe to delete (components/SwipeRow.js)
   return (
+    <ThemeProvider value={theme}>
     <GestureHandlerRootView style={{ flex: 1 }}>
     <StoreProvider session={session}>
-      <StatusBar style="dark" />
+      <StatusBar style={theme === 'dark' ? 'light' : 'dark'} />
       {/* Stack screens get a header by default; set a title from inside a screen
           with <Stack.Screen options={{ title }} />. Sheets are registered here
           because presentation has to be known before the screen mounts. */}
@@ -59,5 +63,6 @@ export default function RootLayout() {
       </Stack>
     </StoreProvider>
     </GestureHandlerRootView>
+    </ThemeProvider>
   );
 }

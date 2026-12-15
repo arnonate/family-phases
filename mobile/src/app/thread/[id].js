@@ -1,12 +1,13 @@
-import { Pressable, StyleSheet, Text } from 'react-native';
+import { Pressable, Text } from 'react-native';
 import { Stack, router, useLocalSearchParams } from 'expo-router';
 import { Trash2 } from 'lucide-react-native';
 import { useStore } from '@/lib/store';
 import { PostThread, removePost } from '@/components/thread';
-import { C, T } from '@/lib/theme';
+import { C, T, themed, useTheme } from '@/lib/theme';
 import { arrName } from '@shared/arrangements';
 
 export default function ThreadScreen() {
+  useTheme();
   const { id } = useLocalSearchParams();
   const { arrangements, me, refresh } = useStore();
   const arr = arrangements.find(a => (a.posts || []).some(p => p.id === id));
@@ -21,7 +22,7 @@ export default function ThreadScreen() {
         headerRight: p.author === me.id ? () => (
           <Pressable onPress={() => removePost(p, refresh, () => router.back())} hitSlop={10}
             accessibilityLabel="Delete conversation">
-            <Trash2 size={19} color={C.midNavy} />
+            <Trash2 size={19} color={C.accentInk} />
           </Pressable>
         ) : undefined,
       }} />
@@ -30,6 +31,6 @@ export default function ThreadScreen() {
   );
 }
 
-const s = StyleSheet.create({
+const s = themed(() => ({
   muted: { ...T.body, color: C.muted, padding: 16 },
-});
+}));

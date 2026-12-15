@@ -1,19 +1,20 @@
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text } from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, Text } from 'react-native';
 import { Stack, useLocalSearchParams } from 'expo-router';
 import { useStore } from '@/lib/store';
 import { EndSpacer } from '@/components/EndSpacer';
 import {
-  CalendarFeeds, Children, DeleteAccount, General, IdentityCard, MyProfile, NewArrangement, NotificationSettings, People,
+  AppearanceSettings, CalendarFeeds, Children, DeleteAccount, General, IdentityCard, MyProfile, NewArrangement, NotificationSettings, People,
   PhoneNotifications, Schedule,
 } from '@/components/settingsSections';
 import { Holidays, HolidayEditor } from '@/components/holidays';
-import { C, readable, T } from '@/lib/theme';
+import { C, readable, T, themed, useTheme } from '@/lib/theme';
 import { mySide } from '@shared/arrangements';
 import { HOLIDAYS, holidayName } from '@shared/holidays';
 
 // One Settings screen, opened from the list in ./index.js. Sections about an
 // arrangement take its id as ?arr=.
 export default function SettingsSection() {
+  useTheme();
   const { section, arr: arrId, holiday, key } = useLocalSearchParams();
   const store = useStore();
   const { arrangements, households, me } = store;
@@ -26,6 +27,7 @@ export default function SettingsSection() {
   // A missing body means this person can't see that section
   const sections = {
     profile: { title: 'Profile', body: <MyProfile store={store} /> },
+    appearance: { title: 'Appearance', body: <AppearanceSettings /> },
     notifications: { title: 'Notifications', body: <><NotificationSettings store={store} /><PhoneNotifications /></> },
     feeds: { title: 'Calendar feeds', body: <CalendarFeeds store={store} /> },
     delete: { title: 'Delete account', body: <DeleteAccount /> },
@@ -58,7 +60,7 @@ export default function SettingsSection() {
   );
 }
 
-const s = StyleSheet.create({
+const s = themed(() => ({
   content: { padding: 16, gap: 22, paddingBottom: 48 },
   muted: { ...T.body, color: C.muted },
-});
+}));

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Animated, StyleSheet, Text, View } from 'react-native';
 import Moon from '@/components/Moon';
-import { C, T } from '@/lib/theme';
+import { C, T, themed } from '@/lib/theme';
 
 // Full-screen placeholder while the family's data loads: a moon cycling
 // through its phases. It fades in after a beat so a fast load shows
@@ -40,8 +40,8 @@ export function FadeCover() {
   return <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: C.paper, opacity }]} />;
 }
 
-const s = StyleSheet.create({
+const s = themed(() => ({
   screen: { flex: 1, backgroundColor: C.paper, alignItems: 'center', justifyContent: 'center' },
   inner: { alignItems: 'center', gap: 14 },
   text: { ...T.body, color: C.muted },
-});
+}));

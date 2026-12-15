@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Alert, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
+import { Alert, ScrollView, Switch, Text, View } from 'react-native';
 import * as Print from 'expo-print';
 import * as Sharing from 'expo-sharing';
 import { File, Paths } from 'expo-file-system';
@@ -8,7 +8,7 @@ import { Button } from '@/components/ui';
 import { Group, f, optionRows } from '@/components/settings';
 import { EndSpacer } from '@/components/EndSpacer';
 import { SECTIONS, periodRange, recordsHtml, recordsTitle } from '@/lib/records';
-import { C, readable } from '@/lib/theme';
+import { C, readable, themed, useTheme } from '@/lib/theme';
 import { arrName, mySide } from '@shared/arrangements';
 
 const PERIODS = [['3m', 'Last 3 months'], ['12m', 'Last 12 months'], ['year', 'This year so far'], ['all', 'Everything']];
@@ -16,6 +16,7 @@ const PERIODS = [['3m', 'Last 3 months'], ['12m', 'Last 12 months'], ['year', 'T
 // Settings → Export records: a dated PDF of one arrangement, built on the
 // phone (lib/records.js) and handed to the share sheet to save, print or send.
 export default function ExportRecords() {
+  useTheme();
   const { arrangements, me } = useStore();
   const mine = arrangements.filter(a => mySide(a, me?.id) || (a.arrangement_viewers || []).some(v => v.user_id === me?.id));
   const [arrId, setArrId] = useState(mine[0]?.id);
@@ -70,6 +71,6 @@ export default function ExportRecords() {
   );
 }
 
-const s = StyleSheet.create({
+const s = themed(() => ({
   content: { padding: 16, gap: 22, paddingBottom: 48 },
-});
+}));

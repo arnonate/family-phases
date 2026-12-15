@@ -1,16 +1,17 @@
 import { useState } from 'react';
-import { Alert, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Alert, Text, TextInput, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useStore } from '@/lib/store';
 import { supabase } from '@/lib/supabase';
 import { emailMessage } from '@/lib/api';
 import { ArrChips } from '@/components/ui';
 import { Sheet } from '@/components/sheet';
-import { C, card, T } from '@/lib/theme';
+import { C, ui, T, themed, useTheme } from '@/lib/theme';
 import { useWide, openThreadNext } from '@/lib/layout';
 import { mySide } from '@shared/arrangements';
 
 export default function NewPost() {
+  useTheme();
   const params = useLocalSearchParams();
   const { arrangements, me, refresh } = useStore();
   const mine = arrangements.filter(a => mySide(a, me?.id));
@@ -37,7 +38,7 @@ export default function NewPost() {
   return (
     <Sheet title="New conversation" submit={{ title: busy ? 'Posting…' : 'Post', busy, disabled: !title.trim(), onPress: submit }}>
       <ArrChips arrangements={mine} value={arrId} onChange={setArrId} />
-      <View style={[card, { gap: 8 }]}>
+      <View style={[ui.card, { gap: 8 }]}>
         <Text style={s.label}>Title</Text>
         <TextInput style={s.input} value={title} onChangeText={setTitle} placeholder="e.g. Fall break plans"
           placeholderTextColor={C.placeholder} autoFocus />
@@ -49,7 +50,7 @@ export default function NewPost() {
   );
 }
 
-const s = StyleSheet.create({
+const s = themed(() => ({
   label: { ...T.label, color: C.muted },
-  input: { ...T.input, color: C.ink, borderWidth: 1, borderColor: C.line, borderRadius: 10, padding: 12, backgroundColor: C.white },
-});
+  input: { ...T.input, color: C.ink, borderWidth: 1, borderColor: C.line, borderRadius: 10, padding: 12, backgroundColor: C.card },
+}));

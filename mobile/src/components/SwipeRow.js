@@ -1,8 +1,8 @@
 import { useRef } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import Swipeable from 'react-native-gesture-handler/ReanimatedSwipeable';
 import Animated, { useAnimatedStyle } from 'react-native-reanimated';
-import { C, T } from '@/lib/theme';
+import { C, T, themed } from '@/lib/theme';
 
 // Rows delete the way Mail and Reminders do: swipe left for a Delete button,
 // or press and hold. No trash can sits on the row. `onDelete` should confirm
@@ -53,9 +53,9 @@ export function holdToDelete(onDelete, label = 'Delete', actions = []) {
   };
 }
 
-const s = StyleSheet.create({
+const s = themed(() => ({
   front: { backgroundColor: C.card },
   actionWrap: { paddingLeft: 8 },
   action: { flex: 1, backgroundColor: C.red, justifyContent: 'center', paddingHorizontal: 20, borderRadius: 10 },
   actionText: { ...T.button, color: C.white },
-});
+}));

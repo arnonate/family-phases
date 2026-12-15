@@ -11,7 +11,7 @@ import { ArrChips, Button } from '@/components/ui';
 import { Toggle, f } from '@/components/activities';
 import { CATS, MAX_BYTES, baseName, fmtSize } from '@/components/files';
 import { Sheet } from '@/components/sheet';
-import { C, card } from '@/lib/theme';
+import { C, ui, useTheme } from '@/lib/theme';
 import { mySide } from '@shared/arrangements';
 
 const MIME_BY_EXT = {
@@ -54,6 +54,7 @@ async function readForUpload(file) {
 }
 
 export default function Upload() {
+  useTheme();
   const params = useLocalSearchParams();
   const { arrangements, me, refresh } = useStore();
   const uploadable = arrangements.filter(a => mySide(a, me?.id));
@@ -126,7 +127,7 @@ export default function Upload() {
   return (
     <Sheet title="Upload files" submit={{ title: busy ? 'Uploading…' : 'Upload', busy, disabled: !picked.length, onPress: submit }}>
       <ArrChips arrangements={uploadable} value={arr.id} onChange={id => { setArrId(id); setChildId(''); }} />
-      <View style={[card, { gap: 8 }]}>
+      <View style={[ui.card, { gap: 8 }]}>
         <Text style={f.label}>File</Text>
         <View style={f.row}>
           <Button small tone="subtle" title="Photos" onPress={pickPhotos} />

@@ -13,7 +13,7 @@ import {
   Field, FieldRow, Group, HeaderSave, IDENTITIES, Input, KIDCOLORS, RowInput, Section,
   StructureHelp, TextRow, f, optionRows, sendInviteEmail,
 } from '@/components/settings';
-import { C, KID_COLORS, T, sideFill } from '@/lib/theme';
+import { C, KID_COLORS, T, THEMES, setThemePref, sideFill, themed, useThemePref } from '@/lib/theme';
 import { SwipeRow } from '@/components/SwipeRow';
 
 const fail = (what, error) => Alert.alert(what, error.message);
@@ -610,7 +610,16 @@ export function NewArrangement({ myHouse, store }) {
 
 const COLOR_NAMES = Object.fromEntries(KID_COLORS);
 
-const s = StyleSheet.create({
+// Light, dark, or whatever the phone is set to. Takes effect right away.
+export function AppearanceSettings() {
+  return (
+    <Group footer="System follows this device's light or dark setting. Other devices keep their own.">
+      {optionRows(THEMES, useThemePref(), setThemePref)}
+    </Group>
+  );
+}
+
+const s = themed(() => ({
   nRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   nLine: { paddingVertical: 8, borderTopWidth: 1, borderTopColor: C.line },
   nHead: { ...T.eyebrow, color: C.muted, width: 60, textAlign: 'center' },
@@ -633,4 +642,4 @@ const s = StyleSheet.create({
   day: { flex: 1, aspectRatio: 1, maxHeight: 64, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
   dayName: { ...T.tiny, color: C.muted },
   dayNum: { ...T.label, color: C.ink },
-});
+}));

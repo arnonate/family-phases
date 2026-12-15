@@ -1,4 +1,4 @@
-import { Alert, Linking, Platform, ScrollView, StyleSheet } from 'react-native';
+import { Alert, Linking, Platform, ScrollView } from 'react-native';
 import Constants from 'expo-constants';
 import * as WebBrowser from 'expo-web-browser';
 import { router } from 'expo-router';
@@ -7,7 +7,7 @@ import { signOut } from '@/lib/push';
 import { Button } from '@/components/ui';
 import { Group, LinkRow } from '@/components/settings';
 import { EndSpacer } from '@/components/EndSpacer';
-import { readable } from '@/lib/theme';
+import { readable, THEMES, themed, useTheme, useThemePref } from '@/lib/theme';
 import { PATTERN_LABELS } from '@shared/custody';
 import { arrName, identityLabel, identityOf, mySide } from '@shared/arrangements';
 import { APP_URL } from '@/lib/api';
@@ -32,6 +32,8 @@ async function contactSupport() {
 // things first, then one group per arrangement, then calendar feeds. Each row
 // opens app/settings/[section].js.
 export default function SettingsScreen() {
+  useTheme();
+  const pref = useThemePref();
   const { arrangements, households, me } = useStore();
   if (!me) return null;
 
@@ -45,6 +47,7 @@ export default function SettingsScreen() {
       <Group>
         <LinkRow title="Profile" detail={me.name} onPress={() => open('profile')} />
         <LinkRow title="Notifications" onPress={() => open('notifications')} />
+        <LinkRow title="Appearance" detail={THEMES.find(([v]) => v === pref)[1]} onPress={() => open('appearance')} />
       </Group>
 
       {arrangements.map(a => {
@@ -86,6 +89,6 @@ export default function SettingsScreen() {
   );
 }
 
-const s = StyleSheet.create({
+const s = themed(() => ({
   content: { padding: 16, gap: 22, paddingBottom: 48 },
-});
+}));

@@ -2,7 +2,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import { CalendarClock, ChevronRight, FolderOpen, ListChecks, Settings } from 'lucide-react-native';
-import { C, card, readable, T } from '@/lib/theme';
+import { C, ui, readable, T, themed, useTheme } from '@/lib/theme';
 
 // Sections that don't get their own tab
 const ITEMS = [
@@ -13,15 +13,16 @@ const ITEMS = [
 ];
 
 export default function More() {
+  useTheme();
   return (
     <SafeAreaView style={s.screen} edges={['top']}>
       <ScrollView contentInsetAdjustmentBehavior="automatic" contentContainerStyle={[s.content, readable]}>
         <Text style={s.h1}>More</Text>
-        <View style={[card, s.list]}>
+        <View style={[ui.card, s.list]}>
           {ITEMS.map(([href, label, Icon], i) => (
             <Pressable key={href} onPress={() => router.push(href)} accessibilityRole="button"
               style={({ pressed }) => [s.row, i > 0 && s.divider, pressed && { backgroundColor: C.meSofter }]}>
-              <Icon size={20} color={C.midNavy} />
+              <Icon size={20} color={C.accentInk} />
               <Text style={s.label}>{label}</Text>
               <ChevronRight size={18} color={C.muted} />
             </Pressable>
@@ -32,7 +33,7 @@ export default function More() {
   );
 }
 
-const s = StyleSheet.create({
+const s = themed(() => ({
   screen: { flex: 1, backgroundColor: C.paper },
   content: { padding: 16, gap: 14 },
   h1: { ...T.h1, color: C.ink, marginTop: 4 },
@@ -40,4 +41,4 @@ const s = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 15 },
   divider: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: C.line },
   label: { ...T.title, color: C.ink, flex: 1 },
-});
+}));

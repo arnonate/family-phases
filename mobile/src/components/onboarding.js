@@ -4,7 +4,7 @@ import { router } from 'expo-router';
 import { ChevronRight, X } from 'lucide-react-native';
 import { supabase } from '@/lib/supabase';
 import { Choice, IDENTITIES } from '@/components/settings';
-import { C, T, sideFill } from '@/lib/theme';
+import { C, T, sideFill, themed } from '@/lib/theme';
 import { addDays, baseCustody, fmt, listNames, pd, todayStr } from '@shared/custody';
 import { arrName, bothSidesJoined, identityOf, mySide, sideName } from '@shared/arrangements';
 
@@ -89,7 +89,7 @@ export function GettingStarted({ arrangements, me, invites, dismissed, dismiss }
         <Pressable key={st.key} onPress={st.onPress} accessibilityRole="button"
           style={({ pressed }) => [s.step, pressed && { opacity: 0.6 }]}>
           <Text style={s.stepText}>{st.label}</Text>
-          <ChevronRight size={16} color={C.midNavy} />
+          <ChevronRight size={16} color={C.accentInk} />
         </Pressable>
       ))}
     </View>
@@ -133,7 +133,7 @@ export function JoinWelcome({ arrangements, me, dismissed, dismiss, refresh }) {
   );
 }
 
-const s = StyleSheet.create({
+const s = themed(() => ({
   preview: { gap: 6 },
   week: { flexDirection: 'row', gap: 4 },
   day: { flex: 1, alignItems: 'center', paddingVertical: 6, borderRadius: 8, borderWidth: 1.5, borderColor: 'transparent' },
@@ -151,7 +151,7 @@ const s = StyleSheet.create({
   ask: { ...T.label, color: C.muted, marginTop: 4 },
   step: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 8,
     borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: C.paleMoon },
-  stepText: { ...T.body, fontWeight: '600', color: C.midNavy, flexShrink: 1 },
+  stepText: { ...T.body, fontWeight: '600', color: C.accentInk, flexShrink: 1 },
   later: { alignSelf: 'flex-start', paddingVertical: 4 },
   laterText: { ...T.control, color: C.slateBlue },
-});
+}));

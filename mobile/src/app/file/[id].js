@@ -1,15 +1,16 @@
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Image, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Image, Text, View } from 'react-native';
 import { Stack, useLocalSearchParams } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
 import { useStore } from '@/lib/store';
 import { supabase } from '@/lib/supabase';
 import { Button } from '@/components/ui';
-import { C, T } from '@/lib/theme';
+import { C, T, themed, useTheme } from '@/lib/theme';
 
 // Image preview, like the web Files modal: the picture, plus "Full size",
 // which opens it in the in-app browser to zoom.
 export default function FilePreview() {
+  useTheme();
   const { id } = useLocalSearchParams();
   const { arrangements } = useStore();
   const f = arrangements.flatMap(a => a.files || []).find(x => x.id === id);
@@ -29,17 +30,17 @@ export default function FilePreview() {
       <View style={s.frame}>
         {url ? <Image source={{ uri: url }} style={s.image} resizeMode="contain" accessibilityLabel={f.name} />
           : error ? <Text style={s.muted}>Couldn&apos;t load the image: {error}</Text>
-          : <ActivityIndicator color={C.midNavy} />}
+          : <ActivityIndicator color={C.accentInk} />}
       </View>
       {url && <Button tone="subtle" title="Full size" onPress={() => WebBrowser.openBrowserAsync(url)} style={s.btn} />}
     </View>
   );
 }
 
-const s = StyleSheet.create({
+const s = themed(() => ({
   screen: { flex: 1, backgroundColor: C.paper, padding: 16, gap: 14 },
   frame: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   image: { width: '100%', height: '100%' },
   muted: { ...T.body, color: C.muted, padding: 16 },
   btn: { marginBottom: 16 },
-});
+}));

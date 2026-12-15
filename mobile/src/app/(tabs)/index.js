@@ -8,7 +8,7 @@ import { DayRow } from '@/components/days';
 import { GettingStarted, JoinWelcome } from '@/components/onboarding';
 import { owesLine } from '@/components/expenses';
 import { supabase } from '@/lib/supabase';
-import { C, card, page, T } from '@/lib/theme';
+import { C, ui, page, T, themed, useTheme } from '@/lib/theme';
 import { useWide, openThreadNext } from '@/lib/layout';
 import {
   todayStr, addDays, fmt, money, balance, custodyFor, nextTransfer,
@@ -16,6 +16,7 @@ import {
 import { arrName, mySide } from '@shared/arrangements';
 
 export default function Today() {
+  useTheme();
   const { loading, error, me, arrangements, notifications, refresh, invites, dismissed, dismiss } = useStore();
   const unread = notifications.filter(n => !n.read).length;
   const tod = todayStr();
@@ -26,7 +27,7 @@ export default function Today() {
   else if (error) body = <Text style={s.error}>Couldn&apos;t load your family: {error}</Text>;
   else if (!arrangements.length) {
     body = (
-      <View style={card}>
+      <View style={ui.card}>
         <Text style={s.h2}>No arrangements yet</Text>
         <Text style={s.muted}>Add one in Settings, under More. It will show up here once it exists.</Text>
       </View>
@@ -45,7 +46,7 @@ export default function Today() {
           <Text style={s.h1}>Hello{first ? `, ${first}` : ''} 👋</Text>
           <Pressable onPress={() => router.push('/notifications')} hitSlop={10} style={s.bell}
             accessibilityRole="button" accessibilityLabel={unread ? `Notifications, ${unread} unread` : 'Notifications'}>
-            <Bell size={22} color={C.midNavy} />
+            <Bell size={22} color={C.accentInk} />
             {unread > 0 && <View style={s.badge}><Text style={s.badgeText}>{unread > 9 ? '9+' : unread}</Text></View>}
           </Pressable>
         </View>
@@ -104,7 +105,7 @@ function ParentToday({ arrangements, me, tod, refresh, onboarding }) {
   // the schedule on the left, what needs reading or doing on the right.
   // (Cards hidden by a condition come out as false, which renders nothing.)
   const tonight = totalKids > 0 && (
-    <View style={[card, s.row, { gap: 16 }]}>
+    <View style={[ui.card, s.row, { gap: 16 }]}>
       <Moon size={52} frac={home.length / totalKids} />
       <View style={{ flex: 1 }}>
         <Text style={s.phase}>Tonight: {phaseLabel(home.length, totalKids)}</Text>
@@ -135,7 +136,7 @@ function ParentToday({ arrangements, me, tod, refresh, onboarding }) {
               : `A schedule change (${fmt(n.item.start_date)})`}
             {many ? ` in ${arrName(n.a)}` : ''}
           </Text>
-          <ChevronRight size={16} color={C.midNavy} />
+          <ChevronRight size={16} color={C.accentInk} />
         </Pressable>
       ))}
     </View>
@@ -145,7 +146,7 @@ function ParentToday({ arrangements, me, tod, refresh, onboarding }) {
     const bal = balance(a, a.expenses, a.settlements);
     const settled = Math.abs(bal) < 0.005;
     return (
-      <View key={a.id} style={card}>
+      <View key={a.id} style={ui.card}>
         <Text style={s.h2}>Next switch{many ? ` · ${arrName(a)}` : ''}</Text>
         <Text style={s.stat}>{nt ? (nt === tod ? 'Today' : fmt(nt)) : '—'}</Text>
         <Text style={s.muted}>{nt ? (a.transfer_time || '') : 'No switch in the next 60 days'}</Text>
@@ -158,7 +159,7 @@ function ParentToday({ arrangements, me, tod, refresh, onboarding }) {
       </View>
     );
   });
-  const week = <View style={card}>
+  const week = <View style={ui.card}>
     <Text style={s.h2}>Week at a glance</Text>
     {[...Array(7)].map((_, i) => {
       const d = addDays(tod, i);
@@ -169,7 +170,7 @@ function ParentToday({ arrangements, me, tod, refresh, onboarding }) {
   const openPost = id => {
     if (wide) { openThreadNext(id); router.navigate('/messages'); } else router.push(`/thread/${id}`);
   };
-  const messages = <View style={card}>
+  const messages = <View style={ui.card}>
     <CardHead title="Messages" href="/messages" label="See all" />
     {!recentPosts.length && <Text style={s.muted}>No conversations yet.</Text>}
     {recentPosts.map((p, i) => (
@@ -183,7 +184,7 @@ function ParentToday({ arrangements, me, tod, refresh, onboarding }) {
       </LinkRow>
     ))}
   </View>;
-  const todos = <View style={card}>
+  const todos = <View style={ui.card}>
     <CardHead title="Open to-dos" href="/todos" label="See all" />
     {!openTodos.length && <Text style={s.muted}>All clear, no open to-dos.</Text>}
     {openTodos.map((t, i) => {
@@ -219,7 +220,7 @@ function ParentToday({ arrangements, me, tod, refresh, onboarding }) {
   return <>{start}{tonight}{welcome}{waiting}{switches}{week}{messages}{todos}</>;
 }
 
-const s = StyleSheet.create({
+const s = themed(() => ({
   cols: { flexDirection: 'row', gap: 14, alignItems: 'flex-start' },
   colMain: { flex: 3, gap: 14 },
   colSide: { flex: 2, gap: 14 },
@@ -251,4 +252,4 @@ const s = StyleSheet.create({
   bannerText: { ...T.body, color: C.ink },
   balance: { flexDirection: 'row', justifyContent: 'space-between', gap: 8, marginTop: 10, paddingTop: 10,
     borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: C.line },
-});
+}));

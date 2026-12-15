@@ -1,17 +1,18 @@
 import { useEffect, useState } from 'react';
-import { Image, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Image, Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { FileText } from 'lucide-react-native';
 import { useStore } from '@/lib/store';
 import { supabase } from '@/lib/supabase';
 import { ArrChips, Button, confirm } from '@/components/ui';
 import { CATS, isImage, fmtSize, fileWhen, openFile, deleteFile } from '@/components/files';
-import { C, card, readable, T } from '@/lib/theme';
+import { C, ui, readable, T, themed, useTheme } from '@/lib/theme';
 import { mySide, kidName, arrName } from '@shared/arrangements';
 import { EndSpacer } from '@/components/EndSpacer';
 import { SwipeRow, holdToDelete } from '@/components/SwipeRow';
 
 export default function Files() {
+  useTheme();
   const { loading, arrangements, me, refresh } = useStore();
   const [sel, setSel] = useState(null);
   const [urls, setUrls] = useState({});   // path -> signed URL, for thumbnails
@@ -50,7 +51,7 @@ export default function Files() {
     <ScrollView contentContainerStyle={[s.content, readable]}
       refreshControl={<RefreshControl refreshing={loading} onRefresh={refresh} />}>
       <ArrChips arrangements={arrangements} value={selected} onChange={setSel} withAll />
-      <View style={[card, { gap: 4 }]}>
+      <View style={[ui.card, { gap: 4 }]}>
         <View style={s.head}>
           <Text style={s.h2}>{arrangements.length < 2 ? 'Files' : active ? `${arrName(active)}'s files` : 'All files'}</Text>
           {uploadable.length > 0 && (
@@ -100,7 +101,7 @@ export default function Files() {
   );
 }
 
-const s = StyleSheet.create({
+const s = themed(() => ({
   content: { padding: 16, gap: 14, paddingBottom: 40 },
   empty: { ...T.body, color: C.muted, padding: 16 },
   head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
@@ -113,4 +114,4 @@ const s = StyleSheet.create({
   thumbIcon: { alignItems: 'center', justifyContent: 'center' },
   title: { ...T.title, color: C.ink },
   meta: { ...T.meta, color: C.muted },
-});
+}));
