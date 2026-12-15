@@ -1,4 +1,6 @@
-import { ScrollView, StyleSheet } from 'react-native';
+import { Alert, Linking, Platform, ScrollView, StyleSheet } from 'react-native';
+import Constants from 'expo-constants';
+import * as WebBrowser from 'expo-web-browser';
 import { router } from 'expo-router';
 import { useStore } from '@/lib/store';
 import { signOut } from '@/lib/push';
@@ -8,6 +10,18 @@ import { EndSpacer } from '@/components/EndSpacer';
 import { readable } from '@/lib/theme';
 import { PATTERN_LABELS } from '@shared/custody';
 import { arrName, identityLabel, identityOf, mySide } from '@shared/arrangements';
+import { APP_URL } from '@/lib/api';
+import { EMAIL_FROM_ADDRESS } from '@shared/notify';
+
+const page = path => WebBrowser.openBrowserAsync(`${APP_URL}${path}`).catch(() => {});
+
+// Opens a mail draft with the app version and phone in it, so a report says
+// which build it's about. Falls back to showing the address.
+async function contactSupport() {
+  const body = `\n\n\nFamily Phases ${Constants.expoConfig?.version ?? ''} · ${Platform.OS} ${Platform.Version}`;
+  const url = `mailto:${EMAIL_FROM_ADDRESS}?subject=${encodeURIComponent('Family Phases help')}&body=${encodeURIComponent(body)}`;
+  try { await Linking.openURL(url); } catch { Alert.alert('Email us', EMAIL_FROM_ADDRESS); }
+}
 
 // Settings as a grouped list of short screens, as in iOS Settings: your own
 // things first, then one group per arrangement, then calendar feeds. Each row
@@ -49,6 +63,13 @@ export default function SettingsScreen() {
           {canAdd && <LinkRow title="Add another arrangement" onPress={() => open('new')} />}
         </Group>
       )}
+
+      <Group title="Help">
+        <LinkRow title="Help and questions" onPress={() => page('/support')} />
+        <LinkRow title="Contact support" onPress={contactSupport} />
+        <LinkRow title="Privacy policy" onPress={() => page('/privacy')} />
+        <LinkRow title="Terms of use" onPress={() => page('/terms')} />
+      </Group>
 
       <Button title="Sign out" tone="red" onPress={signOut} />
       <Group>
