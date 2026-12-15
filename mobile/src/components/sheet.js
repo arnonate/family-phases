@@ -1,8 +1,8 @@
-import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Platform, Pressable, ScrollView, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button } from '@/components/ui';
-import { C, readable, T } from '@/lib/theme';
+import { C, readable, T, themed } from '@/lib/theme';
 import { EndSpacer } from '@/components/EndSpacer';
 
 // A form sheet: Cancel, the title and the submit button in a row lined up
@@ -41,7 +41,7 @@ export function Sheet({ title, submit, children }) {
   );
 }
 
-const s = StyleSheet.create({
+const s = themed(() => ({
   sheet: { flex: 1, backgroundColor: C.paper },
   pin: { backgroundColor: C.paper },
   head: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingTop: 20, paddingBottom: 12 },
@@ -50,4 +50,4 @@ const s = StyleSheet.create({
   cancel: { ...T.body, color: C.slateBlue },
   title: { ...T.h2, color: C.ink },
   body: { paddingHorizontal: 16, paddingTop: 4, gap: 14, paddingBottom: 40 },
-});
+}));

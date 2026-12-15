@@ -8,7 +8,7 @@ import { supabase } from '@/lib/supabase';
 import { ArrChips, Button, Pill, confirm } from '@/components/ui';
 import { DayRow } from '@/components/days';
 import Moon, { phaseLabel, phaseOn } from '@/components/Moon';
-import { C, card, page, sideTone, T } from '@/lib/theme';
+import { C, ui, page, sideTone, T, themed, useTheme } from '@/lib/theme';
 import { useWide } from '@/lib/layout';
 import { ds, todayStr, addDays, fmt, daySummary, isTransfer } from '@shared/custody';
 import { sideName, mySide, kidName, arrName } from '@shared/arrangements';
@@ -23,6 +23,7 @@ function savedView() {
 }
 
 export default function CalendarScreen() {
+  useTheme();
   const store = useStore();
   const { arrangements, me, loading, refresh } = store;
   const [sel, setSel] = useState('all');
@@ -117,7 +118,7 @@ export default function CalendarScreen() {
         </View>
 
         {pending.length > 0 && (
-          <View style={[card, s.banner]}>
+          <View style={[ui.card, s.banner]}>
             {pending.map(d => {
               const myS = mySide(d.arr, me.id);
               const propS = mySide(d.arr, d.proposed_by);
@@ -150,7 +151,7 @@ export default function CalendarScreen() {
           </View>
         )}
 
-        <View style={card}>
+        <View style={ui.card}>
           <View style={s.monthHead}>
             <Text style={s.month}>{first.toLocaleDateString(undefined, { month: 'long', year: 'numeric' })}</Text>
             <View style={s.row}>
@@ -241,7 +242,7 @@ export default function CalendarScreen() {
           )}
         </View>
 
-        <View style={card}>
+        <View style={ui.card}>
           <View style={s.monthHead}>
             <Text style={s.h2}>Schedule changes</Text>
             {decided.length > recent.length && (
@@ -290,7 +291,7 @@ function ToggleBtn({ on, label, onPress, Icon }) {
   return (
     <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label}
       accessibilityState={{ selected: on }} hitSlop={4} style={[s.toggleBtn, on && s.toggleOn]}>
-      <Icon size={16} color={on ? C.midNavy : C.muted} />
+      <Icon size={16} color={on ? C.accentInk : C.muted} />
     </Pressable>
   );
 }
@@ -364,7 +365,7 @@ function Legend({ who, from, label }) {
 const LANE_BOTTOM = 16;
 const MOON = 26;
 
-const s = StyleSheet.create({
+const s = themed(() => ({
   screen: { flex: 1, backgroundColor: C.paper },
   content: { padding: 16, gap: 14, paddingBottom: 32 },
   titleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 4 },
@@ -418,9 +419,9 @@ const s = StyleSheet.create({
   dotInline: { position: 'relative', top: 0, right: 0 },
   toggle: { flexDirection: 'row', backgroundColor: C.line, borderRadius: 8, padding: 2 },
   toggleBtn: { paddingHorizontal: 9, paddingVertical: 5, borderRadius: 6 },
-  toggleOn: { backgroundColor: C.white },
+  toggleOn: { backgroundColor: C.card },
   legend: { flexDirection: 'row', flexWrap: 'wrap', gap: 12, marginTop: 12 },
   swatch: { width: 20 },
   devRow: { paddingVertical: 10, gap: 5 },
   rule: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: C.line },
-});
+}));

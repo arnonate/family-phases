@@ -3,7 +3,7 @@ import { Stack } from 'expo-router';
 import { Check, ChevronRight, Info } from 'lucide-react-native';
 import { supabase } from '@/lib/supabase';
 import { APP_URL } from '@/lib/api';
-import { C, card, KID_COLORS, T } from '@/lib/theme';
+import { C, ui, KID_COLORS, T, themed } from '@/lib/theme';
 
 // Form building blocks for Settings and Setup, mirroring the web's
 // .card / .field / UnitInput / <select> patterns.
@@ -17,7 +17,7 @@ export const KIDCOLORS = KID_COLORS.map(([c]) => c);
 
 export function Section({ title, right, children }) {
   return (
-    <View style={card}>
+    <View style={ui.card}>
       {(title || right) && (
         <View style={f.sectionHead}>
           <Text style={f.h2}>{title}</Text>
@@ -112,7 +112,7 @@ export function optionRows(options, value, onChange) {
     <Pressable key={v} onPress={() => onChange(v)} accessibilityRole="radio" accessibilityLabel={l}
       accessibilityState={{ selected: value === v }} style={({ pressed }) => [f.listRow, pressed && f.pressed]}>
       <Text style={[f.rowTitle, { flex: 1 }]}>{l}</Text>
-      {value === v && <Check size={18} color={C.midNavy} strokeWidth={2.5} />}
+      {value === v && <Check size={18} color={C.accentInk} strokeWidth={2.5} />}
     </Pressable>
   ));
 }
@@ -189,7 +189,7 @@ export async function sendInviteEmail(email, role) {
   }
 }
 
-export const f = StyleSheet.create({
+export const f = themed(() => ({
   sectionHead: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 12 },
   h2: { ...T.h2, color: C.ink, flexShrink: 1 },
   label: { ...T.label, color: C.muted },
@@ -197,12 +197,12 @@ export const f = StyleSheet.create({
   muted: { ...T.body, color: C.muted },
   body: { ...T.body, color: C.ink },
   bold: { fontWeight: '700', color: C.ink },
-  input: { ...T.input, color: C.ink, borderWidth: 1, borderColor: C.line, borderRadius: 10, backgroundColor: C.white, paddingHorizontal: 12, paddingVertical: 11 },
-  unitWrap: { flexDirection: 'row', alignItems: 'center', borderWidth: 1, borderColor: C.line, borderRadius: 10, backgroundColor: C.white },
+  input: { ...T.input, color: C.ink, borderWidth: 1, borderColor: C.line, borderRadius: 10, backgroundColor: C.card, paddingHorizontal: 12, paddingVertical: 11 },
+  unitWrap: { flexDirection: 'row', alignItems: 'center', borderWidth: 1, borderColor: C.line, borderRadius: 10, backgroundColor: C.card },
   unitInput: { ...T.input, color: C.ink, flex: 1, paddingHorizontal: 12, paddingVertical: 11 },
   unit: { ...T.label, color: C.muted, paddingHorizontal: 12 },
   choices: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  choice: { borderWidth: 1, borderColor: C.line, borderRadius: 999, paddingHorizontal: 14, paddingVertical: 8, backgroundColor: C.white },
+  choice: { borderWidth: 1, borderColor: C.line, borderRadius: 999, paddingHorizontal: 14, paddingVertical: 8, backgroundColor: C.card },
   choiceOn: { backgroundColor: C.midNavy, borderColor: C.midNavy },
   choiceText: { ...T.control, color: C.ink },
   choiceTextOn: { color: C.white },
@@ -223,5 +223,5 @@ export const f = StyleSheet.create({
   rowInput: { ...T.input, color: C.ink, minWidth: 64, paddingVertical: 4 },
   rowUnit: { ...T.body, color: C.muted },
   textRow: { ...T.input, color: C.ink, minHeight: 48, paddingHorizontal: 16, paddingVertical: 12 },
-  headerSave: { ...T.button, color: C.midNavy, paddingHorizontal: 6 },
-});
+  headerSave: { ...T.button, color: C.accentInk, paddingHorizontal: 6 },
+}));

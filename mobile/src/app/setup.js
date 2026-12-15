@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import { randomUUID } from 'expo-crypto';
@@ -9,7 +9,7 @@ import { signOut } from '@/lib/push';
 import { Button } from '@/components/ui';
 import { Choice, Field, IDENTITIES, Input, KIDCOLORS, Section, f, sendInviteEmail } from '@/components/settings';
 import { SchedulePreview, nextSwitch } from '@/components/onboarding';
-import { C, readable, T } from '@/lib/theme';
+import { C, readable, T, themed, useTheme } from '@/lib/theme';
 import { PATTERN_LABELS, addDays, baseCustody, fmt, listNames, todayStr } from '@shared/custody';
 
 const PATTERNS = ['weeks', '223', '2255', 'eow'].map(k => [k, PATTERN_LABELS[k]]);
@@ -21,6 +21,7 @@ const STEPS = ['Welcome', 'The kids', 'The schedule', 'Invite'];
 // so Back never leaves half an arrangement behind. Expense split and
 // approvals start at 50% and $500; Settings changes them.
 export default function SetupScreen() {
+  useTheme();
   const { me, refresh } = useStore();
   const [step, setStep] = useState(0);
   const [name, setName] = useState(me?.name && me.name !== me.email?.split('@')[0] ? me.name : '');
@@ -203,7 +204,7 @@ export default function SetupScreen() {
   );
 }
 
-const s = StyleSheet.create({
+const s = themed(() => ({
   screen: { flex: 1, backgroundColor: C.paper },
   content: { padding: 16, gap: 14, paddingBottom: 40 },
   h1: { ...T.h1, color: C.ink, marginTop: 8 },
@@ -216,4 +217,4 @@ const s = StyleSheet.create({
   shift: { flexDirection: 'row', gap: 8 },
   link: { alignSelf: 'center', padding: 8 },
   linkText: { ...T.control, color: C.slateBlue },
-});
+}));

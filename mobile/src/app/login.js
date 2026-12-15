@@ -1,14 +1,15 @@
 import { useState } from 'react';
 import {
-  KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, TextInput, View,
+  KeyboardAvoidingView, Platform, Pressable, Text, TextInput, View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { supabase } from '@/lib/supabase';
 import Moon from '@/components/Moon';
-import { C, card, T } from '@/lib/theme';
+import { C, ui, T, themed, useTheme } from '@/lib/theme';
 
 // Same flow as the web login: email a one-time code, then type it in.
 export default function Login() {
+  useTheme();
   const [email, setEmail] = useState('');
   const [sent, setSent] = useState(false);
   const [code, setCode] = useState('');
@@ -58,7 +59,7 @@ export default function Login() {
           </View>
         </View>
 
-        <View style={card}>
+        <View style={ui.card}>
           {sent && review ? (
             <>
               <Text style={s.label}>Password</Text>
@@ -107,7 +108,7 @@ function Button({ title, disabled, onPress }) {
   );
 }
 
-const s = StyleSheet.create({
+const s = themed(() => ({
   screen: { flex: 1, backgroundColor: C.paper },
   inner: { flex: 1, justifyContent: 'center', padding: 20, gap: 24, width: '100%', maxWidth: 480, alignSelf: 'center' },
   brand: { flexDirection: 'row', alignItems: 'center', gap: 12, alignSelf: 'center' },
@@ -116,9 +117,9 @@ const s = StyleSheet.create({
   p: { ...T.body, color: C.ink, marginBottom: 14 },
   b: { fontWeight: '700' },
   label: { ...T.label, color: C.muted, marginBottom: 6 },
-  input: { ...T.input, color: C.ink, borderWidth: 1, borderColor: C.line, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 11, backgroundColor: C.white, marginBottom: 14 },
+  input: { ...T.input, color: C.ink, borderWidth: 1, borderColor: C.line, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 11, backgroundColor: C.card, marginBottom: 14 },
   btn: { backgroundColor: C.midNavy, borderRadius: 10, paddingVertical: 13, alignItems: 'center' },
   btnText: { ...T.button, color: C.white },
   link: { ...T.control, color: C.slateBlue, textAlign: 'center', marginTop: 14 },
   error: { ...T.meta, color: C.red, marginTop: 12 },
-});
+}));

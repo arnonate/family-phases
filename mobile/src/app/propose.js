@@ -1,17 +1,18 @@
 import { useState } from 'react';
-import { Alert, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Alert, Pressable, Text, TextInput, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useStore } from '@/lib/store';
 import { supabase } from '@/lib/supabase';
 import { ArrChips, DateField } from '@/components/ui';
 import { Sheet } from '@/components/sheet';
-import { C, card, T } from '@/lib/theme';
+import { C, ui, T, themed, useTheme } from '@/lib/theme';
 import { todayStr } from '@shared/custody';
 import { sideName, mySide, bothSidesJoined } from '@shared/arrangements';
 
 // Propose a schedule change (a deviation). Same rules as the web form: it
 // waits for the other home's approval once they've joined.
 export default function Propose() {
+  useTheme();
   const params = useLocalSearchParams();
   const { arrangements, me, refresh } = useStore();
   const mine = arrangements.filter(a => mySide(a, me?.id));
@@ -55,7 +56,7 @@ export default function Propose() {
       </Text>
       <ArrChips arrangements={mine} value={arrId} onChange={id => { setArrId(id); setKids([]); }} />
 
-      <View style={[card, { gap: 14 }]}>
+      <View style={[ui.card, { gap: 14 }]}>
         <View style={s.stepRow}>
           <Text style={s.label}>From</Text>
           <DateField value={start} onChange={pickStart} />
@@ -66,7 +67,7 @@ export default function Propose() {
         </View>
       </View>
 
-      <View style={[card, { gap: 10 }]}>
+      <View style={[ui.card, { gap: 10 }]}>
         <Text style={s.label}>Kids are with</Text>
         <View style={s.row}>
           {['h', 'c'].map(side => (
@@ -81,7 +82,7 @@ export default function Propose() {
         </>}
       </View>
 
-      <View style={[card, { gap: 8 }]}>
+      <View style={[ui.card, { gap: 8 }]}>
         <Text style={s.label}>Note</Text>
         <TextInput style={s.input} value={note} onChangeText={setNote} placeholder="e.g. Spring break swap"
           placeholderTextColor={C.placeholder} multiline />
@@ -98,13 +99,13 @@ function Toggle({ on, onPress, label }) {
   );
 }
 
-const s = StyleSheet.create({
+const s = themed(() => ({
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   label: { ...T.label, color: C.muted },
   muted: { ...T.body, color: C.muted },
   stepRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  toggle: { borderWidth: 1, borderColor: C.line, borderRadius: 999, paddingHorizontal: 14, paddingVertical: 8, backgroundColor: C.white },
+  toggle: { borderWidth: 1, borderColor: C.line, borderRadius: 999, paddingHorizontal: 14, paddingVertical: 8, backgroundColor: C.card },
   toggleOn: { backgroundColor: C.midNavy, borderColor: C.midNavy },
   toggleText: { ...T.control, color: C.ink },
-  input: { ...T.input, color: C.ink, borderWidth: 1, borderColor: C.line, borderRadius: 10, padding: 12, minHeight: 70, backgroundColor: C.white },
-});
+  input: { ...T.input, color: C.ink, borderWidth: 1, borderColor: C.line, borderRadius: 10, padding: 12, minHeight: 70, backgroundColor: C.card },
+}));

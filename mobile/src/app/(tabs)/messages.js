@@ -6,7 +6,7 @@ import { ChevronRight, MessageCircle } from 'lucide-react-native';
 import { useStore } from '@/lib/store';
 import { ArrChips, Button, Pager, clampPage, when } from '@/components/ui';
 import { PostThread } from '@/components/thread';
-import { C, T } from '@/lib/theme';
+import { C, T, themed, useTheme } from '@/lib/theme';
 import { useWide, takeOpenThread } from '@/lib/layout';
 import { mySide, arrName, readReceipt, receiptText } from '@shared/arrangements';
 
@@ -25,6 +25,7 @@ function postsFor(arrangements, sel) {
 }
 
 export default function Messages() {
+  useTheme();
   const { arrangements, me, loading, refresh } = useStore();
   const wide = useWide();
   const [sel, setSel] = useState('all');
@@ -128,7 +129,7 @@ export default function Messages() {
   );
 }
 
-const s = StyleSheet.create({
+const s = themed(() => ({
   screen: { flex: 1, backgroundColor: C.paper },
   split: { flexDirection: 'row' },
   side: { width: 380, borderRightWidth: StyleSheet.hairlineWidth, borderRightColor: C.line },
@@ -139,7 +140,7 @@ const s = StyleSheet.create({
   h1: { ...T.h1, color: C.ink },
   list: { padding: 16, gap: 10, paddingBottom: 32 },
   row: {
-    flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: C.white, borderRadius: 12, padding: 14,
+    flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: C.card, borderRadius: 12, padding: 14,
     shadowColor: C.navy, shadowOpacity: 0.06, shadowRadius: 8, shadowOffset: { width: 0, height: 2 },
   },
   rowOn: { borderWidth: 1.5, borderColor: C.midNavy, padding: 12.5 },
@@ -148,4 +149,4 @@ const s = StyleSheet.create({
   muted: { ...T.body, color: C.muted },
   count: { flexDirection: 'row', alignItems: 'center', gap: 3 },
   countText: { ...T.label, color: C.slateBlue },
-});
+}));

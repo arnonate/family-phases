@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Alert, Platform, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, Platform, RefreshControl, ScrollView, Text, View } from 'react-native';
 import { File, Paths } from 'expo-file-system';
 import * as Sharing from 'expo-sharing';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -9,7 +9,7 @@ import { useStore } from '@/lib/store';
 import { supabase } from '@/lib/supabase';
 import { ArrChips, Button, Pager, clampPage, confirm } from '@/components/ui';
 import { Chip, ExpenseRow, PaymentRow, ledgerCsv, ledgerTitle, owesLine } from '@/components/expenses';
-import { C, card, page, T } from '@/lib/theme';
+import { C, ui, page, T, themed, useTheme } from '@/lib/theme';
 import { useWide } from '@/lib/layout';
 import { todayStr, money, balance, expenseSplit } from '@shared/custody';
 import { sideName, mySide, arrName } from '@shared/arrangements';
@@ -36,6 +36,7 @@ function askDispute() {
 }
 
 export default function Expenses() {
+  useTheme();
   const { loading, me, arrangements, refresh } = useStore();
   const wide = useWide();
   const [sel, setSel] = useState(null);
@@ -146,18 +147,18 @@ export default function Expenses() {
       {/* Wide: balance and this month's numbers in one row. Phone: balance on
           top, the other two side by side under it. */}
       <View style={wide ? s.statRow : s.stack}>
-      <View style={[card, wide && s.half]}>
+      <View style={[ui.card, wide && s.half]}>
         <Text style={s.h2}>Balance</Text>
         <Text style={s.stat}>{money(Math.abs(bal))}</Text>
         <Text style={s.small}>{owesLine(arr, bal, side)}</Text>
       </View>
       <View style={[s.statRow, wide && { flex: 2 }]}>
-        <View style={[card, s.half]}>
+        <View style={[ui.card, s.half]}>
           <Text style={s.h2}>This month</Text>
           <Text style={s.statSm}>{money(mTot)}</Text>
           <Text style={s.small}>{mExp.length} approved expense{mExp.length === 1 ? '' : 's'}</Text>
         </View>
-        <View style={[card, s.half]}>
+        <View style={[ui.card, s.half]}>
           <Text style={s.h2}>{side === 'h' ? 'My share' : `${sideName(arr, 'h')}'s share`}</Text>
           <Text style={s.statSm}>{money(mExp.reduce((sum, e) => sum + Number(e.amount) * expenseSplit(arr, e), 0))}</Text>
           <Text style={s.small}>{arr.split_pct}% default split</Text>
@@ -166,7 +167,7 @@ export default function Expenses() {
       </View>
 
       <View style={wide ? s.cols : s.stack}>
-      <View style={[card, wide && s.colMain]}>
+      <View style={[ui.card, wide && s.colMain]}>
         <View style={s.head}>
           <Text style={s.h2}>Expenses</Text>
           {side && <Button small title="+ Add" onPress={() => router.push({ pathname: '/new-expense', params: { arr: arr.id } })} />}
@@ -187,7 +188,7 @@ export default function Expenses() {
         )}
       </View>
 
-      <View style={[card, wide && s.colSide]}>
+      <View style={[ui.card, wide && s.colSide]}>
         <View style={s.head}>
           <Text style={s.h2}>Payments</Text>
           {side && <Button small title="+ Record" onPress={() => router.push({ pathname: '/settle', params: { arr: arr.id } })} />}
@@ -202,7 +203,7 @@ export default function Expenses() {
   );
 }
 
-const s = StyleSheet.create({
+const s = themed(() => ({
   screen: { flex: 1, backgroundColor: C.paper },
   h1: { ...T.h1, color: C.ink, marginTop: 4 },
   content: { padding: 16, gap: 14, paddingBottom: 40 },
@@ -224,4 +225,4 @@ const s = StyleSheet.create({
   banner: { backgroundColor: C.meSofter, borderColor: C.paleMoon, borderWidth: 1, borderRadius: 14, padding: 14, gap: 14 },
   bannerRow: { flexDirection: 'row', gap: 8 },
   bannerText: { ...T.body, color: C.ink, flex: 1 },
-});
+}));

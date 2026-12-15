@@ -1,17 +1,18 @@
-import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, Pressable, ScrollView, Text, View } from 'react-native';
 import { Stack, router, useLocalSearchParams } from 'expo-router';
 import { Trash2 } from 'lucide-react-native';
 import { useStore } from '@/lib/store';
 import { supabase } from '@/lib/supabase';
 import { Button, Thread, confirm } from '@/components/ui';
 import { todoMeta } from '@/components/todos';
-import { C, card, readable, T } from '@/lib/theme';
+import { C, ui, readable, T, themed, useTheme } from '@/lib/theme';
 import { todayStr } from '@shared/custody';
 import { mySide, arrName, readReceipt } from '@shared/arrangements';
 import { receiptLine, useMarkRead } from '@/lib/reads';
 
 // A to-do and its conversation (the web opens this as a modal).
 export default function TodoScreen() {
+  useTheme();
   const { id } = useLocalSearchParams();
   const { arrangements, me, refresh } = useStore();
   const arr = arrangements.find(a => (a.todos || []).some(t => t.id === id));
@@ -44,12 +45,12 @@ export default function TodoScreen() {
         title: 'To-do',
         headerRight: canDelete ? () => (
           <Pressable onPress={remove} hitSlop={10} accessibilityLabel="Delete to-do">
-            <Trash2 size={19} color={C.midNavy} />
+            <Trash2 size={19} color={C.accentInk} />
           </Pressable>
         ) : undefined,
       }} />
       <ScrollView contentContainerStyle={[s.content, readable]} automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled">
-        <View style={[card, { gap: 6 }]}>
+        <View style={[ui.card, { gap: 6 }]}>
           <Text style={[s.title, t.done && s.done]}>{t.title}</Text>
           {!!text && <Text style={[s.meta, overdue && s.overdue]}>{text}</Text>}
           {t.done && <Text style={s.doneLabel}>Done</Text>}
@@ -67,7 +68,7 @@ export default function TodoScreen() {
   );
 }
 
-const s = StyleSheet.create({
+const s = themed(() => ({
   content: { padding: 16, gap: 14, paddingBottom: 40 },
   title: { ...T.h2, color: C.ink },
   done: { color: C.muted, textDecorationLine: 'line-through' },
@@ -75,4 +76,4 @@ const s = StyleSheet.create({
   meta: { ...T.meta, color: C.muted },
   overdue: { color: C.red, fontWeight: '600' },
   muted: { ...T.body, color: C.muted },
-});
+}));

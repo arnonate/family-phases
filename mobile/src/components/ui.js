@@ -1,10 +1,10 @@
 import { useState } from 'react';
-import { Alert, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Alert, Platform, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import DateTimePicker, { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
 import { SendHorizontal, X } from 'lucide-react-native';
 import { arrName } from '@shared/arrangements';
 import { ds, pd, fmt, fmtTime, todayStr } from '@shared/custody';
-import { C, T } from '@/lib/theme';
+import { C, T, themed, live } from '@/lib/theme';
 import { SwipeRow } from '@/components/SwipeRow';
 
 export function Button({ title, onPress, disabled, tone = 'primary', small, style }) {
@@ -17,12 +17,12 @@ export function Button({ title, onPress, disabled, tone = 'primary', small, styl
     </Pressable>
   );
 }
-const TONES = {
+const TONES = live(() => ({
   primary: { bg: C.midNavy, fg: C.white, border: C.midNavy },
-  subtle: { bg: C.white, fg: C.ink, border: C.line },
+  subtle: { bg: C.card, fg: C.ink, border: C.line },
   green: { bg: C.green, fg: C.white, border: C.green },
-  red: { bg: C.white, fg: C.red, border: C.line },
-};
+  red: { bg: C.card, fg: C.red, border: C.line },
+}));
 
 // Household side = solid navy, co-parent = pale moon, split/unknown = neutral
 export function Pill({ side, children }) {
@@ -164,7 +164,7 @@ function PickerField({ mode, value, onChange, optional, addLabel, toDate, fromDa
   const set = (_e, d) => { if (d) onChange(fromDate(d)); };
   const picker = Platform.OS === 'ios'
     ? <DateTimePicker value={toDate(value)} mode={mode} display="compact" onValueChange={set}
-        minimumDate={minimumDate} accentColor={C.midNavy} />
+        minimumDate={minimumDate} accentColor={C.accentInk} />
     : (
       <Pressable style={s.addField} accessibilityRole="button"
         onPress={() => DateTimePickerAndroid.open({ value: toDate(value), mode, onValueChange: set, minimumDate })}>
@@ -183,10 +183,10 @@ function PickerField({ mode, value, onChange, optional, addLabel, toDate, fromDa
   );
 }
 
-const s = StyleSheet.create({
+const s = themed(() => ({
   pager: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10, marginTop: 10 },
   pagerText: { ...T.meta, color: C.muted, fontVariant: ['tabular-nums'] },
-  addField: { alignSelf: 'flex-start', borderWidth: 1, borderColor: C.line, backgroundColor: C.white, borderRadius: 10, paddingVertical: 9, paddingHorizontal: 14 },
+  addField: { alignSelf: 'flex-start', borderWidth: 1, borderColor: C.line, backgroundColor: C.card, borderRadius: 10, paddingVertical: 9, paddingHorizontal: 14 },
   addFieldText: { ...T.control, color: C.slateBlue },
   pickerRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   btn: { borderWidth: 1, borderRadius: 10, paddingVertical: 12, paddingHorizontal: 16, alignItems: 'center' },
@@ -196,7 +196,7 @@ const s = StyleSheet.create({
   pill: { borderRadius: 999, paddingHorizontal: 9, paddingVertical: 2, alignSelf: 'flex-start' },
   pillText: { ...T.tag },
   chips: { gap: 8, paddingVertical: 2 },
-  chip: { borderRadius: 999, borderWidth: 1, borderColor: C.line, backgroundColor: C.white, paddingHorizontal: 14, paddingVertical: 7 },
+  chip: { borderRadius: 999, borderWidth: 1, borderColor: C.line, backgroundColor: C.card, paddingHorizontal: 14, paddingVertical: 7 },
   chipOn: { backgroundColor: C.midNavy, borderColor: C.midNavy },
   chipText: { ...T.control, color: C.ink },
   chipTextOn: { color: C.white },
@@ -209,6 +209,6 @@ const s = StyleSheet.create({
   empty: { ...T.meta, color: C.muted },
   status: { ...T.meta, color: C.muted, textAlign: 'right', marginTop: -4 },
   form: { flexDirection: 'row', alignItems: 'flex-end', gap: 8 },
-  input: { ...T.input, color: C.ink, flex: 1, borderWidth: 1, borderColor: C.line, borderRadius: 10, backgroundColor: C.white, paddingHorizontal: 12, paddingTop: 10, paddingBottom: 10, maxHeight: 140 },
+  input: { ...T.input, color: C.ink, flex: 1, borderWidth: 1, borderColor: C.line, borderRadius: 10, backgroundColor: C.card, paddingHorizontal: 12, paddingTop: 10, paddingBottom: 10, maxHeight: 140 },
   send: { backgroundColor: C.midNavy, borderRadius: 10, width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
-});
+}));

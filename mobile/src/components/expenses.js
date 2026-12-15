@@ -2,7 +2,7 @@ import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
 import * as WebBrowser from 'expo-web-browser';
 import { Check, Paperclip } from 'lucide-react-native';
 import { supabase } from '@/lib/supabase';
-import { C, T } from '@/lib/theme';
+import { C, T, themed, live } from '@/lib/theme';
 import { SwipeRow } from '@/components/SwipeRow';
 import { fmt, money, expenseSplit, todayStr } from '@shared/custody';
 import { sideName, kidName } from '@shared/arrangements';
@@ -49,10 +49,10 @@ function Tag({ bg, fg, children }) {
 
 // Only the states that need someone's attention get a tag. Approved is the
 // normal case, so it goes untagged.
-const STATUS = {
-  pending: { bg: C.meSofter, fg: C.midNavy },
+const STATUS = live(() => ({
+  pending: { bg: C.meSofter, fg: C.accentInk },
   disputed: { bg: C.redSoft, fg: C.redInk },
-};
+}));
 
 // A paid expense says so, quietly; pending and disputed ones are flagged.
 export function StatusTag({ e }) {
@@ -174,8 +174,8 @@ export function ledgerCsv(arr) {
 
 export const ledgerTitle = name => `family-phases-ledger-${name.replaceAll(' ', '-')}-${todayStr()}.csv`;
 
-const s = StyleSheet.create({
-  chip: { borderWidth: 1, borderColor: C.line, borderRadius: 999, paddingHorizontal: 14, paddingVertical: 8, backgroundColor: C.white },
+const s = themed(() => ({
+  chip: { borderWidth: 1, borderColor: C.line, borderRadius: 999, paddingHorizontal: 14, paddingVertical: 8, backgroundColor: C.card },
   chipSmall: { paddingHorizontal: 12, paddingVertical: 6 },
   chipOn: { backgroundColor: C.midNavy, borderColor: C.midNavy },
   chipText: { ...T.control, color: C.ink },
@@ -191,4 +191,4 @@ const s = StyleSheet.create({
   desc: { ...T.body, color: C.ink, flexShrink: 1 },
   muted: { color: C.muted },
   meta: { ...T.meta, color: C.muted },
-});
+}));

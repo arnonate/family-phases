@@ -5,13 +5,14 @@ import { useStore } from '@/lib/store';
 import { supabase } from '@/lib/supabase';
 import { ArrChips, Button, confirm } from '@/components/ui';
 import { describeActivity } from '@/components/activities';
-import { C, card, readable, T } from '@/lib/theme';
+import { C, ui, readable, T, themed, useTheme } from '@/lib/theme';
 import { todayStr } from '@shared/custody';
 import { mySide, kidName, arrName } from '@shared/arrangements';
 import { EndSpacer } from '@/components/EndSpacer';
 import { SwipeRow } from '@/components/SwipeRow';
 
 export default function Activities() {
+  useTheme();
   const { loading, arrangements, me, refresh } = useStore();
   const [sel, setSel] = useState(null);
   if (!me) return null;
@@ -46,7 +47,7 @@ export default function Activities() {
     <ScrollView contentContainerStyle={[s.content, readable]}
       refreshControl={<RefreshControl refreshing={loading} onRefresh={refresh} />}>
       <ArrChips arrangements={arrangements} value={selected} onChange={setSel} withAll />
-      <View style={[card, { gap: 4 }]}>
+      <View style={[ui.card, { gap: 4 }]}>
         <View style={s.head}>
           <Text style={s.h2}>{active ? `${arrName(active)}'s activities` : 'All activities'}</Text>
           {editable.length > 0 && (
@@ -81,7 +82,7 @@ export default function Activities() {
   );
 }
 
-const s = StyleSheet.create({
+const s = themed(() => ({
   content: { padding: 16, gap: 14, paddingBottom: 40 },
   empty: { ...T.body, color: C.muted, padding: 16 },
   head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10, marginBottom: 6 },
@@ -92,4 +93,4 @@ const s = StyleSheet.create({
   divider: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: C.line },
   title: { ...T.title, color: C.ink },
   meta: { ...T.meta, color: C.muted },
-});
+}));

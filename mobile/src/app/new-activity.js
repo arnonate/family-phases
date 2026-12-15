@@ -6,12 +6,13 @@ import { supabase } from '@/lib/supabase';
 import { ArrChips, DateField, TimeField } from '@/components/ui';
 import { DOW, DOW_NAMES, KidToggles, Toggle, f } from '@/components/activities';
 import { Sheet } from '@/components/sheet';
-import { C, card } from '@/lib/theme';
+import { C, ui, useTheme } from '@/lib/theme';
 import { mySide } from '@shared/arrangements';
 
 // Add sheet for Activities. `arr` is the list's selection ('all' or an id);
 // the arrangement picker offers whichever of those this account can edit.
 export default function NewActivity() {
+  useTheme();
   const params = useLocalSearchParams();
   const { arrangements, me, refresh } = useStore();
   const shown = params.arr && params.arr !== 'all' ? arrangements.filter(a => a.id === params.arr) : arrangements;
@@ -55,7 +56,7 @@ export default function NewActivity() {
   return (
     <Sheet title="Add to the calendar" submit={{ title: busy ? 'Saving…' : 'Add', busy, onPress: add }}>
       <ArrChips arrangements={editable} value={arr.id} onChange={id => { setArrId(id); setKids([]); }} />
-      <View style={[card, { gap: 8 }]}>
+      <View style={[ui.card, { gap: 8 }]}>
         <Text style={f.label}>What kind?</Text>
         <View style={f.row}>
           <Toggle on={once} label="One-time" onPress={() => setKind('once')} />

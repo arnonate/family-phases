@@ -1,6 +1,6 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { ArrowLeftRight, ChevronRight, MessageCircle } from 'lucide-react-native';
-import { C, sideTone as tone, T } from '@/lib/theme';
+import { C, sideTone as tone, T, themed } from '@/lib/theme';
 import { pd, fmtTime, daySummary, isTransfer, activityOn } from '@shared/custody';
 import { sideName, kidName, arrName } from '@shared/arrangements';
 import { holidayOn } from '@shared/holidays';
@@ -36,7 +36,7 @@ export function DayRow({ date, arrangements, label, today, rule, places, onPress
     <View style={[s.row, rule && s.rule, today && s.today]}
       accessible={!onPress} accessibilityLabel={onPress ? undefined : spoken}>
       <Text style={s.date}>
-        <Text style={[s.day, (today || label) && { color: C.midNavy }]}>
+        <Text style={[s.day, (today || label) && { color: C.accentInk }]}>
           {label || day.toLocaleDateString(undefined, { weekday: 'short' })}
         </Text>
         {!label && <Text style={s.num}> {day.getDate()}</Text>}
@@ -93,7 +93,7 @@ export function DayRow({ date, arrangements, label, today, rule, places, onPress
   );
 }
 
-const s = StyleSheet.create({
+const s = themed(() => ({
   holiday: { ...T.label, color: C.slateBlue },
   row: { flexDirection: 'row', paddingVertical: 10, gap: 10 },
   rule: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: C.line },
@@ -113,4 +113,4 @@ const s = StyleSheet.create({
   act: { ...T.meta, color: C.ink },
   b: { fontWeight: '700' },
   muted: { color: C.muted, fontWeight: '400' },
-});
+}));

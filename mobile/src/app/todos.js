@@ -1,11 +1,11 @@
 import { useRef, useState } from 'react';
-import { Alert, FlatList, StyleSheet, Text, View } from 'react-native';
+import { Alert, FlatList, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { useStore } from '@/lib/store';
 import { supabase } from '@/lib/supabase';
 import { ArrChips, Button, Pager, clampPage, confirm } from '@/components/ui';
 import { TodoRow, todoMeta } from '@/components/todos';
-import { C, readable, T } from '@/lib/theme';
+import { C, readable, T, themed, useTheme } from '@/lib/theme';
 import { todayStr } from '@shared/custody';
 import { mySide, arrName, readReceipt, receiptText } from '@shared/arrangements';
 import { EndSpacer } from '@/components/EndSpacer';
@@ -14,6 +14,7 @@ import { EndSpacer } from '@/components/EndSpacer';
 const PAGE = 15;
 
 export default function Todos() {
+  useTheme();
   const { arrangements, me, loading, refresh } = useStore();
   const [sel, setSel] = useState('all');
   const [page, setPage] = useState(0);
@@ -80,10 +81,10 @@ export default function Todos() {
   );
 }
 
-const s = StyleSheet.create({
+const s = themed(() => ({
   screen: { flex: 1, backgroundColor: C.paper },
   head: { paddingHorizontal: 16, paddingTop: 8, gap: 12, paddingBottom: 6 },
   actions: { flexDirection: 'row', justifyContent: 'flex-end' },
   list: { padding: 16, gap: 10, paddingBottom: 32 },
   muted: { ...T.body, color: C.muted },
-});
+}));

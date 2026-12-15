@@ -1,11 +1,11 @@
 import { useState } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, Text, View } from 'react-native';
 import { Stack, router, useLocalSearchParams } from 'expo-router';
 import { useStore } from '@/lib/store';
 import { supabase } from '@/lib/supabase';
 import Moon, { phaseLabel } from '@/components/Moon';
 import { ArrChips, Button, Pill, Thread } from '@/components/ui';
-import { C, card, readable, T } from '@/lib/theme';
+import { C, ui, readable, T, themed, useTheme } from '@/lib/theme';
 import { fmt, fmtTime, custodyFor, activityOn } from '@shared/custody';
 import { holidayOn } from '@shared/holidays';
 import { sideName, mySide, kidName, arrName } from '@shared/arrangements';
@@ -13,6 +13,7 @@ import { EndSpacer } from '@/components/EndSpacer';
 
 // One day: who has which kids, that day's activities, and its comment thread.
 export default function Day() {
+  useTheme();
   const { date, arr } = useLocalSearchParams();
   const { arrangements, me, refresh } = useStore();
   const [postArr, setPostArr] = useState(null);
@@ -36,7 +37,7 @@ export default function Day() {
       <Stack.Screen options={{ title: fmt(date, { weekday: 'long', month: 'long', day: 'numeric' }) }} />
       <ScrollView contentContainerStyle={[s.content, readable]} automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled">
         {allKids.length > 0 && (
-          <View style={[card, s.row, { gap: 14 }]}>
+          <View style={[ui.card, s.row, { gap: 14 }]}>
             <Moon size={44} frac={home.length / allKids.length} />
             <View style={{ flex: 1 }}>
               <Text style={s.phase}>{phaseLabel(home.length, allKids.length)}</Text>
@@ -45,7 +46,7 @@ export default function Day() {
           </View>
         )}
 
-        <View style={[card, { gap: 12 }]}>
+        <View style={[ui.card, { gap: 12 }]}>
           {shown.map(a => {
             const groups = { h: [], c: [] };
             a.children.forEach(k => { const w = custodyFor(a.schedule, a.deviations, date, k.id); if (w) groups[w].push(k); });
@@ -71,7 +72,7 @@ export default function Day() {
         </View>
 
         {acts.length > 0 && (
-          <View style={[card, { gap: 10 }]}>
+          <View style={[ui.card, { gap: 10 }]}>
             <Text style={s.h2}>Activities</Text>
             {acts.map(act => {
               const w = custodyFor(act.arr.schedule, act.arr.deviations, date, act.child_ids?.[0] || act.arr.children[0]?.id);
@@ -90,7 +91,7 @@ export default function Day() {
           </View>
         )}
 
-        <View style={[card, { gap: 12 }]}>
+        <View style={[ui.card, { gap: 12 }]}>
           <Text style={s.h2}>Conversation</Text>
           {multi && (
             <ArrChips arrangements={shown} value={target} onChange={setPostArr} />
@@ -114,7 +115,7 @@ export default function Day() {
   );
 }
 
-const s = StyleSheet.create({
+const s = themed(() => ({
   content: { padding: 16, gap: 14, paddingBottom: 40 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' },
   h2: { ...T.eyebrow, color: C.muted },
@@ -125,4 +126,4 @@ const s = StyleSheet.create({
   small: { ...T.meta, color: C.muted },
   kid: { flexDirection: 'row', alignItems: 'center', gap: 5 },
   dot: { width: 9, height: 9, borderRadius: 5 },
-});
+}));

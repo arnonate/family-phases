@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Alert, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Alert, Pressable, Text, TextInput, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import * as ImagePicker from 'expo-image-picker';
 import * as DocumentPicker from 'expo-document-picker';
@@ -9,7 +9,7 @@ import { supabase } from '@/lib/supabase';
 import { DateField } from '@/components/ui';
 import { Chip } from '@/components/expenses';
 import { Sheet } from '@/components/sheet';
-import { C, card, T } from '@/lib/theme';
+import { C, ui, T, themed, useTheme } from '@/lib/theme';
 import { todayStr, money, CATS } from '@shared/custody';
 import { sideName, mySide, bothSidesJoined } from '@shared/arrangements';
 
@@ -17,6 +17,7 @@ import { sideName, mySide, bothSidesJoined } from '@shared/arrangements';
 // and approval when the other home has joined, it's over the threshold,
 // and they'd owe something.
 export default function NewExpense() {
+  useTheme();
   const params = useLocalSearchParams();
   const { arrangements, me, refresh } = useStore();
   const arr = arrangements.find(a => a.id === params.arr && mySide(a, me?.id));
@@ -105,7 +106,7 @@ export default function NewExpense() {
   const payer = sideName(arr, paidBy);
   return (
     <Sheet title="Add expense" submit={{ title: busy ? 'Saving…' : needsApproval ? 'Submit' : 'Save', busy, onPress: submit }}>
-      <View style={[card, s.gap]}>
+      <View style={[ui.card, s.gap]}>
         <View style={s.fieldRow}>
           <Text style={s.label}>Date</Text>
           <DateField value={date} onChange={setDate} />
@@ -120,7 +121,7 @@ export default function NewExpense() {
         </View>
       </View>
 
-      <View style={[card, s.gap]}>
+      <View style={[ui.card, s.gap]}>
         <Text style={s.label}>Category</Text>
         <View style={s.row}>{CATS.map(c => <Chip key={c} on={category === c} onPress={() => setCategory(c)} label={c} />)}</View>
         <Text style={[s.label, s.mt]}>Paid by</Text>
@@ -135,7 +136,7 @@ export default function NewExpense() {
         </>}
       </View>
 
-      <View style={[card, s.gap]}>
+      <View style={[ui.card, s.gap]}>
         <Text style={s.label}>Description</Text>
         <TextInput style={s.input} value={desc} onChangeText={setDesc} placeholder="e.g. Soccer registration, copay…"
           placeholderTextColor={C.placeholder} />
@@ -157,7 +158,7 @@ export default function NewExpense() {
         )}
       </View>
 
-      <View style={[card, s.gap]}>
+      <View style={[ui.card, s.gap]}>
         <Text style={s.label}>Split</Text>
         <View style={s.row}>
           <Chip on={splitChoice === 'default'} onPress={() => setSplitChoice('default')} label={`Default (${arr.split_pct}/${100 - arr.split_pct})`} />
@@ -190,13 +191,13 @@ export default function NewExpense() {
 function PickBtn({ Icon, label, onPress }) {
   return (
     <Pressable onPress={onPress} accessibilityRole="button" style={({ pressed }) => [s.pick, pressed && { opacity: 0.7 }]}>
-      <Icon size={16} color={C.midNavy} />
+      <Icon size={16} color={C.accentInk} />
       <Text style={s.pickText}>{label}</Text>
     </Pressable>
   );
 }
 
-const s = StyleSheet.create({
+const s = themed(() => ({
   gap: { gap: 10 },
   mt: { marginTop: 6 },
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
@@ -204,12 +205,12 @@ const s = StyleSheet.create({
   label: { ...T.label, color: C.muted },
   muted: { ...T.meta, color: C.muted },
   b: { fontWeight: '700', color: C.ink },
-  unit: { flexDirection: 'row', alignItems: 'center', gap: 6, borderWidth: 1, borderColor: C.line, borderRadius: 10, backgroundColor: C.white, paddingHorizontal: 12 },
+  unit: { flexDirection: 'row', alignItems: 'center', gap: 6, borderWidth: 1, borderColor: C.line, borderRadius: 10, backgroundColor: C.card, paddingHorizontal: 12 },
   unitText: { ...T.h2, color: C.muted },
   amountInput: { ...T.h2, fontWeight: '600', color: C.ink, minWidth: 90, paddingVertical: 9, textAlign: 'right' },
-  input: { ...T.input, color: C.ink, borderWidth: 1, borderColor: C.line, borderRadius: 10, padding: 12, backgroundColor: C.white },
+  input: { ...T.input, color: C.ink, borderWidth: 1, borderColor: C.line, borderRadius: 10, padding: 12, backgroundColor: C.card },
   fileRow: { flexDirection: 'row', alignItems: 'center', gap: 10, borderWidth: 1, borderColor: C.line, borderRadius: 10, padding: 12, backgroundColor: C.meSofter },
   fileName: { ...T.body, color: C.ink, flex: 1 },
-  pick: { flexDirection: 'row', alignItems: 'center', gap: 6, borderWidth: 1, borderColor: C.line, borderRadius: 10, paddingVertical: 9, paddingHorizontal: 12, backgroundColor: C.white },
+  pick: { flexDirection: 'row', alignItems: 'center', gap: 6, borderWidth: 1, borderColor: C.line, borderRadius: 10, paddingVertical: 9, paddingHorizontal: 12, backgroundColor: C.card },
   pickText: { ...T.control, color: C.slateBlue },
-});
+}));
