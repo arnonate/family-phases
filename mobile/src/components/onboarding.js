@@ -4,7 +4,7 @@ import { router } from 'expo-router';
 import { ChevronRight, X } from 'lucide-react-native';
 import { supabase } from '@/lib/supabase';
 import { Choice, IDENTITIES } from '@/components/settings';
-import { C, T } from '@/lib/theme';
+import { C, T, sideFill } from '@/lib/theme';
 import { addDays, baseCustody, fmt, listNames, pd, todayStr } from '@shared/custody';
 import { arrName, bothSidesJoined, identityOf, mySide, sideName } from '@shared/arrangements';
 
@@ -26,7 +26,7 @@ export function nextSwitch(schedule, date) {
 export function SchedulePreview({ schedule, hName, cName }) {
   const tod = todayStr();
   const days = [...Array(14)].map((_, i) => addDays(tod, i));
-  const tone = w => (w === 'h' ? { backgroundColor: C.meSoft } : { backgroundColor: C.cpSoft });
+  const tone = w => ({ backgroundColor: sideFill(w) });
   const name = w => (w === 'h' ? hName : cName);
   return (
     <View style={s.preview}>
