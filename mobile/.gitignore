@@ -43,3 +43,6 @@ yarn-error.*
 # local env (Supabase URL and anon key)
 .env
 .env*.local
+
+# Firebase config for Android push (EAS supplies it as GOOGLE_SERVICES_JSON)
+google-services.json

@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import { supa } from '@/lib/supabase/client';
 import { toast, Toasts } from '@/components/Toast';
+import { safeNext } from '@/lib/safe-next';
 
 export default function Login() {
   const [email, setEmail] = useState('');
@@ -33,7 +34,7 @@ export default function Login() {
     });
     setBusy(false);
     if (error) toast.error(error.message);
-    else window.location.href = '/dashboard';
+    else window.location.href = safeNext(new URLSearchParams(window.location.search).get('next'));
   }
 
   return (

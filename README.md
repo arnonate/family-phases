@@ -61,6 +61,29 @@ npx eas-cli@latest submit --platform ios --latest              # uploads it to A
 
 Both need the paid Apple Developer account. EAS stores the build number and bumps it on every build; bump `version` in `app.json` yourself for a new release.
 
+To put a build on your own phone without TestFlight or a cable, use the `preview` profile. It builds in the cloud and gives a link that installs the app. On iOS each phone has to be registered first (`npx eas-cli@latest device:create`, which gives a link to open on the phone), and it also needs the paid account. On Android it builds an .apk anyone can install.
+
+```bash
+npx eas-cli@latest build --platform ios --profile preview
+npx eas-cli@latest build --platform android --profile preview
+```
+
+### Android release
+
+The same code builds for Android. What it needs is mostly accounts and credentials:
+
+1. **Google Play Console account** ($25 once). A new personal account must run a closed test with at least 12 testers, opted in for 14 days in a row, before it can publish to production. Run the family beta there.
+2. **Push.** Create a Firebase project, add an Android app with the package `me.natearnold.familyphases`, and download its `google-services.json`. Upload it in the EAS dashboard as a secret file variable named `GOOGLE_SERVICES_JSON` in the `production` environment; `mobile/app.config.js` passes it to the build. Then give EAS the FCM V1 key: `npx eas-cli@latest credentials`, then Android → production → Google Service Account → FCM V1 → upload the key. A local build picks up `mobile/google-services.json` if present (gitignored).
+3. **Build and submit.**
+
+   ```bash
+   cd mobile
+   npx eas-cli@latest build --platform android --profile production   # an .aab
+   npx eas-cli@latest submit --platform android --latest              # to the closed testing (alpha) track
+   ```
+
+4. **Play Console listing:** store listing, Data safety form, content rating, the App Review sign-in below, and the account deletion URL, `https://family-phases.vercel.app/delete-account`.
+
 ### App Review account
 
 App Review and Google Play reviewers can't read a sign-in email, so one account signs in with a password. When someone types the address in `EXPO_PUBLIC_REVIEW_EMAIL`, the login screen asks for a password instead of emailing a code. Create the account, with a small made-up family on it, from the repo root:
@@ -75,7 +98,7 @@ Put the same email and password in the sign-in notes in App Store Connect and th
 
 ## Deleting accounts
 
-People delete their own account in Settings → Delete account, which calls `/api/delete-account`. The `ACCOUNT DELETION` section of `supabase/schema.sql` says what goes and what stays. Profiles no longer follow `auth.users`, so deleting a user from the Supabase dashboard leaves their data behind. Use the app, or run `select delete_account('<user id>')` first.
+People delete their own account in Settings → Delete account, which calls `/api/delete-account`. The web page `/delete-account` does the same for anyone signed in on the web and explains the other ways, as Google Play requires. The `ACCOUNT DELETION` section of `supabase/schema.sql` says what goes and what stays. Profiles no longer follow `auth.users`, so deleting a user from the Supabase dashboard leaves their data behind. Use the app, or run `select delete_account('<user id>')` first.
 
 ## How invites work
 
