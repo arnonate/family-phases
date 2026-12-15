@@ -1683,3 +1683,9 @@ begin
 end $$;
 revoke execute on function public.delete_account(uuid) from public, anon, authenticated;
 grant execute on function public.delete_account(uuid) to service_role;
+
+-- ============ HOLIDAY ROTATION ============
+-- Holiday rules that override the regular pattern on those days (see
+-- lib/holidays.js for the shape). Kept on the schedule row so every reader of
+-- the schedule, including the iCal feed and the cron reminders, applies them.
+alter table schedules add column if not exists holidays jsonb not null default '[]'::jsonb;

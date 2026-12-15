@@ -3,6 +3,7 @@ import { ArrowLeftRight, ChevronRight, MessageCircle } from 'lucide-react-native
 import { C, sideTone as tone, T } from '@/lib/theme';
 import { pd, fmtTime, daySummary, isTransfer, activityOn } from '@shared/custody';
 import { sideName, kidName, arrName } from '@shared/arrangements';
+import { holidayOn } from '@shared/holidays';
 
 // One day as a list row: Today's week at a glance and the calendar's list
 // view both use it (web .wl-row). Every row says who has the kids in quiet
@@ -15,14 +16,16 @@ export function DayRow({ date, arrangements, label, today, rule, places, onPress
     w: daySummary(a.schedule, a.deviations, a.children, date),
     switch: isTransfer(a.schedule, a.deviations, a.children, date),
     acts: (a.activities || []).filter(act => activityOn(act, date)),
+    holiday: holidayOn(a.schedule, date)?.name,
     comments: (a.day_comments || []).filter(c => c.date === date).length,
   }));
   const day = pd(date);
   const spoken = [
     label || day.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' }),
-    ...days.flatMap(({ a, w, switch: sw, acts, comments }) => {
+    ...days.flatMap(({ a, w, switch: sw, acts, comments, holiday }) => {
       const who = w ? (w === 'mix' ? 'split' : sideName(a, w)) : null;
       return [
+        holiday,
         who && `${many ? `${arrName(a)}: ` : ''}${sw ? `switch to ${who}${a.transfer_time ? ` at ${a.transfer_time}` : ''}` : `with ${who}`}`,
         comments > 0 && `${comments} comment${comments === 1 ? '' : 's'}`,
         ...acts.map(act => [act.time && fmtTime(act.time), act.name].filter(Boolean).join(' ')),
@@ -39,11 +42,12 @@ export function DayRow({ date, arrangements, label, today, rule, places, onPress
         {!label && <Text style={s.num}> {day.getDate()}</Text>}
       </Text>
       <View style={s.body}>
-        {days.map(({ a, w, switch: sw, acts, comments }) => {
+        {days.map(({ a, w, switch: sw, acts, comments, holiday }) => {
           const who = w ? (w === 'mix' ? 'Split' : sideName(a, w)) : null;
           const named = !!who;
           return (
             <View key={a.id} style={{ gap: 2 }}>
+              {!!holiday && <Text style={s.holiday}>{many ? `${arrName(a)}: ` : ''}{holiday}</Text>}
               {(named || comments > 0) && (
                 <View style={s.line}>
                   {named && sw && <ArrowLeftRight size={12} strokeWidth={2.5} color={tone(w).text} style={s.icon} />}
@@ -90,6 +94,7 @@ export function DayRow({ date, arrangements, label, today, rule, places, onPress
 }
 
 const s = StyleSheet.create({
+  holiday: { ...T.label, color: C.slateBlue },
   row: { flexDirection: 'row', paddingVertical: 10, gap: 10 },
   rule: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: C.line },
   today: { backgroundColor: C.meSofter, marginHorizontal: -8, paddingHorizontal: 8, borderRadius: 8 },

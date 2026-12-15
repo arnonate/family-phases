@@ -1,3 +1,4 @@
+import { holidayName, occurrence, ruleText } from '@shared/holidays';
 import { owesLine, payLabel } from '@/components/expenses';
 import {
   PATTERN_LABELS, addDays, balance, daySummary, expenseSplit, money, pd, todayStr,
@@ -56,6 +57,24 @@ function kids(arr, ids) {
   return ids?.length ? ids.map(id => esc(kidName(arr, id))).join(', ') : 'All';
 }
 
+// The holiday rules as they stand, with their dates in the period's last year
+function holidayRules(arr, to) {
+  const rules = arr.schedule?.holidays || [];
+  if (!rules.length) return '';
+  const y = Number(to.slice(0, 4));
+  const rows = rules.map(h => {
+    const occ = occurrence(h, y);
+    return [
+      esc(holidayName(h)),
+      occ ? (occ[0] === occ[1] ? day(occ[0]) : `${day(occ[0])} – ${day(occ[1])}`) : 'Dates not set',
+      esc(ruleText(h, w => sideName(arr, w), y)),
+    ];
+  });
+  return `<h3>Holidays</h3>
+    <p class="meta">The holiday rules when this copy was made. On these days they override the regular pattern.</p>
+    ${table(['Holiday', `Dates in ${y}`, 'Who has it'], rows, '')}`;
+}
+
 function schedule(arr, from, to, who) {
   const h = sideName(arr, 'h');
   const c = sideName(arr, 'c');
@@ -96,6 +115,7 @@ function schedule(arr, from, to, who) {
 
   return `<h2>Schedule</h2>
     <p>${regular}</p>
+    ${holidayRules(arr, to)}
     <h3>Nights with each home</h3>
     ${start > from ? `<p class="meta">Counted from ${day(start)}, when the cycle started.</p>` : ''}
     ${table(['Month', `With ${h}`, `With ${c}`, 'Split'], nightRows, 'No nights in this period.')}

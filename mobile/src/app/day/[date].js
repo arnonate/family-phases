@@ -7,6 +7,7 @@ import Moon, { phaseLabel } from '@/components/Moon';
 import { ArrChips, Button, Pill, Thread } from '@/components/ui';
 import { C, card, readable, T } from '@/lib/theme';
 import { fmt, fmtTime, custodyFor, activityOn } from '@shared/custody';
+import { holidayOn } from '@shared/holidays';
 import { sideName, mySide, kidName, arrName } from '@shared/arrangements';
 import { EndSpacer } from '@/components/EndSpacer';
 
@@ -51,6 +52,7 @@ export default function Day() {
             return (
               <View key={a.id} style={{ gap: 8 }}>
                 {multi && <Text style={s.h2}>{arrName(a)}</Text>}
+                {!!holidayOn(a.schedule, date) && <Text style={s.muted}>{holidayOn(a.schedule, date).name}</Text>}
                 {!a.children.length && <Text style={s.muted}>No children added yet.</Text>}
                 {['h', 'c'].filter(side => groups[side].length).map(side => (
                   <View key={side} style={s.row}>

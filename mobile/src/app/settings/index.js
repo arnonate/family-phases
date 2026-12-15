@@ -13,6 +13,11 @@ import { arrName, identityLabel, identityOf, mySide } from '@shared/arrangements
 import { APP_URL } from '@/lib/api';
 import { EMAIL_FROM_ADDRESS } from '@shared/notify';
 
+const holidaysDetail = a => {
+  const n = a.schedule?.holidays?.length || 0;
+  return n ? `${n} ${n === 1 ? 'holiday' : 'holidays'}` : 'None';
+};
+
 const page = path => WebBrowser.openBrowserAsync(`${APP_URL}${path}`).catch(() => {});
 
 // Opens a mail draft with the app version and phone in it, so a report says
@@ -51,6 +56,7 @@ export default function SettingsScreen() {
             {side === 'h' && <LinkRow title="Split and support" detail={`${a.split_pct}% your share`} onPress={() => open('arrangement', a)} />}
             {side === 'h' && <LinkRow title="Kids" detail={a.children.map(k => k.name).join(', ')} onPress={() => open('kids', a)} />}
             {side === 'h' && <LinkRow title="Schedule" detail={PATTERN_LABELS[a.schedule?.type || 'weeks']} onPress={() => open('schedule', a)} />}
+            {side === 'h' && <LinkRow title="Holidays" detail={holidaysDetail(a)} onPress={() => open('holidays', a)} />}
             {side && <LinkRow title="People & invites" detail={`${people} ${people === 1 ? 'person' : 'people'}`} onPress={() => open('people', a)} />}
           </Group>
         );
