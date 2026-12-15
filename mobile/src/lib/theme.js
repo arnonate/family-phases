@@ -4,9 +4,11 @@ export const C = {
   periwinkle: '#6E84BD', moonlight: '#A9B9DC', paleMoon: '#C6D0E8', fullMoon: '#DCE3F0',
   paper: '#F9F9F1', card: '#FFFFFF', ink: '#171A23', muted: '#5A6475', line: '#E3E7F0',
   me: '#26386F', meSoft: '#C6D0E8', meSofter: '#EDF1F9',
-  // The co-parent's home: a muted clay that sits beside the navy rather than
-  // fighting it. cp marks bars and swatches, cpInk is text, cpSoft is a fill.
-  cp: '#C4805A', cpInk: '#8A4D2E', cpSoft: '#F5E8DE',
+  // The co-parent's home: a dusk mauve that sits beside the navy without
+  // reading as an alert. cp marks bars and swatches, cpInk is text, cpSoft is a fill.
+  // cp is darker than the periwinkle bars so the two homes differ in lightness,
+  // not just hue, for people who don't see the hue difference.
+  cp: '#765084', cpInk: '#5F4470', cpSoft: '#EFE7F2',
   // Red and green only where they carry meaning: done, overdue, disputed, errors.
   green: '#2F7D57', greenSoft: '#E2F0E8', red: '#C2352B', redInk: '#9B2A22', redSoft: '#F8E4E1',
   white: '#FFFFFF', placeholder: '#9AA3B2',

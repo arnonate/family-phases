@@ -140,7 +140,7 @@ export default function CalendarScreen() {
                   {d.proposed_by === me.id && (
                     <View style={s.row}>
                       <Text style={s.muted}>Waiting for {otherHome}</Text>
-                      <Button small tone="red" title="Withdraw" onPress={() => withdraw(d)} />
+                      <Button small tone="subtle" title="Withdraw" onPress={() => withdraw(d)} />
                     </View>
                   )}
                   {!canDecide && d.proposed_by !== me.id && <Text style={s.muted}>Awaiting {otherHome}</Text>}
