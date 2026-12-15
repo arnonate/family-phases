@@ -67,3 +67,25 @@ describe('App Review sign-in', () => {
     expect(screen.getByText('Sign-in code')).toBeTruthy();
   });
 });
+
+describe('help in settings', () => {
+  it('opens the support and policy pages, and a mail draft to support', async () => {
+    const WebBrowser = require('expo-web-browser');
+    const { Linking } = require('react-native');
+    const open = jest.spyOn(WebBrowser, 'openBrowserAsync').mockResolvedValue({});
+    const mail = jest.spyOn(Linking, 'openURL').mockResolvedValue(true);
+    const Settings = require('@/app/settings/index').default;
+    await renderScreen(<Settings />);
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Help and questions' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Privacy policy' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Terms of use' }));
+    expect(open.mock.calls.map(c => c[0])).toEqual([
+      'https://example.com/support', 'https://example.com/privacy', 'https://example.com/terms',
+    ]);
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Contact support' }));
+    expect(mail.mock.calls[0][0]).toMatch(/^mailto:phases@apps\.natearnold\.me\?subject=Family%20Phases%20help&body=/);
+    jest.restoreAllMocks();
+  });
+});

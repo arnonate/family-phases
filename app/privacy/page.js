@@ -13,8 +13,9 @@ export default function PrivacyPage() {
         Family Phases stores the information you and your family enter to coordinate
         co-parenting: your name and email address, the names of family members you add,
         custody schedules, activities, expenses, to-dos, comments, and files you upload
-        (such as insurance cards). We don&apos;t collect
-        anything beyond what the app needs to work.
+        (such as insurance cards). If you turn on notifications, the app also stores your
+        phone&apos;s push token so we can reach it. We don&apos;t collect anything beyond what
+        the app needs to work.
       </p>
 
       <h2>How it&apos;s used</h2>
@@ -42,7 +43,9 @@ export default function PrivacyPage() {
       <h2>Where your data lives</h2>
       <p>
         The app runs on Vercel, data is stored with Supabase, and emails are delivered by
-        Resend. Each processes data only to provide their service to us.
+        Resend. Push notifications go through Expo&apos;s push service and on to Apple or
+        Google, which receive your phone&apos;s push token and the notification&apos;s text. Each
+        processes data only to provide their service to us.
       </p>
 
       <h2>Your choices</h2>

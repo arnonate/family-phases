@@ -134,7 +134,7 @@ export default function Landing() {
           <Link href="/login">Sign in</Link>
           <Link href="/privacy">Privacy</Link>
           <Link href="/terms">Terms</Link>
-          <a href="mailto:phases@apps.natearnold.me">Contact</a>
+          <Link href="/support">Help</Link>
         </nav>
       </footer>
     </div>
