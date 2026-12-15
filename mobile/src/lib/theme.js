@@ -8,7 +8,7 @@ export const C = {
   // reading as an alert. cp marks bars and swatches, cpInk is text, cpSoft is a fill.
   // cp is darker than the periwinkle bars so the two homes differ in lightness,
   // not just hue, for people who don't see the hue difference.
-  cp: '#765084', cpInk: '#5F4470', cpSoft: '#EFE7F2',
+  cp: '#765084', cpInk: '#7E4F94', cpSoft: '#EFE7F2',
   // Red and green only where they carry meaning: done, overdue, disputed, errors.
   green: '#2F7D57', greenSoft: '#E2F0E8', red: '#C2352B', redInk: '#9B2A22', redSoft: '#F8E4E1',
   white: '#FFFFFF', placeholder: '#9AA3B2',
