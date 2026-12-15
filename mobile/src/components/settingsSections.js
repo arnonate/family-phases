@@ -13,7 +13,7 @@ import {
   Field, FieldRow, Group, HeaderSave, IDENTITIES, Input, KIDCOLORS, RowInput, Section,
   StructureHelp, TextRow, f, optionRows, sendInviteEmail,
 } from '@/components/settings';
-import { C, KID_COLORS, T } from '@/lib/theme';
+import { C, KID_COLORS, T, sideFill } from '@/lib/theme';
 import { SwipeRow } from '@/components/SwipeRow';
 
 const fail = (what, error) => Alert.alert(what, error.message);
@@ -405,7 +405,7 @@ export function Schedule({ arr, store }) {
 // The custom cycle as two calendar weeks, each day filled with the home that
 // has the kids. Days are dated from the start date when there is one.
 function CycleGrid({ arr, cycle, anchor, onToggle }) {
-  const fill = w => (w === 'h' ? C.meSoft : C.cpSoft);
+  const fill = sideFill;
   return (
     <View style={s.grid}>
       <View style={s.legend}>

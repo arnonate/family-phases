@@ -24,9 +24,9 @@ const TONES = {
   red: { bg: C.white, fg: C.red, border: C.line },
 };
 
-// Household side = navy, co-parent = clay, split/unknown = neutral (web .pill.h/.c/.cat)
+// Household side = solid navy, co-parent = pale moon, split/unknown = neutral
 export function Pill({ side, children }) {
-  const tone = side === 'h' ? { bg: C.meSoft, fg: C.midNavy }
+  const tone = side === 'h' ? { bg: C.midNavy, fg: C.white }
     : side === 'c' ? { bg: C.cpSoft, fg: C.cpInk }
     : side === 'accepted' ? { bg: C.greenSoft, fg: C.green }
     : side === 'declined' ? { bg: C.redSoft, fg: C.redInk }

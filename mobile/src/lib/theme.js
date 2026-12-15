@@ -4,18 +4,15 @@ export const C = {
   periwinkle: '#6E84BD', moonlight: '#A9B9DC', paleMoon: '#C6D0E8', fullMoon: '#DCE3F0',
   paper: '#F9F9F1', card: '#FFFFFF', ink: '#171A23', muted: '#5A6475', line: '#E3E7F0',
   me: '#26386F', meSoft: '#C6D0E8', meSofter: '#EDF1F9',
-  // The co-parent's home: a dusk mauve that sits beside the navy without
-  // reading as an alert. cp marks bars and swatches, cpInk is text, cpSoft is a fill.
-  // cp is darker than the periwinkle bars so the two homes differ in lightness,
-  // not just hue, for people who don't see the hue difference.
-  cp: '#765084', cpInk: '#7E4F94', cpSoft: '#EFE7F2',
+  // The two homes in moon colors, told apart by lightness rather than hue:
+  // the household is the dark new moon (navy), the co-parent the lit moon.
+  // cp marks bars and swatches, cpInk is text, cpSoft is a chip fill.
+  cp: '#6E84BD', cpInk: '#4A5C93', cpSoft: '#DCE3F0',
   // Red and green only where they carry meaning: done, overdue, disputed, errors.
   green: '#2F7D57', greenSoft: '#E2F0E8', red: '#C2352B', redInk: '#9B2A22', redSoft: '#F8E4E1',
   white: '#FFFFFF', placeholder: '#9AA3B2',
 };
 
-// Who has the kids on a day ('h', 'c', 'mix' or none), as a bar color and a
-// text color. The calendar grid, the week at a glance and the legend share it.
 // Preset kid colors, with names for VoiceOver. Saved on each child, so the
 // values match the web app's. Kids are told apart by these dots only.
 export const KID_COLORS = [
@@ -23,9 +20,14 @@ export const KID_COLORS = [
   ['#e11d48', 'Red'], ['#0891b2', 'Teal'], ['#ca8a04', 'Gold'],
 ];
 
-export const sideTone = w => w === 'h' ? { bar: C.periwinkle, text: C.midNavy }
+// Who has the kids on a day ('h', 'c', 'mix' or none), as a bar color and a
+// text color. The calendar grid, the week at a glance and the legend share it.
+export const sideTone = w => w === 'h' ? { bar: C.midNavy, text: C.midNavy }
   : w === 'c' ? { bar: C.cp, text: C.cpInk }
   : { bar: C.line, text: C.muted };
+
+// Day fills for schedule previews: the household's days darker, the co-parent's lighter.
+export const sideFill = w => (w === 'h' ? C.moonlight : C.meSofter);
 
 export const card = {
   backgroundColor: C.card, borderRadius: 14, padding: 16,
