@@ -42,9 +42,10 @@ export default function SettingsScreen() {
         );
       })}
 
-      {(member || canAdd) && (
+      {(member || canAdd || arrangements.length > 0) && (
         <Group>
           {member && <LinkRow title="Calendar feeds" onPress={() => open('feeds')} />}
+          {arrangements.length > 0 && <LinkRow title="Export records (PDF)" onPress={() => router.push('/export')} />}
           {canAdd && <LinkRow title="Add another arrangement" onPress={() => open('new')} />}
         </Group>
       )}
