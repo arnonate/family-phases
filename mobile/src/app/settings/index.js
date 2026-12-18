@@ -11,7 +11,7 @@ import { readable, THEMES, themed, useTheme, useThemePref } from '@/lib/theme';
 import { PATTERN_LABELS } from '@shared/custody';
 import { arrName, identityLabel, identityOf, mySide } from '@shared/arrangements';
 import { APP_URL } from '@/lib/api';
-import { EMAIL_FROM_ADDRESS } from '@shared/notify';
+import { SUPPORT_EMAIL } from '@shared/notify';
 
 const holidaysDetail = a => {
   const n = a.schedule?.holidays?.length || 0;
@@ -24,8 +24,8 @@ const page = path => WebBrowser.openBrowserAsync(`${APP_URL}${path}`).catch(() =
 // which build it's about. Falls back to showing the address.
 async function contactSupport() {
   const body = `\n\n\nFamily Phases ${Constants.expoConfig?.version ?? ''} · ${Platform.OS} ${Platform.Version}`;
-  const url = `mailto:${EMAIL_FROM_ADDRESS}?subject=${encodeURIComponent('Family Phases help')}&body=${encodeURIComponent(body)}`;
-  try { await Linking.openURL(url); } catch { Alert.alert('Email us', EMAIL_FROM_ADDRESS); }
+  const url = `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent('Family Phases help')}&body=${encodeURIComponent(body)}`;
+  try { await Linking.openURL(url); } catch { Alert.alert('Email us', SUPPORT_EMAIL); }
 }
 
 // Settings as a grouped list of short screens, as in iOS Settings: your own

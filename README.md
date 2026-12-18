@@ -68,6 +68,25 @@ npx eas-cli@latest build --platform ios --profile preview
 npx eas-cli@latest build --platform android --profile preview
 ```
 
+### App Store listing
+
+`mobile/store.config.json` holds the listing: name, subtitle, description, keywords, categories and the support and privacy URLs. Once the app exists in App Store Connect, `npx eas-cli@latest metadata:push` from `mobile/` uploads it. The URLs point at familyphases.app, so push only after that domain serves the site.
+
+These parts are filled in by hand in App Store Connect.
+
+**App Privacy.** No tracking. Everything below is linked to the person's identity and used only for App Functionality:
+
+- Contact Info: Name, Email Address
+- User Content: Emails or Text Messages (in-app messages), Photos or Videos (receipts, uploaded photos), Other User Content (schedules, expenses, to-dos, files)
+- Financial Info: Other Financial Info (expenses and payments recorded between homes)
+- Identifiers: User ID
+
+Add Diagnostics → Crash Data once crash reporting ships, and Purchases → Purchase History with subscriptions.
+
+**Age rating.** No objectionable content. Answer yes to user-generated content and to messaging between users: people only see content from family members they invited, with no public feed or strangers.
+
+**App Review notes.** Give the App Review account's email and password (see below). The login screen asks for a password instead of emailing a code. The account has a small made-up family, so the calendar, expenses and messages all have content.
+
 ### Android release
 
 The same code builds for Android. What it needs is mostly accounts and credentials:

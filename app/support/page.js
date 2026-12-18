@@ -1,8 +1,7 @@
 import Link from 'next/link';
+import { SUPPORT_EMAIL as EMAIL } from '@/lib/notify';
 
 export const metadata = { title: 'Help — Family Phases' };
-
-const EMAIL = 'phases@apps.natearnold.me';
 
 // The store listings' support URL, and the app's Help screen. Public, so it
 // works without signing in.
