@@ -1,0 +1,19 @@
+{
+  "configVersion": 0,
+  "apple": {
+    "copyright": "2026 FireGoat Apps, LLC",
+    "categories": ["LIFESTYLE", "PRODUCTIVITY"],
+    "info": {
+      "en-US": {
+        "title": "Family Phases",
+        "subtitle": "One calendar for two homes",
+        "promoText": "Custody schedules, swaps, shared expenses and messages for co-parents and blended families, so both homes know who has the kids tonight.",
+        "description": "Family Phases keeps co-parenting in one place: the custody schedule, changes to it, shared expenses, messages and the paperwork, so both homes always know who has the kids tonight.\n\nA CALENDAR THAT KNOWS THE PATTERN\nAlternating weeks, 2-2-3, 2-2-5-5, every other weekend, or your own 14-day cycle. Set it once and every night fills itself in. Add holidays like Thanksgiving and Christmas, and choose whether the homes take turns, one home always has it, or you split it in half.\n\nSWAPS WITHOUT THE BACK-AND-FORTH\nPropose a schedule change and the other home accepts or declines it in the app. The calendar changes only when you both agree.\n\nEXPENSES THAT SETTLE THEMSELVES\nLog costs with a photo of the receipt, split them your way, and approve or dispute them. Record a payment and the expenses it covers are marked paid.\n\nMESSAGES AND TO-DOS\nKeep conversations about the kids out of your texts, and assign the camp form to whoever is picking it up.\n\nTHE FILES YOU ALWAYS NEED\nInsurance cards, school forms and photos, shared between homes and ready on your phone at the pediatrician's desk.\n\nEVERY FAMILY HAS ITS PHASES\nThe moon on each night shows how full your house is: every kid under your roof is a full moon, a quiet night is a new one. Run more than one arrangement and it all rolls up into one view.\n\nEACH HOME SEES ONLY WHAT IT SHOULD\nA co-parent sees only the arrangement you share. Your partner sees the whole household. Grandparents and other helpers can follow along read-only.\n\nALSO\n• Notifications and a morning email when there's news, with today's schedule on top\n• Subscribe to your schedule in Apple or Google Calendar\n• Export a dated PDF of the schedule, expenses, messages and to-dos\n• Light and dark appearance\n\nTerms: https://familyphases.app/terms\nPrivacy: https://familyphases.app/privacy",
+        "keywords": ["coparenting", "co-parent", "custody", "calendar", "divorce", "separated", "expenses", "visitation", "blended", "parenting plan"],
+        "marketingUrl": "https://familyphases.app",
+        "supportUrl": "https://familyphases.app/support",
+        "privacyPolicyUrl": "https://familyphases.app/privacy"
+      }
+    }
+  }
+}

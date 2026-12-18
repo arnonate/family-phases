@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import DeleteButton from './DeleteButton';
+import { SUPPORT_EMAIL } from '@/lib/notify';
 
 export const metadata = { title: 'Delete your account — Family Phases' };
 
@@ -19,7 +20,7 @@ export default function DeleteAccountPage() {
 
       <h2>By email</h2>
       <p>
-        Email <a href="mailto:phases@apps.natearnold.me?subject=Delete%20my%20account">phases@apps.natearnold.me</a> from
+        Email <a href={`mailto:${SUPPORT_EMAIL}?subject=Delete%20my%20account`}>{SUPPORT_EMAIL}</a> from
         the address you sign in with, and we&apos;ll delete the account and reply when it&apos;s done.
       </p>
 

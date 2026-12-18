@@ -108,7 +108,7 @@ export default function Landing() {
           <h2>Each home sees only what it should.</h2>
           <p>
             Co-parents see just the arrangement you share. Your partner sees the whole household.
-            Kids get their own view. The rules are enforced by the database itself, not by
+            Grandparents can follow along read-only. The rules are enforced by the database itself, not by
             hiding buttons.
           </p>
         </div>
