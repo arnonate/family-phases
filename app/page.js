@@ -51,7 +51,7 @@ export default function Landing() {
           <h1>Two homes.<br />One calendar.</h1>
           <p className="lp-lede">
             Family Phases keeps custody schedules, swaps, shared expenses, and the paperwork
-            in one place, so both homes always know who has the kids tonight.
+            in one place, so both homes are working from the same plan.
           </p>
           <div className="lp-cta">
             <Link href="/login" className="lp-btn">Get started</Link>
