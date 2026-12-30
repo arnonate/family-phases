@@ -191,7 +191,7 @@ describe('notification settings', () => {
     await waitFor(() => screen.getByText('Notifications'));
     expect(screen.getByLabelText('Expenses by push').checked).toBe(true);
     expect(screen.getByLabelText('Files by push').checked).toBe(false);
-    expect(screen.getByText('phases@apps.natearnold.me')).toBeTruthy();
+    expect(screen.getByText('hello@familyphases.app')).toBeTruthy();
     fireEvent.click(screen.getByLabelText('Files by push'));
     await waitFor(() => expect(fx.upserts?.at(-1)).toEqual({
       table: 'user_prefs', row: { user_id: 'nate', notify: { push: { files: true } } },

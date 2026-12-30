@@ -85,7 +85,7 @@ describe('help in settings', () => {
     ]);
 
     await fireEvent.press(screen.getByRole('button', { name: 'Contact support' }));
-    expect(mail.mock.calls[0][0]).toMatch(/^mailto:phases@apps\.natearnold\.me\?subject=Family%20Phases%20help&body=/);
+    expect(mail.mock.calls[0][0]).toMatch(/^mailto:support@familyphases\.app\?subject=Family%20Phases%20help&body=/);
     jest.restoreAllMocks();
   });
 });
