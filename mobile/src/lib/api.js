@@ -1,7 +1,7 @@
 import { supabase } from '@/lib/supabase';
 
 // The web app's API routes, on the deployed site.
-export const APP_URL = process.env.EXPO_PUBLIC_APP_URL || 'https://family-phases.vercel.app';
+export const APP_URL = process.env.EXPO_PUBLIC_APP_URL || 'https://www.familyphases.app';
 
 // Fire-and-forget instant email for message activity, same as the web app.
 // The bell and the daily digest cover any failure.

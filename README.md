@@ -70,7 +70,7 @@ npx eas-cli@latest build --platform android --profile preview
 
 ### App Store listing
 
-`mobile/store.config.json` holds the listing: name, subtitle, description, keywords, categories and the support and privacy URLs. Once the app exists in App Store Connect, `npx eas-cli@latest metadata:push` from `mobile/` uploads it. The URLs point at familyphases.app, so push only after that domain serves the site.
+`mobile/store.config.json` holds the listing: name, subtitle, description, keywords, categories and the support and privacy URLs. Once the app exists in App Store Connect, `npx eas-cli@latest metadata:push` from `mobile/` uploads it.
 
 These parts are filled in by hand in App Store Connect.
 
@@ -101,7 +101,7 @@ The same code builds for Android. What it needs is mostly accounts and credentia
    npx eas-cli@latest submit --platform android --latest              # to the closed testing (alpha) track
    ```
 
-4. **Play Console listing:** store listing, Data safety form, content rating, the App Review sign-in below, and the account deletion URL, `https://family-phases.vercel.app/delete-account`.
+4. **Play Console listing:** store listing, Data safety form, content rating, the App Review sign-in below, and the account deletion URL, `https://familyphases.app/delete-account`.
 
 ### App Review account
 
