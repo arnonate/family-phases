@@ -10,7 +10,7 @@ export default function TermsPage() {
       <p className="muted">Last updated: December 18, 2026</p>
 
       <p>
-        Family Phases is made by FireGoat Apps, LLC (&quot;we&quot; or &quot;us&quot;). These terms are an
+        Family Phases is made by Nate Arnold (&quot;we&quot; or &quot;us&quot;). These terms are an
         agreement between you and us. By creating an account or accepting an invitation, you agree to them.
       </p>
 
